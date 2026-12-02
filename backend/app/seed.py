@@ -43,6 +43,7 @@ from app.models.enums import (
 )
 
 LOCAL_PASSWORD_FILE = BACKEND_DIR / ".local_admin_password.txt"
+ONLINE_PASSWORD_FILE = BACKEND_DIR / ".online_admin_password.txt"
 EXAMPLE_TAG = "[Beispieldaten]"
 
 OPENING_HOURS = {
@@ -319,10 +320,11 @@ def run(with_examples: bool = False) -> None:
         f"Beispielgespräche: {examples}"
     )
     if new_password:
-        LOCAL_PASSWORD_FILE.write_text(
-            f"E-Mail:   {get_settings().admin_email}\nPasswort: {new_password}\n", encoding="utf-8"
-        )
-        print(f"Admin-Konto angelegt. Zugangsdaten stehen in: {Path(LOCAL_PASSWORD_FILE).name} (nicht im Git).")
+        # Lokale und Online-Datenbank bekommen getrennte Dateien, damit nichts überschrieben wird.
+        is_local = get_settings().database_url.startswith("sqlite")
+        target = LOCAL_PASSWORD_FILE if is_local else ONLINE_PASSWORD_FILE
+        target.write_text(f"E-Mail:   {get_settings().admin_email}\nPasswort: {new_password}\n", encoding="utf-8")
+        print(f"Admin-Konto angelegt. Zugangsdaten stehen in: {Path(target).name} (nicht im Git).")
 
 
 if __name__ == "__main__":
