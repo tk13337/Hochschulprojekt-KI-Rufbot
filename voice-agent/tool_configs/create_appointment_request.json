@@ -1,0 +1,39 @@
+{
+  "type": "client",
+  "name": "create_appointment_request",
+  "description": "Speichert eine Terminanfrage. Erst aufrufen, wenn Name, Telefonnummer und gewünschte Leistung bekannt sind. Wenn der Anrufer ein konkretes freies Zeitfenster gewählt hat, requested_start angeben. Das Ergebnis ist eine ANFRAGE, keine verbindliche Buchung.",
+  "expects_response": true,
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "customer_name": {
+        "type": "string"
+      },
+      "customer_phone": {
+        "type": "string",
+        "description": "Telefonnummer mit Vorwahl."
+      },
+      "service_type": {
+        "type": "string",
+        "description": "z. B. 'Inspektion', 'Reifenwechsel'."
+      },
+      "preferred_period": {
+        "type": "string",
+        "description": "Wunschzeitraum in Worten, z. B. 'nächste Woche vormittags'."
+      },
+      "requested_start": {
+        "type": "string",
+        "description": "Gewählter Beginn im Format YYYY-MM-DDTHH:MM (aus check_availability)."
+      },
+      "notes": {
+        "type": "string",
+        "description": "Weitere Angaben, z. B. Fahrzeugmodell oder Problem."
+      }
+    },
+    "required": [
+      "customer_name",
+      "customer_phone",
+      "service_type"
+    ]
+  }
+}
