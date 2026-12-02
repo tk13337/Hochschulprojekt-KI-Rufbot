@@ -1,0 +1,47 @@
+# ===== Zugangsdaten / Secrets – NIEMALS committen =====
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials*.json
+service-account*.json
+token.json
+
+# ===== Python =====
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# ===== Datenbank (lokal) =====
+*.db
+*.sqlite
+*.sqlite3
+
+# ===== Node / Next.js =====
+node_modules/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# ===== Logs / Aufnahmen =====
+*.log
+recordings/
+
+# ===== Betriebssystem / Editor =====
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# ===== Claude Code (lokale Einstellungen) =====
+.claude/settings.local.json
