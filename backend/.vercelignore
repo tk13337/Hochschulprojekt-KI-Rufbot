@@ -1,0 +1,12 @@
+# Nicht zu Vercel hochladen (lokale Umgebung, Daten, Zugangsdaten, Tests)
+.venv
+__pycache__
+.pytest_cache
+.ruff_cache
+*.db
+*.sqlite3
+.env
+.env.*
+.local_admin_password.txt
+.online_admin_password.txt
+tests

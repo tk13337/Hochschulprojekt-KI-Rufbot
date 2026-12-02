@@ -3,6 +3,29 @@
 Die Aufgabenstellung verlangt eine **lauffähige, online gehostete Version** (Kursbeschreibung §4, §6.7).
 Dieses Dokument beschreibt, wie sie eingerichtet wird.
 
+## Aktueller Stand (eingerichtet am 02.12.2026)
+
+| Teil | Adresse |
+|---|---|
+| **Frontend (Demo + Dashboard)** | https://ki-rufbot.vercel.app |
+| **Backend (API)** | https://ki-rufbot-backend.vercel.app – Doku: `/docs`, Test: `/api/health` |
+| Datenbank | Neon PostgreSQL, Region eu-central-1 (Frankfurt) |
+| Vercel-Projekte | `ki-rufbot` (Root `frontend`), `ki-rufbot-backend` (Root `backend`), Account `tk13337` |
+
+Eingerichtet über die Vercel-CLI (`vercel link`, `vercel env add`, `vercel deploy --prod`).
+Geprüft: Health-Check, Unternehmensdaten aus Neon, Sprach-KI als eingerichtet gemeldet, CORS nur für die
+Frontend-Adresse erlaubt (andere Origins abgelehnt), Startseite lädt im Browser.
+
+**Neu deployen** nach Code-Änderungen (bis die GitHub-Verknüpfung eingerichtet ist):
+
+```powershell
+cd backend; npx vercel deploy --prod --yes; cd ..
+```
+
+```powershell
+cd frontend; npx vercel deploy --prod --yes; cd ..
+```
+
 ## Architektur online
 
 ```
