@@ -1,0 +1,18 @@
+{
+  "_hinweis": "IDs der bei ElevenLabs angelegten Ressourcen (nicht geheim). Angelegt am 02.12.2026 mit @elevenlabs/cli 1.16.1 aus agent_configs/ und tool_configs/.",
+  "agents": {
+    "nordwerk_rufbot": {
+      "agent_id": "agent_1401m8vvxyx1e8qv7729msk5grzf",
+      "config": "agent_configs/nordwerk_rufbot.json",
+      "auth_enabled": true
+    }
+  },
+  "tools": {
+    "check_availability": "tool_6301m8vvw61nf91ag3wmcghn98j8",
+    "create_appointment_request": "tool_2101m8vvxk0ce0vv3e6t8z67b267",
+    "create_callback_request": "tool_0101m8vvxm8de85ssm6v3q1rda8g",
+    "reschedule_appointment_request": "tool_4601m8vvxnfbfe8b0vbs3thmdv39",
+    "save_conversation_summary": "tool_9801m8vvxpppfqsbg9c7fhnvgmdm",
+    "search_knowledge": "tool_1501m8vvwc58e3v9fyhy6fsdqyhf"
+  }
+}

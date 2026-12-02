@@ -30,6 +30,15 @@ def test_tool_definitions_are_public_and_complete(client) -> None:
     }
 
 
+def test_every_tool_parameter_has_description() -> None:
+    """CT-TOOL-07: ElevenLabs lehnt Tool-Parameter ohne Beschreibung ab (422, siehe DEF-008)."""
+    from app.voice.tools import TOOL_DEFINITIONS
+
+    for tool in TOOL_DEFINITIONS:
+        for name, schema in tool["parameters"]["properties"].items():
+            assert schema.get("description"), f"{tool['name']}.{name} hat keine Beschreibung"
+
+
 def test_unknown_tool_and_missing_args(client, voice_session) -> None:
     """CT-TOOL-03"""
     _, h = voice_session
