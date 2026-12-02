@@ -43,7 +43,7 @@ class Settings(BaseSettings):
     admin_password: str = ""
 
     # Sprach-KI
-    voice_provider: str = "openai"  # openai | elevenlabs | demo
+    voice_provider: str = "elevenlabs"  # elevenlabs | openai (vorbereitet) | demo
     openai_api_key: str = ""
     openai_realtime_model: str = "gpt-realtime"
     openai_realtime_voice: str = "marin"

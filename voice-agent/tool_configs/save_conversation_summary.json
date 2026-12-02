@@ -1,0 +1,48 @@
+{
+  "type": "client",
+  "name": "save_conversation_summary",
+  "description": "Am Ende JEDES Gesprächs genau einmal aufrufen, bevor du dich verabschiedest.",
+  "expects_response": true,
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "category": {
+        "type": "string",
+        "enum": [
+          "allgemeine_frage",
+          "terminwunsch",
+          "rueckrufwunsch",
+          "sonstiges"
+        ],
+        "description": "Hauptanliegen des Gesprächs."
+      },
+      "concern": {
+        "type": "string",
+        "description": "Anliegen in einem Satz."
+      },
+      "summary": {
+        "type": "string",
+        "description": "Sachliche Zusammenfassung in 2–4 Sätzen."
+      },
+      "next_steps": {
+        "type": "string",
+        "description": "Was müssen Mitarbeiter tun? Leer, wenn nichts."
+      },
+      "caller_name": {
+        "type": "string"
+      },
+      "caller_phone": {
+        "type": "string"
+      },
+      "resolved": {
+        "type": "boolean",
+        "description": "true, wenn das Anliegen vollständig erledigt ist (z. B. Frage beantwortet)."
+      }
+    },
+    "required": [
+      "category",
+      "concern",
+      "summary"
+    ]
+  }
+}

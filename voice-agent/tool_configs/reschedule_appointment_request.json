@@ -1,0 +1,22 @@
+{
+  "type": "client",
+  "name": "reschedule_appointment_request",
+  "description": "Ändert das Zeitfenster einer in DIESEM Gespräch angelegten Terminanfrage.",
+  "expects_response": true,
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "appointment_id": {
+        "type": "integer"
+      },
+      "new_start": {
+        "type": "string",
+        "description": "Neuer Beginn im Format YYYY-MM-DDTHH:MM."
+      }
+    },
+    "required": [
+      "appointment_id",
+      "new_start"
+    ]
+  }
+}
