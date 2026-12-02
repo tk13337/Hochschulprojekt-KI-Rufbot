@@ -1,0 +1,185 @@
+"use client";
+
+import { type FormEvent, useState } from "react";
+
+import { Alert, Button, Card, EmptyState, Field, Loading, Modal, PageHeader, Table, inputClass } from "@/components/ui";
+import { StatusBadge } from "@/components/ui/StatusBadge";
+import { useApi } from "@/hooks/useApi";
+import { ApiError, api, query } from "@/lib/api";
+import { formatDateTime } from "@/lib/format";
+import { CALLBACK_STATUS } from "@/lib/labels";
+import type { Callback, CallbackStatus } from "@/lib/types";
+
+export default function CallbacksPage() {
+  const [status, setStatus] = useState("");
+  const list = useApi<Callback[]>(`/api/callbacks${query({ status })}`);
+  const [editing, setEditing] = useState<Callback | "new" | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  async function changeStatus(cb: Callback, next: CallbackStatus) {
+    setError(null);
+    try {
+      await api.patch(`/api/callbacks/${cb.id}`, { status: next });
+      await list.reload();
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Fehler");
+    }
+  }
+
+  return (
+    <>
+      <PageHeader
+        title="Rückrufwünsche"
+        description="Vom Bot aufgenommene oder manuell erfasste Rückrufbitten."
+        actions={<Button onClick={() => setEditing("new")}>Rückruf erfassen</Button>}
+      />
+      <Card>
+        <div className="mb-4 flex flex-wrap gap-2">
+          {[["", "Alle"], ...Object.entries(CALLBACK_STATUS).map(([k, v]) => [k, v.label])].map(([value, label]) => (
+            <Button key={value} size="sm" variant={status === value ? "primary" : "secondary"} onClick={() => setStatus(value)}>
+              {label}
+            </Button>
+          ))}
+        </div>
+        {(list.error || error) && <Alert>{list.error ?? error}</Alert>}
+        {list.loading && <Loading />}
+        {list.data && list.data.length === 0 && <EmptyState>Keine Rückrufwünsche.</EmptyState>}
+        {list.data && list.data.length > 0 && (
+          <Table head={["Eingang", "Name / Telefon", "Grund", "Wunschzeit", "Status", ""]}>
+            {list.data.map((cb) => (
+              <tr key={cb.id} className="align-top">
+                <td className="whitespace-nowrap px-3 py-2">{formatDateTime(cb.created_at)}</td>
+                <td className="px-3 py-2">
+                  <div>{cb.name}</div>
+                  <a href={`tel:${cb.phone}`} className="text-xs text-bordeaux-700 hover:underline">
+                    {cb.phone}
+                  </a>
+                </td>
+                <td className="max-w-sm px-3 py-2">
+                  {cb.reason}
+                  {cb.staff_note && <p className="mt-1 text-xs text-navy-700">Notiz: {cb.staff_note}</p>}
+                </td>
+                <td className="px-3 py-2 text-navy-700">{cb.preferred_time ?? "–"}</td>
+                <td className="px-3 py-2">
+                  <div className="mb-1">
+                    <StatusBadge kind="callback" status={cb.status} />
+                  </div>
+                  <select
+                    className={`${inputClass} py-1 text-xs`}
+                    value={cb.status}
+                    onChange={(e) => changeStatus(cb, e.target.value as CallbackStatus)}
+                    aria-label={`Status von Rückruf ${cb.id}`}
+                  >
+                    {Object.entries(CALLBACK_STATUS).map(([v, s]) => (
+                      <option key={v} value={v}>
+                        {s.label}
+                      </option>
+                    ))}
+                  </select>
+                </td>
+                <td className="px-3 py-2">
+                  <Button size="sm" variant="ghost" onClick={() => setEditing(cb)}>
+                    Bearbeiten
+                  </Button>
+                </td>
+              </tr>
+            ))}
+          </Table>
+        )}
+      </Card>
+      {editing && (
+        <CallbackForm
+          existing={editing === "new" ? undefined : editing}
+          onClose={() => setEditing(null)}
+          onSaved={() => {
+            setEditing(null);
+            void list.reload();
+          }}
+        />
+      )}
+    </>
+  );
+}
+
+function CallbackForm({ existing, onClose, onSaved }: { existing?: Callback; onClose: () => void; onSaved: () => void }) {
+  const [form, setForm] = useState({
+    name: existing?.name ?? "",
+    phone: existing?.phone ?? "",
+    reason: existing?.reason ?? "",
+    preferred_time: existing?.preferred_time ?? "",
+    staff_note: existing?.staff_note ?? "",
+  });
+  const [error, setError] = useState<string | null>(null);
+  const set = (key: keyof typeof form) => (e: { target: { value: string } }) => setForm({ ...form, [key]: e.target.value });
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    try {
+      const payload = { ...form, preferred_time: form.preferred_time || null };
+      if (existing) await api.patch(`/api/callbacks/${existing.id}`, { ...payload, staff_note: form.staff_note || null });
+      else {
+        const { staff_note: _unused, ...createPayload } = payload;
+        void _unused;
+        await api.post("/api/callbacks", createPayload);
+      }
+      onSaved();
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Fehler");
+    }
+  }
+
+  async function remove() {
+    if (!existing || !window.confirm("Rückrufwunsch endgültig löschen?")) return;
+    try {
+      await api.del(`/api/callbacks/${existing.id}`);
+      onSaved();
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Fehler");
+    }
+  }
+
+  return (
+    <Modal
+      title={existing ? `Rückrufwunsch #${existing.id}` : "Rückruf erfassen"}
+      onClose={onClose}
+      footer={
+        <>
+          {existing && (
+            <Button variant="danger" onClick={remove}>
+              Löschen
+            </Button>
+          )}
+          <Button variant="secondary" onClick={onClose}>
+            Abbrechen
+          </Button>
+          <Button type="submit" form="callback-form">
+            Speichern
+          </Button>
+        </>
+      }
+    >
+      <form id="callback-form" onSubmit={submit} className="space-y-3">
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field label="Name *">
+            <input required className={inputClass} value={form.name} onChange={set("name")} />
+          </Field>
+          <Field label="Telefonnummer *" hint="mit Vorwahl">
+            <input required className={inputClass} value={form.phone} onChange={set("phone")} />
+          </Field>
+        </div>
+        <Field label="Grund *">
+          <textarea required className={inputClass} rows={2} value={form.reason} onChange={set("reason")} />
+        </Field>
+        <Field label="Gewünschte Rückrufzeit">
+          <input className={inputClass} value={form.preferred_time} onChange={set("preferred_time")} />
+        </Field>
+        {existing && (
+          <Field label="Interne Notiz">
+            <textarea className={inputClass} rows={2} value={form.staff_note} onChange={set("staff_note")} />
+          </Field>
+        )}
+        {error && <Alert>{error}</Alert>}
+      </form>
+    </Modal>
+  );
+}

@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+/* Farbwelt aus der Projektpräsentation: Dunkelblau, Weiß, dezentes Bordeauxrot */
+@theme {
+  --color-navy-950: #06111f;
+  --color-navy-900: #0b1f3a;
+  --color-navy-800: #132b4f;
+  --color-navy-700: #1e3a66;
+  --color-navy-100: #e6ecf5;
+  --color-navy-50: #f3f6fb;
+  --color-bordeaux-800: #5e1520;
+  --color-bordeaux-700: #7a1f2b;
+  --color-bordeaux-600: #8e2a37;
+  --color-bordeaux-100: #f6e3e6;
+  --color-bordeaux-50: #fbf1f2;
+
+  --font-sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+}
+
+html,
+body {
+  background: var(--color-navy-50);
+  color: var(--color-navy-950);
+}
+
+/* Sichtbarer Fokus für Tastaturbedienung */
+:focus-visible {
+  outline: 2px solid var(--color-bordeaux-600);
+  outline-offset: 2px;
+}
