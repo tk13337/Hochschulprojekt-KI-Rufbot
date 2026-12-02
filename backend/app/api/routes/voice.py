@@ -50,10 +50,17 @@ def voice_status() -> VoiceStatus:
     return VoiceStatus(provider=provider.name, configured=provider.is_configured())
 
 
+def client_ip(request: Request) -> str:
+    """Echte Client-IP. Hinter Vercel/Proxy steht sie im ersten Eintrag von ``X-Forwarded-For``."""
+    forwarded = request.headers.get("x-forwarded-for")
+    if forwarded:
+        return forwarded.split(",")[0].strip()
+    return request.client.host if request.client else "unknown"
+
+
 @router.post("/session", response_model=VoiceSessionResponse, status_code=status.HTTP_201_CREATED)
 def start_session(request: Request, db: DbSession) -> VoiceSessionResponse:
-    client_ip = request.client.host if request.client else "unknown"
-    if not session_limiter.allow(client_ip):
+    if not session_limiter.allow(client_ip(request)):
         raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "Zu viele Gespräche. Bitte später erneut versuchen.")
 
     settings = get_settings()

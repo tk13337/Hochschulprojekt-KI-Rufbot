@@ -8,6 +8,7 @@ credentials*.json
 service-account*.json
 token.json
 .local_admin_password.txt
+.online_admin_password.txt
 
 # ===== Python =====
 __pycache__/
@@ -43,6 +44,9 @@ recordings/
 Thumbs.db
 .vscode/
 .idea/
+
+# ===== Vercel (lokale Projektverknüpfung) =====
+.vercel/
 
 # ===== Claude Code (lokale Einstellungen) =====
 .claude/settings.local.json
