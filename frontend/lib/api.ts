@@ -1,0 +1,131 @@
+/**
+ * HTTP-Client für die Backend-API.
+ *
+ * - Basis-URL aus NEXT_PUBLIC_API_URL (Standard: http://localhost:8000)
+ * - Mitarbeiter-Token wird im localStorage gehalten und automatisch mitgesendet
+ * - Fehlerantworten werden in verständliche deutsche Meldungen übersetzt
+ *
+ * API-Schlüssel externer Dienste kommen hier NIE vor – sie liegen nur im Backend.
+ */
+
+export const API_BASE = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000").replace(/\/$/, "");
+
+const TOKEN_KEY = "rufbot_token";
+export const LOGOUT_EVENT = "rufbot:logout";
+
+export function getToken(): string | null {
+  if (typeof window === "undefined") return null;
+  return window.localStorage.getItem(TOKEN_KEY);
+}
+
+export function setToken(token: string): void {
+  window.localStorage.setItem(TOKEN_KEY, token);
+}
+
+export function clearToken(): void {
+  if (typeof window === "undefined") return;
+  window.localStorage.removeItem(TOKEN_KEY);
+}
+
+export class ApiError extends Error {
+  constructor(
+    public readonly status: number,
+    message: string,
+  ) {
+    super(message);
+    this.name = "ApiError";
+  }
+}
+
+const FIELD_LABELS: Record<string, string> = {
+  customer_name: "Name",
+  customer_phone: "Telefonnummer",
+  name: "Name",
+  phone: "Telefonnummer",
+  caller_phone: "Telefonnummer",
+  service_type: "Leistung",
+  reason: "Grund",
+  title: "Titel",
+  content: "Inhalt",
+  email: "E-Mail",
+  password: "Passwort",
+  full_name: "Name",
+  opening_hours: "Öffnungszeiten",
+  start: "Beginn",
+  end: "Ende",
+};
+
+type ValidationIssue = { loc?: (string | number)[]; msg?: string };
+
+/** Wandelt eine FastAPI-Fehlerantwort in einen lesbaren deutschen Text um. */
+export function errorMessage(body: unknown, status: number): string {
+  const detail = (body as { detail?: unknown } | null)?.detail;
+  if (typeof detail === "string") return detail;
+  if (Array.isArray(detail) && detail.length > 0) {
+    return (detail as ValidationIssue[])
+      .map((issue) => {
+        const field = String(issue.loc?.[issue.loc.length - 1] ?? "");
+        const label = FIELD_LABELS[field] ?? field;
+        const msg = (issue.msg ?? "ungültig").replace(/^Value error,\s*/, "");
+        return label && field !== "body" ? `${label}: ${msg}` : msg;
+      })
+      .join(" · ");
+  }
+  if (status === 0) return "Der Server ist nicht erreichbar. Läuft das Backend?";
+  return `Unerwarteter Fehler (HTTP ${status}).`;
+}
+
+type ApiOptions = Omit<RequestInit, "body"> & {
+  body?: unknown;
+  /** Eigenes Token (z. B. Gesprächs-Token). Standard: Mitarbeiter-Token. */
+  token?: string | null;
+};
+
+export async function apiFetch<T>(path: string, options: ApiOptions = {}): Promise<T> {
+  const { body, token, ...init } = options;
+  const headers = new Headers(init.headers);
+  if (body !== undefined) headers.set("Content-Type", "application/json");
+  const usesStaffToken = token === undefined;
+  const bearer = usesStaffToken ? getToken() : token;
+  if (bearer) headers.set("Authorization", `Bearer ${bearer}`);
+
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE}${path}`, {
+      ...init,
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  } catch {
+    throw new ApiError(0, errorMessage(null, 0));
+  }
+
+  if (response.status === 204) return undefined as T;
+  const data: unknown = await response.json().catch(() => null);
+  if (!response.ok) {
+    if (response.status === 401 && usesStaffToken && bearer) {
+      clearToken();
+      window.dispatchEvent(new Event(LOGOUT_EVENT));
+    }
+    throw new ApiError(response.status, errorMessage(data, response.status));
+  }
+  return data as T;
+}
+
+export const api = {
+  get: <T>(path: string) => apiFetch<T>(path),
+  post: <T>(path: string, body?: unknown) => apiFetch<T>(path, { method: "POST", body: body ?? {} }),
+  patch: <T>(path: string, body: unknown) => apiFetch<T>(path, { method: "PATCH", body }),
+  put: <T>(path: string, body: unknown) => apiFetch<T>(path, { method: "PUT", body }),
+  del: (path: string) => apiFetch<void>(path, { method: "DELETE" }),
+};
+
+/** Baut einen Query-String und lässt leere Werte weg. */
+export function query(params: Record<string, string | number | undefined | null>): string {
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== null && value !== "") search.set(key, String(value));
+  }
+  const text = search.toString();
+  return text ? `?${text}` : "";
+}

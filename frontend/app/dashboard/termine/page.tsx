@@ -1,0 +1,347 @@
+"use client";
+
+import { type FormEvent, useState } from "react";
+
+import {
+  Alert,
+  Button,
+  Card,
+  EmptyState,
+  Field,
+  Loading,
+  Modal,
+  PageHeader,
+  Table,
+  inputClass,
+} from "@/components/ui";
+import { StatusBadge } from "@/components/ui/StatusBadge";
+import { useApi } from "@/hooks/useApi";
+import { ApiError, api, query } from "@/lib/api";
+import { formatDateTime, formatSlot, isoDate, toLocalInput, truncate } from "@/lib/format";
+import { APPOINTMENT_STATUS, APPOINTMENT_TRANSITIONS } from "@/lib/labels";
+import type { Appointment, AppointmentStatus, TimeSlot } from "@/lib/types";
+
+const TRANSITION_LABELS: Partial<Record<AppointmentStatus, string>> = {
+  bestaetigt: "Termin bestätigen",
+  abgelehnt: "Ablehnen",
+  erledigt: "Als erledigt markieren",
+  offen: "Zeitfenster freigeben",
+};
+
+export default function AppointmentsPage() {
+  const [status, setStatus] = useState("");
+  const list = useApi<Appointment[]>(`/api/appointments${query({ status })}`);
+  const [openId, setOpenId] = useState<number | null>(null);
+  const [creating, setCreating] = useState(false);
+
+  return (
+    <>
+      <PageHeader
+        title="Terminanfragen"
+        description="Anfragen sind unverbindlich, bis ein Mitarbeiter sie bestätigt. Belegte Zeitfenster können nicht doppelt vergeben werden."
+        actions={<Button onClick={() => setCreating(true)}>Neue Terminanfrage</Button>}
+      />
+      <Card>
+        <div className="mb-4 flex flex-wrap gap-2" role="tablist" aria-label="Nach Status filtern">
+          {[["", "Alle"], ...Object.entries(APPOINTMENT_STATUS).map(([k, v]) => [k, v.label])].map(([value, label]) => (
+            <Button key={value} size="sm" variant={status === value ? "primary" : "secondary"} onClick={() => setStatus(value)}>
+              {label}
+            </Button>
+          ))}
+        </div>
+        {list.error && <Alert>{list.error}</Alert>}
+        {list.loading && <Loading />}
+        {list.data && list.data.length === 0 && <EmptyState>Keine Terminanfragen vorhanden.</EmptyState>}
+        {list.data && list.data.length > 0 && (
+          <Table head={["Eingang", "Kunde", "Leistung", "Wunschzeitraum", "Zeitfenster", "Status"]}>
+            {list.data.map((a) => (
+              <tr key={a.id} className="cursor-pointer hover:bg-navy-50" onClick={() => setOpenId(a.id)}>
+                <td className="whitespace-nowrap px-3 py-2">{formatDateTime(a.created_at)}</td>
+                <td className="px-3 py-2">
+                  <div>{a.customer_name}</div>
+                  <div className="text-xs text-navy-700">{a.customer_phone}</div>
+                </td>
+                <td className="px-3 py-2">{a.service_type}</td>
+                <td className="px-3 py-2 text-navy-700">{truncate(a.preferred_period, 40)}</td>
+                <td className="whitespace-nowrap px-3 py-2">{formatSlot(a.requested_start, a.requested_end)}</td>
+                <td className="px-3 py-2">
+                  <StatusBadge kind="appointment" status={a.status} />
+                </td>
+              </tr>
+            ))}
+          </Table>
+        )}
+      </Card>
+
+      {openId !== null && <AppointmentDetail id={openId} onClose={() => setOpenId(null)} onChanged={list.reload} />}
+      {creating && (
+        <AppointmentForm
+          onClose={() => setCreating(false)}
+          onSaved={() => {
+            setCreating(false);
+            void list.reload();
+          }}
+        />
+      )}
+    </>
+  );
+}
+
+function AppointmentDetail({ id, onClose, onChanged }: { id: number; onClose: () => void; onChanged: () => void }) {
+  const detail = useApi<Appointment>(`/api/appointments/${id}`);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [editing, setEditing] = useState(false);
+  const a = detail.data;
+
+  async function run(action: () => Promise<unknown>, success: string) {
+    setError(null);
+    setNotice(null);
+    try {
+      await action();
+      await detail.reload();
+      onChanged();
+      setNotice(success);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Fehler");
+    }
+  }
+
+  async function remove() {
+    if (!window.confirm("Terminanfrage endgültig löschen? Ein reserviertes Zeitfenster wird freigegeben.")) return;
+    await run(() => api.del(`/api/appointments/${id}`), "Gelöscht.");
+    onClose();
+  }
+
+  if (editing && a) {
+    return (
+      <AppointmentForm
+        existing={a}
+        onClose={() => setEditing(false)}
+        onSaved={() => {
+          setEditing(false);
+          void detail.reload();
+          onChanged();
+        }}
+      />
+    );
+  }
+
+  const canChangeSlot = a && (a.status === "offen" || a.status === "vorgeschlagen");
+
+  return (
+    <Modal
+      title={`Terminanfrage #${id}`}
+      onClose={onClose}
+      wide
+      footer={
+        a && (
+          <>
+            <Button variant="danger" onClick={remove}>
+              Löschen
+            </Button>
+            <Button variant="secondary" onClick={() => setEditing(true)}>
+              Angaben bearbeiten
+            </Button>
+            {APPOINTMENT_TRANSITIONS[a.status]
+              .filter((s) => s !== "vorgeschlagen")
+              .map((target) => (
+                <Button
+                  key={target}
+                  variant={target === "bestaetigt" ? "accent" : target === "abgelehnt" ? "danger" : "secondary"}
+                  onClick={() =>
+                    run(
+                      () => api.post(`/api/appointments/${id}/status`, { status: target }),
+                      `Status geändert: ${APPOINTMENT_STATUS[target].label}`,
+                    )
+                  }
+                >
+                  {TRANSITION_LABELS[target] ?? APPOINTMENT_STATUS[target].label}
+                </Button>
+              ))}
+          </>
+        )
+      }
+    >
+      {detail.loading && <Loading />}
+      {(detail.error || error) && <Alert>{detail.error ?? error}</Alert>}
+      {notice && <Alert tone="success">{notice}</Alert>}
+      {a && (
+        <div className="mt-2 space-y-4 text-sm">
+          <div className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
+            <p>
+              <span className="text-navy-700">Status: </span>
+              <StatusBadge kind="appointment" status={a.status} />
+            </p>
+            <p>
+              <span className="text-navy-700">Eingang: </span>
+              {formatDateTime(a.created_at)}
+            </p>
+            <p>
+              <span className="text-navy-700">Kunde: </span>
+              {a.customer_name}
+            </p>
+            <p>
+              <span className="text-navy-700">Telefon: </span>
+              {a.customer_phone}
+            </p>
+            <p>
+              <span className="text-navy-700">Leistung: </span>
+              {a.service_type}
+            </p>
+            <p>
+              <span className="text-navy-700">Wunschzeitraum: </span>
+              {a.preferred_period ?? "–"}
+            </p>
+            <p className="sm:col-span-2">
+              <span className="text-navy-700">Zeitfenster: </span>
+              {formatSlot(a.requested_start, a.requested_end)}
+              {a.calendar_event && ` (Kalender: ${a.calendar_event.status === "bestaetigt" ? "bestätigt" : "reserviert"})`}
+            </p>
+            <p className="sm:col-span-2">
+              <span className="text-navy-700">Notizen: </span>
+              {a.notes ?? "–"}
+            </p>
+            <p className="sm:col-span-2">
+              <span className="text-navy-700">Interne Notiz: </span>
+              {a.staff_note ?? "–"}
+            </p>
+            <p className="sm:col-span-2">
+              <span className="text-navy-700">Aus Gespräch: </span>
+              {a.conversation_id ? `#${a.conversation_id}` : "manuell angelegt"}
+            </p>
+          </div>
+          {canChangeSlot ? (
+            <SlotPicker
+              key={a.requested_start ?? "ohne-zeitfenster"}
+              current={a.requested_start}
+              onPick={(start) =>
+                run(() => api.post(`/api/appointments/${id}/propose`, { start }), "Zeitfenster reserviert (Status: Vorgeschlagen).")
+              }
+            />
+          ) : (
+            <p className="rounded-lg bg-navy-50 p-3 text-xs text-navy-700">
+              Das Zeitfenster kann im Status „{APPOINTMENT_STATUS[a.status].label}“ nicht mehr geändert werden.
+            </p>
+          )}
+        </div>
+      )}
+    </Modal>
+  );
+}
+
+/** Freie Zeitfenster aus dem Kalender anzeigen und eines auswählen. */
+function SlotPicker({ current, onPick }: { current: string | null; onPick: (start: string) => void }) {
+  const [from, setFrom] = useState(isoDate(new Date()));
+  const slots = useApi<TimeSlot[]>(`/api/calendar/availability${query({ date_from: from, days: 7, limit: 30 })}`);
+  const [manual, setManual] = useState(toLocalInput(current));
+
+  return (
+    <div className="rounded-lg border border-navy-100 p-4">
+      <h3 className="mb-3 text-sm font-semibold text-navy-900">{current ? "Zeitfenster ändern" : "Zeitfenster vorschlagen"}</h3>
+      <div className="mb-3 flex flex-wrap items-end gap-3">
+        <Field label="Freie Termine ab">
+          <input type="date" className={inputClass} value={from} onChange={(e) => setFrom(e.target.value)} />
+        </Field>
+      </div>
+      {slots.loading && <Loading />}
+      {slots.error && <Alert>{slots.error}</Alert>}
+      {slots.data && slots.data.length === 0 && <EmptyState>In den nächsten 7 Tagen ist nichts frei.</EmptyState>}
+      {slots.data && slots.data.length > 0 && (
+        <div className="flex max-h-40 flex-wrap gap-2 overflow-y-auto">
+          {slots.data.map((s) => (
+            <Button key={s.start} size="sm" variant="secondary" onClick={() => onPick(s.start)}>
+              {s.label}
+            </Button>
+          ))}
+        </div>
+      )}
+      <div className="mt-4 flex flex-wrap items-end gap-3 border-t border-navy-100 pt-3">
+        <Field label="Oder Zeitpunkt manuell (Dauer laut Einstellungen)">
+          <input type="datetime-local" className={inputClass} value={manual} onChange={(e) => setManual(e.target.value)} />
+        </Field>
+        <Button size="sm" disabled={!manual} onClick={() => onPick(manual)}>
+          Übernehmen
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function AppointmentForm({ existing, onClose, onSaved }: { existing?: Appointment; onClose: () => void; onSaved: () => void }) {
+  const [form, setForm] = useState({
+    customer_name: existing?.customer_name ?? "",
+    customer_phone: existing?.customer_phone ?? "",
+    service_type: existing?.service_type ?? "",
+    preferred_period: existing?.preferred_period ?? "",
+    notes: existing?.notes ?? "",
+    staff_note: existing?.staff_note ?? "",
+  });
+  const [error, setError] = useState<string | null>(null);
+  const set = (key: keyof typeof form) => (e: { target: { value: string } }) => setForm({ ...form, [key]: e.target.value });
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    const payload = {
+      ...form,
+      preferred_period: form.preferred_period || null,
+      notes: form.notes || null,
+      staff_note: form.staff_note || null,
+    };
+    try {
+      if (existing) await api.patch(`/api/appointments/${existing.id}`, payload);
+      else {
+        const { staff_note: _ignored, ...createPayload } = payload;
+        void _ignored;
+        await api.post("/api/appointments", createPayload);
+      }
+      onSaved();
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Fehler");
+    }
+  }
+
+  return (
+    <Modal
+      title={existing ? `Terminanfrage #${existing.id} bearbeiten` : "Neue Terminanfrage"}
+      onClose={onClose}
+      footer={
+        <>
+          <Button variant="secondary" onClick={onClose}>
+            Abbrechen
+          </Button>
+          <Button type="submit" form="appointment-form">
+            Speichern
+          </Button>
+        </>
+      }
+    >
+      <form id="appointment-form" onSubmit={submit} className="space-y-3">
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field label="Name *">
+            <input required className={inputClass} value={form.customer_name} onChange={set("customer_name")} />
+          </Field>
+          <Field label="Telefonnummer *" hint="mit Vorwahl">
+            <input required className={inputClass} value={form.customer_phone} onChange={set("customer_phone")} />
+          </Field>
+        </div>
+        <Field label="Leistung *">
+          <input required className={inputClass} placeholder="z. B. Inspektion" value={form.service_type} onChange={set("service_type")} />
+        </Field>
+        <Field label="Wunschzeitraum">
+          <input className={inputClass} placeholder="z. B. nächste Woche vormittags" value={form.preferred_period} onChange={set("preferred_period")} />
+        </Field>
+        <Field label="Notizen (Fahrzeug, Problem …)">
+          <textarea className={inputClass} rows={2} value={form.notes} onChange={set("notes")} />
+        </Field>
+        {existing && (
+          <Field label="Interne Notiz">
+            <textarea className={inputClass} rows={2} value={form.staff_note} onChange={set("staff_note")} />
+          </Field>
+        )}
+        {!existing && <p className="text-xs text-navy-700">Das Zeitfenster wählen Sie nach dem Speichern in der Detailansicht.</p>}
+        {error && <Alert>{error}</Alert>}
+      </form>
+    </Modal>
+  );
+}

@@ -1,0 +1,77 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { type FormEvent, useState } from "react";
+
+import { Brand } from "@/components/layout/Brand";
+import { Alert, Button, Field, inputClass } from "@/components/ui";
+import { ApiError, apiFetch, setToken } from "@/lib/api";
+import type { TokenResponse } from "@/lib/types";
+
+export default function LoginPage() {
+  const router = useRouter();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await apiFetch<TokenResponse>("/api/auth/login", {
+        method: "POST",
+        body: { email, password },
+        token: null,
+      });
+      setToken(res.access_token);
+      router.replace("/dashboard");
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Anmeldung fehlgeschlagen.");
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-navy-900 px-4">
+      <div className="w-full max-w-sm rounded-2xl bg-white p-8 shadow-xl">
+        <Brand />
+        <h1 className="mt-6 text-xl font-semibold text-navy-900">Mitarbeiter-Anmeldung</h1>
+        <p className="mt-1 text-sm text-navy-700">Zugang zum Dashboard für Gespräche, Termine und Rückrufe.</p>
+        <form onSubmit={submit} className="mt-6 space-y-4">
+          <Field label="E-Mail" htmlFor="email">
+            <input
+              id="email"
+              type="email"
+              autoComplete="username"
+              required
+              className={inputClass}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+          </Field>
+          <Field label="Passwort" htmlFor="password">
+            <input
+              id="password"
+              type="password"
+              autoComplete="current-password"
+              required
+              className={inputClass}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+          </Field>
+          {error && <Alert>{error}</Alert>}
+          <Button type="submit" className="w-full" disabled={busy}>
+            {busy ? "Anmeldung läuft …" : "Anmelden"}
+          </Button>
+        </form>
+        <Link href="/" className="mt-6 block text-center text-xs text-navy-700 hover:underline">
+          Zurück zur Sprachdemo
+        </Link>
+      </div>
+    </div>
+  );
+}

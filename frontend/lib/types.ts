@@ -1,0 +1,189 @@
+/** Datentypen der Backend-API (entsprechen den Pydantic-Schemas in backend/app/schemas). */
+
+export type UserRole = "admin" | "staff";
+
+export interface User {
+  id: number;
+  email: string;
+  full_name: string;
+  role: UserRole;
+  is_active: boolean;
+  created_at: string;
+}
+
+export interface TokenResponse {
+  access_token: string;
+  token_type: string;
+  user: User;
+}
+
+export type ConversationCategory = "allgemeine_frage" | "terminwunsch" | "rueckrufwunsch" | "sonstiges";
+export type ConversationStatus = "laufend" | "offen" | "erledigt";
+export type ConversationChannel = "web" | "telefon" | "manuell";
+export type AppointmentStatus = "offen" | "vorgeschlagen" | "bestaetigt" | "abgelehnt" | "erledigt";
+export type CallbackStatus = "offen" | "in_bearbeitung" | "erledigt";
+export type KnowledgeCategory =
+  | "allgemein"
+  | "oeffnungszeiten"
+  | "leistungen"
+  | "preise"
+  | "faq"
+  | "kontakt"
+  | "sonstiges";
+
+export interface CalendarEventBrief {
+  id: number;
+  start: string;
+  end: string;
+  status: "reserviert" | "bestaetigt";
+}
+
+export interface Appointment {
+  id: number;
+  conversation_id: number | null;
+  customer_name: string;
+  customer_phone: string;
+  service_type: string;
+  preferred_period: string | null;
+  requested_start: string | null;
+  requested_end: string | null;
+  notes: string | null;
+  staff_note: string | null;
+  status: AppointmentStatus;
+  calendar_event: CalendarEventBrief | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Callback {
+  id: number;
+  conversation_id: number | null;
+  name: string;
+  phone: string;
+  reason: string;
+  preferred_time: string | null;
+  staff_note: string | null;
+  status: CallbackStatus;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ConversationListItem {
+  id: number;
+  channel: ConversationChannel;
+  status: ConversationStatus;
+  category: ConversationCategory;
+  caller_name: string | null;
+  caller_phone: string | null;
+  concern: string | null;
+  summary: string | null;
+  started_at: string;
+  ended_at: string | null;
+}
+
+export interface Conversation extends ConversationListItem {
+  next_steps: string | null;
+  transcript: string | null;
+  appointment_requests: Appointment[];
+  callback_requests: Callback[];
+  created_at: string;
+  updated_at: string;
+}
+
+export interface KnowledgeEntry {
+  id: number;
+  category: KnowledgeCategory;
+  title: string;
+  content: string;
+  keywords: string;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface KnowledgeHit {
+  entry: KnowledgeEntry;
+  score: number;
+}
+
+export interface CalendarEvent {
+  id: number;
+  title: string;
+  start: string;
+  end: string;
+  event_type: "termin" | "blocker";
+  status: "reserviert" | "bestaetigt";
+  notes: string | null;
+  appointment_request_id: number | null;
+}
+
+export interface TimeSlot {
+  start: string;
+  end: string;
+  label: string;
+}
+
+export type OpeningHours = Record<string, [string, string][]>;
+
+export interface CompanySettings {
+  id: number;
+  name: string;
+  industry: string;
+  address: string;
+  phone: string;
+  email: string;
+  website: string;
+  description: string;
+  opening_hours: OpeningHours;
+  appointment_slot_minutes: number;
+  bot_greeting: string;
+  is_demo_data: boolean;
+  store_transcripts: boolean;
+  updated_at: string;
+}
+
+export interface PublicCompany {
+  name: string;
+  industry: string;
+  address: string;
+  phone: string;
+  opening_hours: OpeningHours;
+  is_demo_data: boolean;
+}
+
+export interface IntegrationStatus {
+  voice_provider: string;
+  voice_configured: boolean;
+  calendar_provider: string;
+  telephony_configured: boolean;
+}
+
+export interface ActivityItem {
+  kind: "conversation" | "appointment" | "callback";
+  id: number;
+  title: string;
+  status: string;
+  timestamp: string;
+}
+
+export interface DashboardStats {
+  conversations_total: number;
+  conversations_today: number;
+  callbacks_open: number;
+  appointments_open: number;
+  resolved_total: number;
+  recent_activity: ActivityItem[];
+}
+
+export interface VoiceStatus {
+  provider: string;
+  configured: boolean;
+}
+
+export interface VoiceSession {
+  conversation_id: number;
+  voice_token: string;
+  provider: string;
+  credentials: { conversation_token?: string };
+  context: string;
+}

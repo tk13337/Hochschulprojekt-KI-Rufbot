@@ -58,3 +58,44 @@ Testlauf: 02.12.2026, `pytest` im Ordner `backend` (Python 3.15.2, Windows 11).
 | Ursache | Hilfsfunktion `tool(client, headers, name, **args)` – das Tool-Argument `name` (Name des Anrufers) kollidierte mit dem Funktionsparameter. |
 | Verbesserung | Parameter umbenannt und als positional-only (`/`) deklariert. |
 | Erneuter Test | Bestanden |
+
+---
+
+# Fehler aus manuellen Frontend-Tests (02.12.2026, Browser, lokale Entwicklungsumgebung)
+
+## DEF-005 – Dashboard-Layout blendet Unterseiten bis zur Login-Prüfung aus
+
+| Feld | Inhalt |
+|---|---|
+| Gefunden durch | Manuelle Prüfung im Browser, Next.js-Entwickler-Overlay („1 Issue“) |
+| Schweregrad | Niedrig (nur im Entwicklungsmodus sichtbar, aber Verstoß gegen eine Next.js-16-Vorgabe) |
+| Schritte | Anmelden, `/dashboard` öffnen, Browser-Konsole ansehen |
+| Erwartet | Keine Fehler |
+| Tatsächlich | `Could not validate that a segment in your UI has instant navigation … Dropped segment: app/dashboard/page.tsx` |
+| Ursache | Das Layout gab bis zur Benutzerprüfung nur „Anmeldung wird geprüft …“ statt `{children}` zurück. |
+| Verbesserung | Das Layout rendert `{children}` immer; die Umleitung zum Login erfolgt im Effekt. Der Zugriffsschutz bleibt im Backend (401 ohne Token). |
+| Erneuter Test | Bestanden (Overlay ohne Issue) |
+
+## DEF-006 – Liste freier Zeitfenster aktualisiert sich nach der Auswahl nicht
+
+| Feld | Inhalt |
+|---|---|
+| Gefunden durch | Manueller Ablauftest: Terminanfrage → Zeitfenster wählen |
+| Schweregrad | Mittel – das gerade reservierte Fenster wurde weiter als „frei“ angezeigt |
+| Schritte | Terminanfrage öffnen, Zeitfenster anklicken |
+| Erwartet | Das gewählte Fenster verschwindet aus der Liste |
+| Tatsächlich | Das Fenster blieb sichtbar (eine echte Doppelbuchung hätte das Backend trotzdem mit 409 abgelehnt) |
+| Ursache | Die Auswahlkomponente lädt die Verfügbarkeit nur beim ersten Anzeigen. |
+| Verbesserung | Die Komponente wird bei geändertem Zeitfenster neu aufgebaut (`key`). |
+| Erneuter Test | Bestanden |
+
+## DEF-007 – Kalender: „heute“ würde beim Build festgeschrieben
+
+| Feld | Inhalt |
+|---|---|
+| Gefunden durch | Manuelle Prüfung, Browser-Konsole |
+| Schweregrad | Mittel – in der gehosteten Version hätte der Kalender ggf. mit dem Build-Datum gestartet |
+| Tatsächlich | `Next.js encountered the unstable value new Date() in a Client Component` |
+| Ursache | `new Date()` beim Rendern einer vorab gerenderten Seite |
+| Verbesserung | Kalenderansicht in eine eigene Client-Komponente ausgelagert und in `<Suspense>` eingebettet (offizielle Next.js-Empfehlung) |
+| Erneuter Test | Bestanden (keine Meldung, korrekte Woche angezeigt) |

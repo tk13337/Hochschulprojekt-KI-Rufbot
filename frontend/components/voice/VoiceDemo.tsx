@@ -1,0 +1,257 @@
+"use client";
+
+/**
+ * Web-Sprachdemo: echtes Echtzeit-Sprachgespräch mit dem ElevenLabs-Agenten.
+ *
+ * Ablauf:
+ * 1. Mikrofonfreigabe anfordern
+ * 2. Backend: POST /api/voice/session -> Gesprächs-ID, Gesprächs-Token, ElevenLabs-Conversation-Token
+ * 3. ElevenLabs-Sitzung per WebRTC starten
+ * 4. Ruft der Agent ein Client-Tool auf, wird es an das Backend weitergeleitet
+ *    (POST /api/voice/tools/{name}) und das Ergebnis an den Agenten zurückgegeben
+ * 5. Beim Beenden: POST /api/voice/session/end
+ */
+
+import { ConversationProvider, useConversation } from "@elevenlabs/react";
+import { useCallback, useEffect, useRef, useState } from "react";
+
+import { Alert, Badge, Button } from "@/components/ui";
+import { ApiError, apiFetch } from "@/lib/api";
+import type { VoiceSession, VoiceStatus } from "@/lib/types";
+
+type Phase = "idle" | "preparing" | "active" | "ended";
+type Line = { id: number; role: "user" | "agent" | "system"; text: string };
+
+interface ActiveSession {
+  conversationId: number;
+  voiceToken: string;
+  context: string;
+  ended: boolean;
+}
+
+const TOOL_LABELS: Record<string, string> = {
+  search_knowledge: "Wissensbasis durchsucht",
+  check_availability: "Freie Termine geprüft",
+  create_appointment_request: "Terminanfrage gespeichert",
+  reschedule_appointment_request: "Termin verschoben",
+  create_callback_request: "Rückrufwunsch gespeichert",
+  save_conversation_summary: "Gespräch dokumentiert",
+};
+
+export function VoiceDemo() {
+  return (
+    <ConversationProvider>
+      <VoiceDemoInner />
+    </ConversationProvider>
+  );
+}
+
+function VoiceDemoInner() {
+  const [voiceStatus, setVoiceStatus] = useState<VoiceStatus | null>(null);
+  const [phase, setPhase] = useState<Phase>("idle");
+  const [error, setError] = useState<string | null>(null);
+  const [lines, setLines] = useState<Line[]>([]);
+  const [conversationId, setConversationId] = useState<number | null>(null);
+  const session = useRef<ActiveSession | null>(null);
+  const lineId = useRef(0);
+
+  const addLine = useCallback((role: Line["role"], text: string) => {
+    lineId.current += 1;
+    const id = lineId.current;
+    setLines((prev) => [...prev, { id, role, text }]);
+  }, []);
+
+  const finishBackendSession = useCallback(
+    async (transcript: string) => {
+      const s = session.current;
+      if (!s || s.ended) return;
+      s.ended = true;
+      try {
+        await apiFetch("/api/voice/session/end", { method: "POST", body: { transcript }, token: s.voiceToken });
+      } catch {
+        // Gespräch ist bei ElevenLabs bereits beendet; Dokumentation bleibt im Status "laufend" sichtbar.
+      }
+    },
+    [],
+  );
+
+  const linesRef = useRef<Line[]>([]);
+  useEffect(() => {
+    linesRef.current = lines;
+  }, [lines]);
+
+  const conversation = useConversation({
+    onConnect: () => {
+      setPhase("active");
+      addLine("system", "Verbunden – sprechen Sie jetzt.");
+    },
+    onDisconnect: () => {
+      const transcript = linesRef.current
+        .filter((l) => l.role !== "system")
+        .map((l) => `${l.role === "agent" ? "Bot" : "Anrufer"}: ${l.text}`)
+        .join("\n");
+      void finishBackendSession(transcript);
+      setPhase("ended");
+    },
+    onError: (message: string) => setError(`Verbindungsfehler: ${message}`),
+    onMessage: ({ message, source }) => addLine(source === "ai" ? "agent" : "user", message),
+  });
+
+  useEffect(() => {
+    apiFetch<VoiceStatus>("/api/voice/status", { token: null })
+      .then(setVoiceStatus)
+      .catch(() => setVoiceStatus({ provider: "unbekannt", configured: false }));
+  }, []);
+
+  // Kontext (heutiges Datum) senden, sobald die Verbindung steht
+  useEffect(() => {
+    if (phase === "active" && session.current) conversation.sendContextualUpdate(session.current.context);
+  }, [phase, conversation]);
+
+  async function runTool(name: string, params: unknown): Promise<string> {
+    const s = session.current;
+    if (!s) return JSON.stringify({ success: false, message: "Keine aktive Sitzung." });
+    try {
+      const result = await apiFetch<Record<string, unknown>>(`/api/voice/tools/${name}`, {
+        method: "POST",
+        body: params ?? {},
+        token: s.voiceToken,
+      });
+      addLine("system", `${TOOL_LABELS[name] ?? name}${result.success === false ? " – Rückfrage nötig" : ""}`);
+      return JSON.stringify(result);
+    } catch (err) {
+      addLine("system", `Systemfehler bei „${TOOL_LABELS[name] ?? name}“`);
+      return JSON.stringify({
+        success: false,
+        error: "backend_unavailable",
+        message: `Das System ist gerade nicht erreichbar (${err instanceof ApiError ? err.message : "Fehler"}). Biete einen Rückruf an.`,
+      });
+    }
+  }
+
+  async function start() {
+    setError(null);
+    setLines([]);
+    setPhase("preparing");
+    try {
+      // 1. Mikrofon
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        stream.getTracks().forEach((t) => t.stop());
+      } catch {
+        throw new Error("Der Mikrofonzugriff wurde verweigert. Bitte erlauben Sie das Mikrofon in Ihrem Browser.");
+      }
+      // 2. Sitzung + Tool-Liste vom Backend
+      const [created, tools] = await Promise.all([
+        apiFetch<VoiceSession>("/api/voice/session", { method: "POST", token: null }),
+        apiFetch<{ name: string }[]>("/api/voice/tools", { token: null }),
+      ]);
+      const token = created.credentials.conversation_token;
+      if (!token) throw new Error("Das Backend hat kein Gesprächs-Token geliefert.");
+      session.current = {
+        conversationId: created.conversation_id,
+        voiceToken: created.voice_token,
+        context: created.context,
+        ended: false,
+      };
+      setConversationId(created.conversation_id);
+      // 3. Client-Tools: jedes Backend-Tool wird 1:1 weitergeleitet
+      const clientTools = Object.fromEntries(tools.map((t) => [t.name, (params: unknown) => runTool(t.name, params)]));
+      conversation.startSession({ conversationToken: token, connectionType: "webrtc", clientTools });
+    } catch (err) {
+      setPhase("idle");
+      setError(err instanceof Error ? err.message : "Das Gespräch konnte nicht gestartet werden.");
+    }
+  }
+
+  function stop() {
+    conversation.endSession();
+  }
+
+  const unavailable = voiceStatus !== null && !voiceStatus.configured;
+  const connected = conversation.status === "connected";
+
+  return (
+    <div className="rounded-2xl border border-navy-100 bg-white p-6 shadow-lg sm:p-8">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-lg font-semibold text-navy-900">Sprachgespräch</h2>
+        <div className="flex flex-wrap gap-2" aria-live="polite">
+          <Badge tone={connected ? "success" : conversation.status === "connecting" || phase === "preparing" ? "info" : "neutral"}>
+            Verbindung:{" "}
+            {connected ? "verbunden" : conversation.status === "connecting" || phase === "preparing" ? "wird aufgebaut …" : "getrennt"}
+          </Badge>
+          {connected && (
+            <Badge tone={conversation.isSpeaking ? "accent" : "info"}>{conversation.isSpeaking ? "Bot spricht" : "Bot hört zu"}</Badge>
+          )}
+          {connected && conversation.isMuted && <Badge tone="warning">Mikrofon stumm</Badge>}
+        </div>
+      </div>
+
+      {unavailable && (
+        <div className="mt-4">
+          <Alert tone="warning" title="Sprach-KI derzeit nicht verfügbar">
+            Für dieses System sind noch keine ElevenLabs-Zugangsdaten hinterlegt (Anbieter: {voiceStatus?.provider}). Das
+            Dashboard ist trotzdem voll nutzbar. Einrichtung: docs/SETUP_VOICE_AGENT.md
+          </Alert>
+        </div>
+      )}
+      {error && (
+        <div className="mt-4">
+          <Alert>{error}</Alert>
+        </div>
+      )}
+
+      <div className="mt-6 flex flex-wrap gap-3">
+        {!connected ? (
+          <Button size="lg" variant="accent" onClick={start} disabled={unavailable || phase === "preparing" || voiceStatus === null}>
+            {phase === "preparing" ? "Verbindung wird aufgebaut …" : "Jetzt mit unserem Rufbot sprechen"}
+          </Button>
+        ) : (
+          <>
+            <Button size="lg" variant="primary" onClick={stop}>
+              Gespräch beenden
+            </Button>
+            <Button size="lg" variant="secondary" onClick={() => conversation.setMuted(!conversation.isMuted)}>
+              {conversation.isMuted ? "Mikrofon einschalten" : "Mikrofon stummschalten"}
+            </Button>
+          </>
+        )}
+      </div>
+
+      <div className="mt-6 h-72 overflow-y-auto rounded-xl bg-navy-50 p-4 text-sm" aria-live="polite" aria-label="Gesprächsverlauf">
+        {lines.length === 0 ? (
+          <p className="text-navy-700">
+            {phase === "ended"
+              ? "Gespräch beendet. Die Dokumentation finden Mitarbeiter im Dashboard."
+              : "Der Gesprächsverlauf erscheint hier. Ihr Browser fragt beim Start nach dem Mikrofon."}
+          </p>
+        ) : (
+          <ul className="space-y-2">
+            {lines.map((l) =>
+              l.role === "system" ? (
+                <li key={l.id} className="text-center text-xs text-navy-700">
+                  — {l.text} —
+                </li>
+              ) : (
+                <li key={l.id} className={l.role === "agent" ? "pr-10" : "pl-10 text-right"}>
+                  <span
+                    className={`inline-block rounded-2xl px-3 py-2 ${
+                      l.role === "agent" ? "bg-white text-navy-950 shadow-sm" : "bg-navy-900 text-white"
+                    }`}
+                  >
+                    {l.text}
+                  </span>
+                </li>
+              ),
+            )}
+          </ul>
+        )}
+      </div>
+      {phase === "ended" && (
+        <p className="mt-3 text-xs text-navy-700">
+          Gesprächsnummer #{conversationId}. Termine sind erst nach Bestätigung durch einen Mitarbeiter verbindlich.
+        </p>
+      )}
+    </div>
+  );
+}

@@ -79,6 +79,20 @@ def test_session_start_returns_tokens_but_never_api_key(client, monkeypatch, sta
     assert conv["channel"] == "web" and conv["status"] == "offen" and conv["ended_at"] is not None
 
 
+def test_transcript_only_stored_when_enabled(client, voice_session, db, staff_headers) -> None:
+    """CT-VOICE-06: Datensparsamkeit – Verlauf wird standardmäßig verworfen, nur mit Einstellung gespeichert."""
+    from app.services.company_service import get_company
+
+    conv_id, headers = voice_session
+    client.post("/api/voice/session/end", json={"transcript": "Kunde: Hallo"}, headers=headers)
+    assert client.get(f"/api/conversations/{conv_id}", headers=staff_headers).json()["transcript"] is None
+
+    get_company(db).store_transcripts = True
+    db.commit()
+    client.post("/api/voice/session/end", json={"transcript": "Kunde: Hallo"}, headers=headers)
+    assert client.get(f"/api/conversations/{conv_id}", headers=staff_headers).json()["transcript"] == "Kunde: Hallo"
+
+
 def test_session_rate_limit(client, monkeypatch) -> None:
     """CT-VOICE-05: mehr als 10 Gesprächsstarts pro Stunde und IP -> 429."""
     monkeypatch.setattr(voice_routes, "session_limiter", RateLimiter(max_calls=2, window_seconds=3600))
