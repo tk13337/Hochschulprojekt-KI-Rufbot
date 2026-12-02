@@ -1,0 +1,5 @@
+# Nicht zu Vercel hochladen (wird dort neu gebaut bzw. ist lokal)
+node_modules
+.next
+coverage
+.env.local
