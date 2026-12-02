@@ -96,6 +96,15 @@ describe("VoiceDemo", () => {
     expect(options.conversationToken).toBe("ct");
     expect(options.connectionType).toBe("webrtc");
     expect(Object.keys(options.clientTools).sort()).toEqual(["create_callback_request", "search_knowledge"]);
+
+    // FE-CT-06 (DEF-010): Schließen der Seite meldet das Gesprächsende genau einmal (keepalive)
+    window.dispatchEvent(new Event("pagehide"));
+    window.dispatchEvent(new Event("pagehide"));
+    const endCalls = fetchMock.mock.calls.filter(([url]) => String(url).endsWith("/api/voice/session/end"));
+    expect(endCalls).toHaveLength(1);
+    const init = (endCalls[0] as unknown as [string, RequestInit])[1];
+    expect(init.keepalive).toBe(true);
+    expect((init.headers as Record<string, string>).Authorization).toBe("Bearer vt");
   });
 
   it("FE-CT-05: verweigertes Mikrofon zeigt verständliche Fehlermeldung", async () => {

@@ -16,7 +16,7 @@ import { ConversationProvider, useConversation } from "@elevenlabs/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { Alert, Badge, Button } from "@/components/ui";
-import { ApiError, apiFetch } from "@/lib/api";
+import { API_BASE, ApiError, apiFetch } from "@/lib/api";
 import type { VoiceSession, VoiceStatus } from "@/lib/types";
 
 type Phase = "idle" | "preparing" | "active" | "ended";
@@ -61,24 +61,38 @@ function VoiceDemoInner() {
     setLines((prev) => [...prev, { id, role, text }]);
   }, []);
 
-  const finishBackendSession = useCallback(
-    async (transcript: string) => {
-      const s = session.current;
-      if (!s || s.ended) return;
-      s.ended = true;
-      try {
-        await apiFetch("/api/voice/session/end", { method: "POST", body: { transcript }, token: s.voiceToken });
-      } catch {
-        // Gespräch ist bei ElevenLabs bereits beendet; Dokumentation bleibt im Status "laufend" sichtbar.
-      }
-    },
-    [],
-  );
-
   const linesRef = useRef<Line[]>([]);
   useEffect(() => {
     linesRef.current = lines;
   }, [lines]);
+
+  /**
+   * Meldet dem Backend das Gesprächsende (genau einmal).
+   * `keepalive` sorgt dafür, dass die Meldung auch beim Schließen der Seite noch gesendet wird (DEF-010).
+   */
+  const finishBackendSession = useCallback(() => {
+    const s = session.current;
+    if (!s || s.ended) return;
+    s.ended = true;
+    const transcript = linesRef.current
+      .filter((l) => l.role !== "system")
+      .map((l) => `${l.role === "agent" ? "Bot" : "Anrufer"}: ${l.text}`)
+      .join("\n");
+    void fetch(`${API_BASE}/api/voice/session/end`, {
+      method: "POST",
+      keepalive: true,
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${s.voiceToken}` },
+      body: JSON.stringify({ transcript: transcript.slice(0, 50_000) }),
+    }).catch(() => {
+      // Nicht kritisch: Das Backend schließt nicht gemeldete Gespräche nach 15 Minuten selbst.
+    });
+  }, []);
+
+  // Seite wird geschlossen oder neu geladen, während ein Gespräch läuft
+  useEffect(() => {
+    window.addEventListener("pagehide", finishBackendSession);
+    return () => window.removeEventListener("pagehide", finishBackendSession);
+  }, [finishBackendSession]);
 
   const conversation = useConversation({
     onConnect: () => {
@@ -86,11 +100,7 @@ function VoiceDemoInner() {
       addLine("system", "Verbunden – sprechen Sie jetzt.");
     },
     onDisconnect: () => {
-      const transcript = linesRef.current
-        .filter((l) => l.role !== "system")
-        .map((l) => `${l.role === "agent" ? "Bot" : "Anrufer"}: ${l.text}`)
-        .join("\n");
-      void finishBackendSession(transcript);
+      finishBackendSession();
       setPhase("ended");
     },
     onError: (message: string) => setError(`Verbindungsfehler: ${message}`),
@@ -165,6 +175,7 @@ function VoiceDemoInner() {
   }
 
   function stop() {
+    finishBackendSession();
     conversation.endSession();
   }
 

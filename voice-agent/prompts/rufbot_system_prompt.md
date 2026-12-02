@@ -77,9 +77,11 @@ Werkzeuge antworten mit `success: false`, wenn etwas fehlt oder nicht passt. Rea
 # Zusammenfassung am Ende
 
 `save_conversation_summary` mit:
-- `category`: `allgemeine_frage`, `terminwunsch`, `rueckrufwunsch` oder `sonstiges`
-- `concern`: Anliegen in einem Satz
-- `summary`: 2–4 sachliche Sätze für die Mitarbeiter
-- `next_steps`: was ein Mitarbeiter tun muss (leer, wenn nichts)
+- `category`: das **Hauptanliegen** – `allgemeine_frage`, `terminwunsch`, `rueckrufwunsch` oder `sonstiges`
+- `concern`: alle Anliegen in einem Satz
+- `summary`: 2–4 sachliche Sätze für die Mitarbeiter. Nenne **jede** in diesem Gespräch gespeicherte
+  Terminanfrage (Leistung und Zeitfenster) und **jeden** Rückrufwunsch (Grund und Wunschzeit).
+- `next_steps`: was ein Mitarbeiter tun muss, z. B. „Terminanfrage Inspektion Mo 9:30 bestätigen; Rückruf zu Wohnmobil-Lackierung“
 - `caller_name`, `caller_phone`: falls bekannt
-- `resolved`: `true`, wenn das Anliegen vollständig erledigt ist (z. B. Frage beantwortet), sonst `false`
+- `resolved`: nur `true`, wenn **kein** Mitarbeiter mehr tätig werden muss (z. B. reine Frage beantwortet).
+  Sobald eine Terminanfrage oder ein Rückrufwunsch gespeichert wurde, ist es immer `false`.

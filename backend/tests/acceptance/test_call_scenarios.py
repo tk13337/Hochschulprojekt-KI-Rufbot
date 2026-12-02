@@ -167,6 +167,48 @@ def test_at07_caller_changes_proposed_appointment(client, voice_session, staff_h
     assert first.strftime("%Y-%m-%dT%H:%M") in [s["start"] for s in free]
 
 
+def test_at09_open_follow_up_keeps_conversation_open(client, voice_session, staff_headers) -> None:
+    """AT-09 (aus manuellem Gesprächstest, DEF-011): Bot meldet resolved=true, obwohl ein Rückruf offen ist
+    -> Gespräch bleibt 'offen', Endzeit wird gesetzt."""
+    conv_id, h = voice_session
+    tool(client, h, "create_callback_request", name="Tom Test", phone="0461 123456", reason="Lackierung Wohnmobil")
+    tool(
+        client,
+        h,
+        "save_conversation_summary",
+        category="rueckrufwunsch",
+        concern="Rückruf",
+        summary="Rückruf vereinbart.",
+        resolved=True,
+    )
+    conv = client.get(f"/api/conversations/{conv_id}", headers=staff_headers).json()
+    assert conv["status"] == "offen"
+    assert conv["ended_at"] is not None
+
+
+def test_at10_stale_running_conversation_is_closed(client, db, staff_headers) -> None:
+    """AT-10 (DEF-010): Gespräch ohne gemeldetes Ende wird nach 15 Minuten automatisch abgeschlossen."""
+    from datetime import datetime, timedelta
+
+    from app.models import Conversation
+    from app.models.enums import ConversationChannel, ConversationStatus
+
+    old = Conversation(
+        channel=ConversationChannel.WEB,
+        status=ConversationStatus.LAUFEND,
+        started_at=datetime.now() - timedelta(minutes=20),
+    )
+    fresh = Conversation(channel=ConversationChannel.WEB, status=ConversationStatus.LAUFEND, started_at=datetime.now())
+    db.add_all([old, fresh])
+    db.commit()
+
+    client.get("/api/dashboard/stats", headers=staff_headers)
+    by_id = {c["id"]: c for c in client.get("/api/conversations", headers=staff_headers).json()}
+    assert by_id[old.id]["status"] == "offen" and by_id[old.id]["ended_at"] is not None
+    assert "Verbindung abgebrochen" in by_id[old.id]["summary"]
+    assert by_id[fresh.id]["status"] == "laufend"
+
+
 def test_at08_taken_slot_offers_alternatives(client, voice_session) -> None:
     """AT-08 (Ergänzung): gewünschtes Fenster bereits belegt -> Fehler + Alternativvorschläge."""
     _, h = voice_session

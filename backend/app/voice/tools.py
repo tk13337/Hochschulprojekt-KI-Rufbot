@@ -348,7 +348,13 @@ def save_conversation_summary(
             conv.caller_phone = normalize_phone(caller_phone)
         except InvalidPhoneNumberError:
             pass  # unvollständige Nummer wird nicht übernommen
-    conv.status = ConversationStatus.ERLEDIGT if resolved else ConversationStatus.OFFEN
+    # Fachregel: Solange aus dem Gespräch Termin- oder Rückrufanfragen entstanden sind, muss ein
+    # Mitarbeiter tätig werden -> "erledigt" darf der Bot dann nicht setzen (siehe DEF-011).
+    has_follow_up = bool(conv.appointment_requests or conv.callback_requests)
+    conv.status = ConversationStatus.ERLEDIGT if resolved and not has_follow_up else ConversationStatus.OFFEN
+    # Die Zusammenfassung ist der letzte Schritt im Gespräch -> Endzeit als Rückfallebene setzen (DEF-010)
+    if conv.ended_at is None:
+        conv.ended_at = now_local()
     db.commit()
     return {"success": True, "message": "Gespräch dokumentiert. Verabschiede dich jetzt freundlich."}
 

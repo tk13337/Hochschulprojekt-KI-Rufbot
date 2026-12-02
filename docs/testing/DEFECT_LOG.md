@@ -125,3 +125,29 @@ Testlauf: 02.12.2026, `pytest` im Ordner `backend` (Python 3.15.2, Windows 11).
 | Ursache | `.env.example` enthielt `DATABASE_URL=sqlite:///./rufbot.db` (relativer Pfad). Je nach Startordner wurde eine neue, leere Datenbank angelegt statt `backend/rufbot.db` zu verwenden. |
 | Verbesserung | Zeile in `.env.example` auskommentiert; ohne Angabe gilt der feste Standardpfad `backend/rufbot.db`. Leere Fehl-Datenbank entfernt. |
 | Erneuter Test | Bestanden – Gespräch angelegt, echtes ElevenLabs-Token erhalten, Tool-Aufruf und Beenden erfolgreich |
+
+---
+
+# Fehler aus dem ersten echten Sprachgespräch (MT-VOICE-01, 02.12.2026)
+
+## DEF-010 – Gesprächsende wird nicht an das Backend gemeldet
+
+| Feld | Inhalt |
+|---|---|
+| Gefunden durch | MT-VOICE-01, Auswertung Server-Log und Datenbank |
+| Schweregrad | Mittel – Gespräche bleiben ohne Endzeit bzw. dauerhaft „laufend“ (abgebrochener Start #4) |
+| Tatsächlich | Kein `POST /api/voice/session/end` im Log; Gespräch #5 ohne `ended_at`, Gespräch #4 dauerhaft „laufend“ |
+| Ursache | Das Ende wurde nur im `onDisconnect`-Callback des SDK gemeldet. Wird die Seite geschlossen/neu geladen oder bricht die Verbindung vor dem Aufbau ab, erfolgt keine Meldung. |
+| Verbesserung | (1) Frontend meldet das Ende zusätzlich beim Klick auf „Gespräch beenden“ und beim Schließen der Seite (`pagehide`, `fetch` mit `keepalive`), genau einmal. (2) `save_conversation_summary` setzt die Endzeit als Rückfallebene. (3) Backend schließt Gespräche, die länger als 15 Min. „laufend“ sind, automatisch (Status „offen“, Hinweis in der Zusammenfassung). |
+| Erneuter Test | Automatisiert bestanden (AT-09, AT-10, FE-CT-06). Echter Sprachtest: MT-VOICE-02 offen. |
+
+## DEF-011 – Bot markiert Gespräch als „erledigt“, obwohl Rückruf und Termin offen sind
+
+| Feld | Inhalt |
+|---|---|
+| Gefunden durch | MT-VOICE-01 |
+| Schweregrad | Hoch – das Gespräch verschwindet aus dem Blick der Mitarbeiter, obwohl Arbeit ansteht |
+| Tatsächlich | Status `erledigt` bei offenem Rückrufwunsch und offener Terminanfrage |
+| Ursache | Das Sprachmodell hat `resolved=true` gesetzt; das Backend hat diese Angabe ungeprüft übernommen. |
+| Verbesserung | Fachregel im Backend: Hat ein Gespräch Termin- oder Rückrufanfragen, bleibt es „offen“ – unabhängig von der Angabe des Modells. Zusätzlich Prompt präzisiert (Zusammenfassung muss alle Anfragen nennen; `resolved` nur ohne Folgeaufgaben). |
+| Erneuter Test | Automatisiert bestanden (AT-09). Echter Sprachtest: MT-VOICE-02 offen. |
