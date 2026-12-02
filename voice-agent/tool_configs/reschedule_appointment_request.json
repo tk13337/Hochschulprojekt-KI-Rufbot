@@ -7,7 +7,8 @@
     "type": "object",
     "properties": {
       "appointment_id": {
-        "type": "integer"
+        "type": "integer",
+        "description": "ID aus dem Ergebnis von create_appointment_request in diesem Gespräch."
       },
       "new_start": {
         "type": "string",

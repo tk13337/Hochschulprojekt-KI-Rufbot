@@ -29,10 +29,12 @@
         "description": "Was müssen Mitarbeiter tun? Leer, wenn nichts."
       },
       "caller_name": {
-        "type": "string"
+        "type": "string",
+        "description": "Name des Anrufers, falls bekannt."
       },
       "caller_phone": {
-        "type": "string"
+        "type": "string",
+        "description": "Telefonnummer des Anrufers, falls bekannt."
       },
       "resolved": {
         "type": "boolean",

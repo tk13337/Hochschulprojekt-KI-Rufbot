@@ -92,7 +92,7 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
         "parameters": {
             "type": "object",
             "properties": {
-                "customer_name": {"type": "string"},
+                "customer_name": {"type": "string", "description": "Vor- und Nachname des Anrufers."},
                 "customer_phone": {"type": "string", "description": "Telefonnummer mit Vorwahl."},
                 "service_type": {"type": "string", "description": "z. B. 'Inspektion', 'Reifenwechsel'."},
                 "preferred_period": {
@@ -114,7 +114,10 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
         "parameters": {
             "type": "object",
             "properties": {
-                "appointment_id": {"type": "integer"},
+                "appointment_id": {
+                    "type": "integer",
+                    "description": "ID aus dem Ergebnis von create_appointment_request in diesem Gespräch.",
+                },
                 "new_start": {"type": "string", "description": "Neuer Beginn im Format YYYY-MM-DDTHH:MM."},
             },
             "required": ["appointment_id", "new_start"],
@@ -126,7 +129,7 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
         "parameters": {
             "type": "object",
             "properties": {
-                "name": {"type": "string"},
+                "name": {"type": "string", "description": "Vor- und Nachname des Anrufers."},
                 "phone": {"type": "string", "description": "Telefonnummer mit Vorwahl."},
                 "reason": {"type": "string", "description": "Worum geht es?"},
                 "preferred_time": {"type": "string", "description": "Wann der Rückruf passt, falls genannt."},
@@ -148,8 +151,8 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
                 "concern": {"type": "string", "description": "Anliegen in einem Satz."},
                 "summary": {"type": "string", "description": "Sachliche Zusammenfassung in 2–4 Sätzen."},
                 "next_steps": {"type": "string", "description": "Was müssen Mitarbeiter tun? Leer, wenn nichts."},
-                "caller_name": {"type": "string"},
-                "caller_phone": {"type": "string"},
+                "caller_name": {"type": "string", "description": "Name des Anrufers, falls bekannt."},
+                "caller_phone": {"type": "string", "description": "Telefonnummer des Anrufers, falls bekannt."},
                 "resolved": {
                     "type": "boolean",
                     "description": "true, wenn das Anliegen vollständig erledigt ist (z. B. Frage beantwortet).",

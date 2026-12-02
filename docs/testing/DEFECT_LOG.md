@@ -99,3 +99,29 @@ Testlauf: 02.12.2026, `pytest` im Ordner `backend` (Python 3.15.2, Windows 11).
 | Ursache | `new Date()` beim Rendern einer vorab gerenderten Seite |
 | Verbesserung | Kalenderansicht in eine eigene Client-Komponente ausgelagert und in `<Suspense>` eingebettet (offizielle Next.js-Empfehlung) |
 | Erneuter Test | Bestanden (keine Meldung, korrekte Woche angezeigt) |
+
+---
+
+# Fehler bei der Einrichtung der echten ElevenLabs-Anbindung (02.12.2026)
+
+## DEF-008 – ElevenLabs lehnt 4 von 6 Tools ab (HTTP 422)
+
+| Feld | Inhalt |
+|---|---|
+| Gefunden durch | Integrationstest: Anlegen der Tools über die ElevenLabs-CLI (`agents tools create`) |
+| Schweregrad | Hoch – ohne diese Tools kann der Bot weder Termine noch Rückrufe speichern |
+| Tatsächlich | `422 – Must set one of: description, dynamic_variable, is_system_provided, constant_value, or is_omitted` |
+| Ursache | Einige Parameter (z. B. `name`, `customer_name`, `appointment_id`) hatten im JSON-Schema keine `description`. ElevenLabs verlangt sie für jeden Parameter. |
+| Verbesserung | Beschreibungen in `backend/app/voice/tools.py` ergänzt (gemeinsame Quelle), Konfiguration neu erzeugt. Neuer Test CT-TOOL-07 verhindert Wiederholung. |
+| Erneuter Test | Bestanden – alle 6 Tools angelegt (IDs in `voice-agent/agents.json`) |
+
+## DEF-009 – Gesprächsstart liefert HTTP 500 („no such table: conversations“)
+
+| Feld | Inhalt |
+|---|---|
+| Gefunden durch | End-to-End-Test `POST /api/voice/session` gegen den laufenden Server mit echter `.env` |
+| Schweregrad | Hoch – Sprachdemo unbenutzbar, sobald eine `.env` aus der Vorlage verwendet wird |
+| Tatsächlich | 500 Internal Server Error, Log: `sqlite3.OperationalError: no such table: conversations` |
+| Ursache | `.env.example` enthielt `DATABASE_URL=sqlite:///./rufbot.db` (relativer Pfad). Je nach Startordner wurde eine neue, leere Datenbank angelegt statt `backend/rufbot.db` zu verwenden. |
+| Verbesserung | Zeile in `.env.example` auskommentiert; ohne Angabe gilt der feste Standardpfad `backend/rufbot.db`. Leere Fehl-Datenbank entfernt. |
+| Erneuter Test | Bestanden – Gespräch angelegt, echtes ElevenLabs-Token erhalten, Tool-Aufruf und Beenden erfolgreich |
