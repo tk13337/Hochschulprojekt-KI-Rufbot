@@ -1,0 +1,392 @@
+"""Werkzeuge (Function Calls), die der Sprachagent während eines Gesprächs aufruft.
+
+Die Tools sind **anbieterunabhängig**: Ihre Definition (Name, Beschreibung,
+JSON-Schema) steht in ``TOOL_DEFINITIONS`` und wird von jedem Adapter
+(OpenAI Realtime, ElevenLabs, …) in dessen Format übernommen. Die Ausführung
+erfolgt immer hier im Backend.
+
+Alle Tools geben ein Dictionary zurück. Fachliche Fehler (z. B. unvollständige
+Telefonnummer, Zeitfenster belegt) werden **nicht** als HTTP-Fehler gemeldet,
+sondern als ``{"success": False, "error": ..., "message": ...}``, damit der
+Agent sie dem Anrufer erklären und nachfragen kann.
+"""
+
+from collections.abc import Callable
+from datetime import date, datetime, timedelta
+from typing import Any
+
+from sqlalchemy.orm import Session
+
+from app.core.errors import DomainError
+from app.core.time import now_local
+from app.models import AppointmentRequest
+from app.models.enums import ConversationCategory, ConversationStatus
+from app.schemas.appointment import AppointmentCreate
+from app.schemas.callback import CallbackCreate
+from app.services import (
+    appointment_service,
+    calendar_service,
+    callback_service,
+    conversation_service,
+    knowledge_service,
+)
+from app.services.company_service import get_company
+from app.services.phone import InvalidPhoneNumberError, normalize_phone
+
+ToolResult = dict[str, Any]
+
+MAX_AVAILABILITY_DAYS = 14
+
+# --------------------------------------------------------------------------- #
+# Definitionen (JSON-Schema)                                                  #
+# --------------------------------------------------------------------------- #
+
+TOOL_DEFINITIONS: list[dict[str, Any]] = [
+    {
+        "name": "search_knowledge",
+        "description": (
+            "Durchsucht die Wissensbasis des Unternehmens (Öffnungszeiten, Leistungen, Preise, FAQ, Kontakt). "
+            "Vor JEDER Antwort auf eine Sachfrage aufrufen. Nur Informationen aus dem Ergebnis verwenden."
+        ),
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "query": {
+                    "type": "string",
+                    "description": "Die Frage des Anrufers in eigenen Worten, z. B. 'Preis Ölwechsel'.",
+                }
+            },
+            "required": ["query"],
+        },
+    },
+    {
+        "name": "check_availability",
+        "description": "Liefert freie Werkstatt-Termine. Aufrufen, bevor dem Anrufer konkrete Zeiten genannt werden.",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "date_from": {"type": "string", "description": "Erster Tag im Format YYYY-MM-DD. Leer = heute."},
+                "days": {
+                    "type": "integer",
+                    "description": "Anzahl Tage ab date_from (1–14).",
+                    "minimum": 1,
+                    "maximum": 14,
+                },
+                "max_results": {
+                    "type": "integer",
+                    "description": "Maximale Anzahl Vorschläge (Standard 5).",
+                    "minimum": 1,
+                    "maximum": 10,
+                },
+            },
+            "required": [],
+        },
+    },
+    {
+        "name": "create_appointment_request",
+        "description": (
+            "Speichert eine Terminanfrage. Erst aufrufen, wenn Name, Telefonnummer und gewünschte Leistung bekannt "
+            "sind. Wenn der Anrufer ein konkretes freies Zeitfenster gewählt hat, requested_start angeben. "
+            "Das Ergebnis ist eine ANFRAGE, keine verbindliche Buchung."
+        ),
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "customer_name": {"type": "string"},
+                "customer_phone": {"type": "string", "description": "Telefonnummer mit Vorwahl."},
+                "service_type": {"type": "string", "description": "z. B. 'Inspektion', 'Reifenwechsel'."},
+                "preferred_period": {
+                    "type": "string",
+                    "description": "Wunschzeitraum in Worten, z. B. 'nächste Woche vormittags'.",
+                },
+                "requested_start": {
+                    "type": "string",
+                    "description": "Gewählter Beginn im Format YYYY-MM-DDTHH:MM (aus check_availability).",
+                },
+                "notes": {"type": "string", "description": "Weitere Angaben, z. B. Fahrzeugmodell oder Problem."},
+            },
+            "required": ["customer_name", "customer_phone", "service_type"],
+        },
+    },
+    {
+        "name": "reschedule_appointment_request",
+        "description": "Ändert das Zeitfenster einer in DIESEM Gespräch angelegten Terminanfrage.",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "appointment_id": {"type": "integer"},
+                "new_start": {"type": "string", "description": "Neuer Beginn im Format YYYY-MM-DDTHH:MM."},
+            },
+            "required": ["appointment_id", "new_start"],
+        },
+    },
+    {
+        "name": "create_callback_request",
+        "description": "Speichert einen Rückrufwunsch. Erst aufrufen, wenn Name, Telefonnummer und Grund bekannt sind.",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "name": {"type": "string"},
+                "phone": {"type": "string", "description": "Telefonnummer mit Vorwahl."},
+                "reason": {"type": "string", "description": "Worum geht es?"},
+                "preferred_time": {"type": "string", "description": "Wann der Rückruf passt, falls genannt."},
+            },
+            "required": ["name", "phone", "reason"],
+        },
+    },
+    {
+        "name": "save_conversation_summary",
+        "description": "Am Ende JEDES Gesprächs genau einmal aufrufen, bevor du dich verabschiedest.",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "category": {
+                    "type": "string",
+                    "enum": [c.value for c in ConversationCategory],
+                    "description": "Hauptanliegen des Gesprächs.",
+                },
+                "concern": {"type": "string", "description": "Anliegen in einem Satz."},
+                "summary": {"type": "string", "description": "Sachliche Zusammenfassung in 2–4 Sätzen."},
+                "next_steps": {"type": "string", "description": "Was müssen Mitarbeiter tun? Leer, wenn nichts."},
+                "caller_name": {"type": "string"},
+                "caller_phone": {"type": "string"},
+                "resolved": {
+                    "type": "boolean",
+                    "description": "true, wenn das Anliegen vollständig erledigt ist (z. B. Frage beantwortet).",
+                },
+            },
+            "required": ["category", "concern", "summary"],
+        },
+    },
+]
+
+
+# --------------------------------------------------------------------------- #
+# Implementierungen                                                           #
+# --------------------------------------------------------------------------- #
+
+
+def _fail(error: str, message: str, **extra: Any) -> ToolResult:
+    return {"success": False, "error": error, "message": message, **extra}
+
+
+def _parse_datetime(value: str) -> datetime:
+    return datetime.fromisoformat(value.strip()).replace(tzinfo=None, second=0, microsecond=0)
+
+
+def _slot_dicts(slots: list[tuple[datetime, datetime]]) -> list[dict[str, str]]:
+    return [{"start": s.strftime("%Y-%m-%dT%H:%M"), "label": calendar_service.format_slot(s, e)} for s, e in slots]
+
+
+def search_knowledge(db: Session, conversation_id: int, query: str) -> ToolResult:
+    hits = knowledge_service.search(db, query, limit=3)
+    if not hits:
+        return {
+            "found": False,
+            "results": [],
+            "instruction": (
+                "Dazu liegt keine Information vor. Sage das dem Anrufer ehrlich und biete einen Rückruf an. "
+                "Erfinde keine Antwort."
+            ),
+        }
+    return {
+        "found": True,
+        "results": [{"title": e.title, "content": e.content} for e, _ in hits],
+        "instruction": "Beantworte die Frage ausschließlich mit diesen Informationen.",
+    }
+
+
+def check_availability(
+    db: Session, conversation_id: int, date_from: str | None = None, days: int = 7, max_results: int = 5
+) -> ToolResult:
+    try:
+        start_day = date.fromisoformat(date_from) if date_from else now_local().date()
+    except ValueError:
+        return _fail("invalid_date", "Das Datum konnte nicht gelesen werden. Bitte im Format JJJJ-MM-TT.")
+    days = max(1, min(int(days or 7), MAX_AVAILABILITY_DAYS))
+    max_results = max(1, min(int(max_results or 5), 10))
+    slots = calendar_service.free_slots(db, get_company(db), start_day, days=days, limit=max_results)
+    if not slots:
+        return {"success": True, "slots": [], "message": "Im gewählten Zeitraum ist kein Termin frei."}
+    return {"success": True, "slots": _slot_dicts(slots)}
+
+
+def create_appointment_request(
+    db: Session,
+    conversation_id: int,
+    customer_name: str,
+    customer_phone: str,
+    service_type: str,
+    preferred_period: str | None = None,
+    requested_start: str | None = None,
+    notes: str | None = None,
+) -> ToolResult:
+    try:
+        phone = normalize_phone(customer_phone)
+    except InvalidPhoneNumberError as exc:
+        return _fail("invalid_phone", f"{exc} Bitte die Nummer noch einmal erfragen.")
+    if len((customer_name or "").strip()) < 2:
+        return _fail("missing_name", "Der Name fehlt. Bitte nach dem Namen fragen.")
+
+    start: datetime | None = None
+    if requested_start:
+        try:
+            start = _parse_datetime(requested_start)
+        except ValueError:
+            return _fail("invalid_date", "Der Terminbeginn konnte nicht gelesen werden.")
+        company = get_company(db)
+        end = start + timedelta(minutes=company.appointment_slot_minutes)
+        if not calendar_service.is_within_opening_hours(company, start, end):
+            return _fail("outside_opening_hours", "Dieser Zeitpunkt liegt außerhalb der Öffnungszeiten.")
+
+    data = AppointmentCreate(
+        customer_name=customer_name,
+        customer_phone=phone,
+        service_type=service_type,
+        preferred_period=preferred_period,
+        notes=notes,
+        requested_start=start,
+        conversation_id=conversation_id,
+    )
+    try:
+        appt = appointment_service.create_appointment(db, data)
+    except DomainError as exc:
+        db.rollback()
+        alternatives = _alternatives_near(db, start)
+        return _fail("slot_unavailable", exc.message, alternatives=alternatives)
+
+    _mark_category(db, conversation_id, ConversationCategory.TERMINWUNSCH, customer_name, phone)
+    return {
+        "success": True,
+        "appointment_id": appt.id,
+        "status": appt.status.value,
+        "slot": calendar_service.format_slot(appt.requested_start, appt.requested_end)
+        if appt.requested_start
+        else None,
+        "message": (
+            "Die Terminanfrage ist gespeichert. Sie ist noch NICHT verbindlich – ein Mitarbeiter bestätigt sie. "
+            "Teile das dem Anrufer so mit."
+        ),
+    }
+
+
+def reschedule_appointment_request(
+    db: Session, conversation_id: int, appointment_id: int, new_start: str
+) -> ToolResult:
+    appt = db.get(AppointmentRequest, int(appointment_id))
+    if appt is None or appt.conversation_id != conversation_id:
+        return _fail("not_found", "Diese Terminanfrage gehört nicht zu diesem Gespräch.")
+    try:
+        start = _parse_datetime(new_start)
+    except ValueError:
+        return _fail("invalid_date", "Der neue Terminbeginn konnte nicht gelesen werden.")
+    company = get_company(db)
+    end = start + timedelta(minutes=company.appointment_slot_minutes)
+    if not calendar_service.is_within_opening_hours(company, start, end):
+        return _fail("outside_opening_hours", "Dieser Zeitpunkt liegt außerhalb der Öffnungszeiten.")
+    try:
+        appt = appointment_service.propose_slot(db, appt.id, start, end)
+    except DomainError as exc:
+        db.rollback()
+        return _fail("slot_unavailable", exc.message, alternatives=_alternatives_near(db, start))
+    return {
+        "success": True,
+        "appointment_id": appt.id,
+        "slot": calendar_service.format_slot(appt.requested_start, appt.requested_end),
+        "message": "Das Zeitfenster wurde geändert. Die Anfrage ist weiterhin unverbindlich.",
+    }
+
+
+def create_callback_request(
+    db: Session, conversation_id: int, name: str, phone: str, reason: str, preferred_time: str | None = None
+) -> ToolResult:
+    try:
+        normalized = normalize_phone(phone)
+    except InvalidPhoneNumberError as exc:
+        return _fail("invalid_phone", f"{exc} Bitte die Nummer noch einmal erfragen.")
+    if len((name or "").strip()) < 2:
+        return _fail("missing_name", "Der Name fehlt. Bitte nach dem Namen fragen.")
+    if len((reason or "").strip()) < 2:
+        return _fail("missing_reason", "Der Grund für den Rückruf fehlt. Bitte nachfragen.")
+
+    cb = callback_service.create_callback(
+        db,
+        CallbackCreate(
+            name=name, phone=normalized, reason=reason, preferred_time=preferred_time, conversation_id=conversation_id
+        ),
+    )
+    _mark_category(db, conversation_id, ConversationCategory.RUECKRUFWUNSCH, name, normalized)
+    return {"success": True, "callback_id": cb.id, "message": "Der Rückrufwunsch ist gespeichert."}
+
+
+def save_conversation_summary(
+    db: Session,
+    conversation_id: int,
+    category: str,
+    concern: str,
+    summary: str,
+    next_steps: str | None = None,
+    caller_name: str | None = None,
+    caller_phone: str | None = None,
+    resolved: bool = False,
+) -> ToolResult:
+    conv = conversation_service.get_conversation(db, conversation_id)
+    try:
+        conv.category = ConversationCategory(category)
+    except ValueError:
+        conv.category = ConversationCategory.SONSTIGES
+    conv.concern = concern[:2000]
+    conv.summary = summary[:5000]
+    conv.next_steps = (next_steps or None) and next_steps[:2000]
+    if caller_name:
+        conv.caller_name = caller_name[:120]
+    if caller_phone:
+        try:
+            conv.caller_phone = normalize_phone(caller_phone)
+        except InvalidPhoneNumberError:
+            pass  # unvollständige Nummer wird nicht übernommen
+    conv.status = ConversationStatus.ERLEDIGT if resolved else ConversationStatus.OFFEN
+    db.commit()
+    return {"success": True, "message": "Gespräch dokumentiert. Verabschiede dich jetzt freundlich."}
+
+
+def _mark_category(db: Session, conversation_id: int, category: ConversationCategory, name: str, phone: str) -> None:
+    conv = conversation_service.get_conversation(db, conversation_id)
+    if conv.category == ConversationCategory.SONSTIGES:
+        conv.category = category
+    conv.caller_name = conv.caller_name or name
+    conv.caller_phone = conv.caller_phone or phone
+    db.commit()
+
+
+def _alternatives_near(db: Session, around: datetime | None) -> list[dict[str, str]]:
+    start_day = around.date() if around else now_local().date()
+    slots = calendar_service.free_slots(db, get_company(db), start_day, days=7, limit=3)
+    return _slot_dicts(slots)
+
+
+TOOL_HANDLERS: dict[str, Callable[..., ToolResult]] = {
+    "search_knowledge": search_knowledge,
+    "check_availability": check_availability,
+    "create_appointment_request": create_appointment_request,
+    "reschedule_appointment_request": reschedule_appointment_request,
+    "create_callback_request": create_callback_request,
+    "save_conversation_summary": save_conversation_summary,
+}
+
+
+def execute_tool(db: Session, conversation_id: int, name: str, arguments: dict[str, Any]) -> ToolResult:
+    """Führt ein Tool aus. Unbekannte Tools oder falsche Argumente ergeben ein Fehler-Ergebnis."""
+    handler = TOOL_HANDLERS.get(name)
+    if handler is None:
+        return _fail("unknown_tool", f"Unbekanntes Werkzeug: {name}")
+    allowed = {p for p in _definition(name)["parameters"]["properties"]}
+    clean_args = {k: v for k, v in (arguments or {}).items() if k in allowed and v not in (None, "")}
+    try:
+        return handler(db, conversation_id, **clean_args)
+    except TypeError:
+        return _fail("invalid_arguments", "Es fehlen Pflichtangaben. Bitte beim Anrufer nachfragen.")
+
+
+def _definition(name: str) -> dict[str, Any]:
+    return next(d for d in TOOL_DEFINITIONS if d["name"] == name)

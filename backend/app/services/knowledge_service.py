@@ -1,0 +1,139 @@
+"""Wissensbasis: Verwaltung und Suche.
+
+Die Suche ist bewusst einfach und nachvollziehbar (keine Vektordatenbank):
+Anfrage und Einträge werden normalisiert (Kleinschreibung, Umlaute, Stoppwörter
+entfernt) und über Wortübereinstimmungen gewichtet bewertet:
+
+* Titel:        3 Punkte je Treffer
+* Schlüsselwort: 2 Punkte je Treffer
+* Inhalt:       1 Punkt je Treffer
+
+Teilwort-Treffer (z. B. "reifen" in "reifenwechsel") zählen zu 70 %.
+Gibt es keinen Treffer, wird eine leere Liste geliefert – der Sprachagent
+muss dann offen sagen, dass er die Information nicht hat.
+"""
+
+import re
+
+from sqlalchemy import or_, select
+from sqlalchemy.orm import Session
+
+from app.core.errors import NotFoundError
+from app.models import KnowledgeBaseEntry
+from app.models.enums import KnowledgeCategory
+from app.schemas.knowledge import KnowledgeEntryCreate, KnowledgeEntryUpdate
+
+_UMLAUTS = str.maketrans({"ä": "ae", "ö": "oe", "ü": "ue", "ß": "ss"})
+
+STOPWORDS = frozenset(
+    """
+    der die das den dem des ein eine einer eines einem einen und oder aber
+    ich du er sie es wir ihr mir mich dir dich uns euch ihnen
+    ist sind bin bist war waren wird werden wurde hat haben habe hast hatte
+    kann koennen koennte konnte moechte moechten will wollen wuerde wuerden
+    mal bitte gerne gern noch auch schon nur sehr so wie was wann wo wer
+    welche welcher welches warum wieso weshalb wieviel viel
+    mit bei von zu zum zur fuer auf an in im am aus nach ueber um vor
+    nicht kein keine ja nein hallo guten tag danke frage fragen
+    mein meine meinen meinem ihr ihre ihren ihrem sie ihnen
+    da dann denn doch eigentlich etwa man
+    """.split()
+)
+
+TITLE_WEIGHT, KEYWORD_WEIGHT, CONTENT_WEIGHT = 3.0, 2.0, 1.0
+PARTIAL_FACTOR = 0.7
+MIN_PARTIAL_LEN = 4
+
+
+def normalize(text: str) -> str:
+    return text.lower().translate(_UMLAUTS)
+
+
+def tokenize(text: str) -> list[str]:
+    """Normalisierte Wörter ohne Stoppwörter und ohne 1-Zeichen-Wörter."""
+    return [t for t in re.findall(r"[a-z0-9]+", normalize(text)) if len(t) > 1 and t not in STOPWORDS]
+
+
+def _match_strength(query_token: str, field_tokens: set[str]) -> float:
+    if query_token in field_tokens:
+        return 1.0
+    if len(query_token) >= MIN_PARTIAL_LEN:
+        for tok in field_tokens:
+            if len(tok) >= MIN_PARTIAL_LEN and (query_token in tok or tok in query_token):
+                return PARTIAL_FACTOR
+    return 0.0
+
+
+def score_entry(query_tokens: list[str], entry: KnowledgeBaseEntry) -> float:
+    title = set(tokenize(entry.title))
+    keywords = set(tokenize(entry.keywords or ""))
+    content = set(tokenize(entry.content))
+    score = 0.0
+    for q in set(query_tokens):
+        score += TITLE_WEIGHT * _match_strength(q, title)
+        score += KEYWORD_WEIGHT * _match_strength(q, keywords)
+        score += CONTENT_WEIGHT * _match_strength(q, content)
+    return score
+
+
+def search(db: Session, query: str, limit: int = 3, min_score: float = 1.0) -> list[tuple[KnowledgeBaseEntry, float]]:
+    """Liefert die besten aktiven Einträge zur Anfrage (absteigend nach Relevanz)."""
+    tokens = tokenize(query)
+    if not tokens:
+        return []
+    entries = db.scalars(select(KnowledgeBaseEntry).where(KnowledgeBaseEntry.is_active.is_(True)))
+    scored = [(e, score_entry(tokens, e)) for e in entries]
+    hits = [(e, round(s, 2)) for e, s in scored if s >= min_score]
+    hits.sort(key=lambda h: (-h[1], h[0].id))
+    return hits[:limit]
+
+
+# --- CRUD -------------------------------------------------------------------
+
+
+def list_entries(
+    db: Session, q: str | None = None, category: KnowledgeCategory | None = None
+) -> list[KnowledgeBaseEntry]:
+    """Liste für das Dashboard (einfacher Textfilter, kein Ranking)."""
+    stmt = select(KnowledgeBaseEntry)
+    if category is not None:
+        stmt = stmt.where(KnowledgeBaseEntry.category == category)
+    if q:
+        like = f"%{q.strip()}%"
+        stmt = stmt.where(
+            or_(
+                KnowledgeBaseEntry.title.ilike(like),
+                KnowledgeBaseEntry.content.ilike(like),
+                KnowledgeBaseEntry.keywords.ilike(like),
+            )
+        )
+    return list(db.scalars(stmt.order_by(KnowledgeBaseEntry.category, KnowledgeBaseEntry.title)))
+
+
+def get_entry(db: Session, entry_id: int) -> KnowledgeBaseEntry:
+    entry = db.get(KnowledgeBaseEntry, entry_id)
+    if entry is None:
+        raise NotFoundError("Wissenseintrag nicht gefunden.")
+    return entry
+
+
+def create_entry(db: Session, data: KnowledgeEntryCreate) -> KnowledgeBaseEntry:
+    entry = KnowledgeBaseEntry(**data.model_dump())
+    db.add(entry)
+    db.commit()
+    db.refresh(entry)
+    return entry
+
+
+def update_entry(db: Session, entry_id: int, data: KnowledgeEntryUpdate) -> KnowledgeBaseEntry:
+    entry = get_entry(db, entry_id)
+    for field, value in data.model_dump(exclude_unset=True).items():
+        setattr(entry, field, value)
+    db.commit()
+    db.refresh(entry)
+    return entry
+
+
+def delete_entry(db: Session, entry_id: int) -> None:
+    db.delete(get_entry(db, entry_id))
+    db.commit()

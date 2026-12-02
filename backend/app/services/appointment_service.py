@@ -1,0 +1,182 @@
+"""Terminverwaltung.
+
+Zustandsautomat einer Terminanfrage::
+
+    offen ──► vorgeschlagen ──► bestaetigt ──► erledigt
+      │            │   ▲             │
+      │            ▼   │             ▼
+      └──────► abgelehnt ◄───────────┘
+                (vorgeschlagen ──► offen: Zeitfenster freigeben)
+
+* Nur ein Mitarbeiter kann ``bestaetigt`` setzen – der Bot erzeugt höchstens
+  ``vorgeschlagen`` (Kunde hat ein freies Zeitfenster gewählt).
+* Ein vorgeschlagenes oder bestätigtes Zeitfenster ist im Kalender belegt.
+"""
+
+from datetime import datetime, timedelta
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session, selectinload
+
+from app.core.errors import DomainError, InvalidStatusTransitionError, NotFoundError
+from app.core.time import now_local
+from app.models import AppointmentRequest, CalendarEvent
+from app.models.enums import AppointmentStatus, CalendarEventStatus, CalendarEventType
+from app.schemas.appointment import AppointmentCreate, AppointmentUpdate
+from app.services import calendar_service
+from app.services.company_service import get_company
+
+S = AppointmentStatus
+
+ALLOWED_TRANSITIONS: dict[AppointmentStatus, frozenset[AppointmentStatus]] = {
+    S.OFFEN: frozenset({S.VORGESCHLAGEN, S.ABGELEHNT}),
+    S.VORGESCHLAGEN: frozenset({S.BESTAETIGT, S.ABGELEHNT, S.OFFEN}),
+    S.BESTAETIGT: frozenset({S.ERLEDIGT, S.ABGELEHNT}),
+    S.ABGELEHNT: frozenset(),
+    S.ERLEDIGT: frozenset(),
+}
+
+STATUS_LABELS = {
+    S.OFFEN: "Offen",
+    S.VORGESCHLAGEN: "Vorgeschlagen",
+    S.BESTAETIGT: "Bestätigt",
+    S.ABGELEHNT: "Abgelehnt",
+    S.ERLEDIGT: "Erledigt",
+}
+
+
+def can_transition(current: AppointmentStatus, target: AppointmentStatus) -> bool:
+    return target in ALLOWED_TRANSITIONS[current]
+
+
+def get_appointment(db: Session, appointment_id: int) -> AppointmentRequest:
+    appt = db.get(AppointmentRequest, appointment_id)
+    if appt is None:
+        raise NotFoundError("Terminanfrage nicht gefunden.")
+    return appt
+
+
+def list_appointments(db: Session, status: AppointmentStatus | None = None) -> list[AppointmentRequest]:
+    stmt = select(AppointmentRequest).options(selectinload(AppointmentRequest.calendar_event))
+    if status is not None:
+        stmt = stmt.where(AppointmentRequest.status == status)
+    return list(db.scalars(stmt.order_by(AppointmentRequest.created_at.desc(), AppointmentRequest.id.desc())))
+
+
+def create_appointment(db: Session, data: AppointmentCreate) -> AppointmentRequest:
+    """Legt eine Terminanfrage an. Mit ``requested_start`` wird direkt ein Zeitfenster reserviert."""
+    appt = AppointmentRequest(
+        conversation_id=data.conversation_id,
+        customer_name=data.customer_name,
+        customer_phone=data.customer_phone,
+        service_type=data.service_type,
+        preferred_period=data.preferred_period,
+        notes=data.notes,
+        status=S.OFFEN,
+    )
+    db.add(appt)
+    db.flush()
+    if data.requested_start is not None:
+        _reserve_slot(db, appt, data.requested_start, None)
+    db.commit()
+    db.refresh(appt)
+    return appt
+
+
+def update_appointment(db: Session, appointment_id: int, data: AppointmentUpdate) -> AppointmentRequest:
+    appt = get_appointment(db, appointment_id)
+    for field, value in data.model_dump(exclude_unset=True).items():
+        setattr(appt, field, value)
+    if appt.calendar_event is not None:
+        appt.calendar_event.title = _event_title(appt)
+    db.commit()
+    db.refresh(appt)
+    return appt
+
+
+def propose_slot(db: Session, appointment_id: int, start: datetime, end: datetime | None = None) -> AppointmentRequest:
+    """Setzt oder ändert das Zeitfenster einer Anfrage (Status -> ``vorgeschlagen``)."""
+    appt = get_appointment(db, appointment_id)
+    if appt.status not in (S.OFFEN, S.VORGESCHLAGEN):
+        raise InvalidStatusTransitionError(
+            f"Ein Zeitfenster kann im Status „{STATUS_LABELS[appt.status]}“ nicht mehr geändert werden."
+        )
+    _reserve_slot(db, appt, start, end)
+    db.commit()
+    db.refresh(appt)
+    return appt
+
+
+def change_status(
+    db: Session, appointment_id: int, target: AppointmentStatus, staff_note: str | None = None
+) -> AppointmentRequest:
+    appt = get_appointment(db, appointment_id)
+    if appt.status == target:
+        return appt
+    if not can_transition(appt.status, target):
+        raise InvalidStatusTransitionError(
+            f"Statuswechsel von „{STATUS_LABELS[appt.status]}“ nach „{STATUS_LABELS[target]}“ ist nicht erlaubt."
+        )
+
+    if target == S.VORGESCHLAGEN and appt.calendar_event is None:
+        raise DomainError("Für „Vorgeschlagen“ muss zuerst ein Zeitfenster gewählt werden.")
+    if target == S.BESTAETIGT:
+        if appt.calendar_event is None:
+            raise DomainError("Ohne Zeitfenster kann ein Termin nicht bestätigt werden.")
+        appt.calendar_event.status = CalendarEventStatus.BESTAETIGT
+    if target in (S.ABGELEHNT, S.OFFEN):
+        _release_slot(db, appt, clear_times=target == S.OFFEN)
+
+    appt.status = target
+    if staff_note is not None:
+        appt.staff_note = staff_note
+    db.commit()
+    db.refresh(appt)
+    return appt
+
+
+def delete_appointment(db: Session, appointment_id: int) -> None:
+    appt = get_appointment(db, appointment_id)
+    db.delete(appt)
+    db.commit()
+
+
+# --- intern ---------------------------------------------------------------
+
+
+def _event_title(appt: AppointmentRequest) -> str:
+    return f"{appt.service_type} – {appt.customer_name}"
+
+
+def _reserve_slot(db: Session, appt: AppointmentRequest, start: datetime, end: datetime | None) -> None:
+    company = get_company(db)
+    end = end or start + timedelta(minutes=company.appointment_slot_minutes)
+    if start <= now_local():
+        raise DomainError("Das Zeitfenster liegt in der Vergangenheit.")
+
+    existing = appt.calendar_event
+    calendar_service.ensure_slot_free(db, start, end, exclude_event_id=existing.id if existing else None)
+
+    if existing is None:
+        db.add(
+            CalendarEvent(
+                title=_event_title(appt),
+                start=start,
+                end=end,
+                event_type=CalendarEventType.TERMIN,
+                status=CalendarEventStatus.RESERVIERT,
+                appointment_request=appt,
+            )
+        )
+    else:
+        existing.start, existing.end = start, end
+        existing.status = CalendarEventStatus.RESERVIERT
+    appt.requested_start, appt.requested_end = start, end
+    appt.status = S.VORGESCHLAGEN
+
+
+def _release_slot(db: Session, appt: AppointmentRequest, clear_times: bool) -> None:
+    # delete-orphan-Cascade entfernt den Kalendereintrag beim Commit
+    appt.calendar_event = None
+    if clear_times:
+        appt.requested_start = appt.requested_end = None

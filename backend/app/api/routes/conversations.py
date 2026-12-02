@@ -1,0 +1,44 @@
+from fastapi import APIRouter, status
+
+from app.api.deps import CurrentUser, DbSession
+from app.models.enums import ConversationCategory, ConversationStatus
+from app.schemas.conversation import (
+    ConversationCreate,
+    ConversationListItem,
+    ConversationRead,
+    ConversationUpdate,
+)
+from app.services import conversation_service
+
+router = APIRouter(prefix="/conversations", tags=["Gespräche"])
+
+
+@router.get("", response_model=list[ConversationListItem])
+def list_conversations(
+    db: DbSession,
+    _: CurrentUser,
+    category: ConversationCategory | None = None,
+    status: ConversationStatus | None = None,
+    q: str | None = None,
+):
+    return conversation_service.list_conversations(db, category=category, status=status, q=q)
+
+
+@router.post("", response_model=ConversationRead, status_code=status.HTTP_201_CREATED)
+def create_conversation(data: ConversationCreate, db: DbSession, _: CurrentUser):
+    return conversation_service.create_conversation(db, data)
+
+
+@router.get("/{conversation_id}", response_model=ConversationRead)
+def get_conversation(conversation_id: int, db: DbSession, _: CurrentUser):
+    return conversation_service.get_conversation(db, conversation_id)
+
+
+@router.patch("/{conversation_id}", response_model=ConversationRead)
+def update_conversation(conversation_id: int, data: ConversationUpdate, db: DbSession, _: CurrentUser):
+    return conversation_service.update_conversation(db, conversation_id, data)
+
+
+@router.delete("/{conversation_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_conversation(conversation_id: int, db: DbSession, _: CurrentUser) -> None:
+    conversation_service.delete_conversation(db, conversation_id)

@@ -1,0 +1,74 @@
+import re
+from datetime import datetime
+
+from pydantic import BaseModel, Field, field_validator
+
+from app.schemas.common import ORMModel
+
+WEEKDAY_KEYS = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
+_TIME = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
+
+OpeningHours = dict[str, list[tuple[str, str]]]
+
+
+def validate_opening_hours(value: OpeningHours) -> OpeningHours:
+    """Prüft Format ``{"mon": [["08:00","12:00"], ...], ...}``."""
+    unknown = set(value) - set(WEEKDAY_KEYS)
+    if unknown:
+        raise ValueError(f"Unbekannte Wochentage: {', '.join(sorted(unknown))}")
+    for day, ranges in value.items():
+        for start, end in ranges:
+            if not (_TIME.match(start) and _TIME.match(end)):
+                raise ValueError(f"{day}: Uhrzeiten müssen im Format HH:MM angegeben werden.")
+            if start >= end:
+                raise ValueError(f"{day}: Beginn ({start}) muss vor Ende ({end}) liegen.")
+    return {day: [list(r) for r in value.get(day, [])] for day in WEEKDAY_KEYS}
+
+
+class CompanySettingsBase(BaseModel):
+    name: str = Field(min_length=2, max_length=200)
+    industry: str = Field(default="", max_length=120)
+    address: str = Field(default="", max_length=300)
+    phone: str = Field(default="", max_length=40)
+    email: str = Field(default="", max_length=255)
+    website: str = Field(default="", max_length=255)
+    description: str = Field(default="", max_length=5000)
+    opening_hours: OpeningHours = Field(default_factory=dict)
+    appointment_slot_minutes: int = Field(default=60, ge=15, le=480)
+    bot_greeting: str = Field(default="", max_length=1000)
+    is_demo_data: bool = True
+    store_transcripts: bool = False
+
+    @field_validator("opening_hours")
+    @classmethod
+    def _check_hours(cls, v: OpeningHours) -> OpeningHours:
+        return validate_opening_hours(v)
+
+
+class CompanySettingsUpdate(CompanySettingsBase):
+    pass
+
+
+class CompanySettingsRead(ORMModel, CompanySettingsBase):
+    id: int
+    updated_at: datetime
+
+
+class PublicCompanyInfo(ORMModel):
+    """Öffentlich sichtbare Unternehmensinfos (für die Demo-Seite)."""
+
+    name: str
+    industry: str
+    address: str
+    phone: str
+    opening_hours: dict
+    is_demo_data: bool
+
+
+class IntegrationStatus(BaseModel):
+    """Nur Status-Flags – niemals Schlüssel selbst."""
+
+    voice_provider: str
+    voice_configured: bool
+    calendar_provider: str
+    telephony_configured: bool
