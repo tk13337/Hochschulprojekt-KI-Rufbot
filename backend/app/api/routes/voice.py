@@ -10,7 +10,7 @@ Ablauf Web-Sprachdemo:
 from typing import Any
 
 from fastapi import APIRouter, HTTPException, Request, status
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app.api.deps import DbSession, VoiceConversationId
 from app.core.config import get_settings
@@ -20,6 +20,7 @@ from app.core.time import now_local
 from app.models.enums import ConversationChannel
 from app.services import conversation_service
 from app.services.calendar_service import GERMAN_WEEKDAYS
+from app.services.company_service import get_company
 from app.voice.providers import get_voice_provider
 from app.voice.tools import TOOL_DEFINITIONS, execute_tool
 
@@ -72,9 +73,19 @@ def start_session(request: Request, db: DbSession) -> VoiceSessionResponse:
     )
 
 
+class EndSessionRequest(BaseModel):
+    transcript: str | None = Field(default=None, max_length=50_000)
+
+
 @router.post("/session/end")
-def end_session(db: DbSession, conversation_id: VoiceConversationId) -> dict[str, str]:
-    conversation_service.end_conversation(db, conversation_id)
+def end_session(
+    db: DbSession, conversation_id: VoiceConversationId, data: EndSessionRequest | None = None
+) -> dict[str, str]:
+    """Beendet das Gespräch. Der Verlauf wird NUR gespeichert, wenn das in den Einstellungen aktiviert ist."""
+    conversation = conversation_service.end_conversation(db, conversation_id)
+    if data and data.transcript and get_company(db).store_transcripts:
+        conversation.transcript = data.transcript
+        db.commit()
     return {"status": "beendet"}
 
 
