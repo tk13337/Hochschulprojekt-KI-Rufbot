@@ -5,10 +5,11 @@ API-Schlüssel werden ausschließlich hier (serverseitig) gelesen und nie an das
 Frontend ausgeliefert.
 """
 
+import os
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import model_validator
+from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
@@ -58,10 +59,29 @@ class Settings(BaseSettings):
     def cors_origin_list(self) -> list[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
 
+    @property
+    def is_serverless(self) -> bool:
+        """Läuft die Anwendung als Vercel Function? (Vercel setzt VERCEL=1)"""
+        return bool(os.environ.get("VERCEL"))
+
+    @field_validator("database_url")
+    @classmethod
+    def _use_psycopg_driver(cls, url: str) -> str:
+        """Neon/Supabase liefern ``postgresql://…`` – SQLAlchemy soll den Treiber psycopg (v3) nutzen."""
+        for prefix in ("postgres://", "postgresql://"):
+            if url.startswith(prefix):
+                return "postgresql+psycopg://" + url[len(prefix) :]
+        return url
+
     @model_validator(mode="after")
     def _refuse_insecure_production(self) -> "Settings":
         if self.environment == "production" and self.jwt_secret == _INSECURE_DEFAULT_SECRET:
             raise ValueError("JWT_SECRET muss in Produktion gesetzt werden.")
+        if self.is_serverless and self.database_url.startswith("sqlite"):
+            raise ValueError(
+                "Auf Vercel ist das Dateisystem nicht dauerhaft: DATABASE_URL muss auf eine "
+                "PostgreSQL-Datenbank (z. B. Neon) zeigen."
+            )
         return self
 
 
