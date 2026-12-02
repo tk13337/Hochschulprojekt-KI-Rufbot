@@ -1,5 +1,7 @@
 """Gesprächsdokumentation."""
 
+from datetime import datetime, timedelta
+
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session, selectinload
 
@@ -32,6 +34,7 @@ def list_conversations(
     q: str | None = None,
     limit: int = 200,
 ) -> list[Conversation]:
+    close_stale_conversations(db)
     stmt = select(Conversation)
     if category is not None:
         stmt = stmt.where(Conversation.category == category)
@@ -85,6 +88,31 @@ def end_conversation(db: Session, conversation_id: int) -> Conversation:
         conv.status = ConversationStatus.OFFEN
     db.commit()
     return conv
+
+
+STALE_AFTER = timedelta(minutes=15)  # länger als die maximale Gesprächsdauer des Agenten (10 Min.)
+STALE_SUMMARY = "Kein Gesprächsabschluss übermittelt (Verbindung abgebrochen oder Fenster geschlossen)."
+
+
+def close_stale_conversations(db: Session, now: datetime | None = None) -> int:
+    """Schließt Gespräche, die seit mehr als 15 Minuten als „laufend“ markiert sind (DEF-010).
+
+    Ursache solcher Einträge: Verbindungsabbruch oder geschlossenes Browserfenster,
+    bevor das Ende gemeldet wurde. Sie werden zur Sichtung auf „offen“ gesetzt.
+    """
+    now = now or now_local()
+    stale = db.scalars(
+        select(Conversation).where(
+            Conversation.status == ConversationStatus.LAUFEND, Conversation.started_at < now - STALE_AFTER
+        )
+    ).all()
+    for conv in stale:
+        conv.status = ConversationStatus.OFFEN
+        conv.ended_at = conv.ended_at or conv.started_at + STALE_AFTER
+        conv.summary = conv.summary or STALE_SUMMARY
+    if stale:
+        db.commit()
+    return len(stale)
 
 
 def delete_conversation(db: Session, conversation_id: int) -> None:

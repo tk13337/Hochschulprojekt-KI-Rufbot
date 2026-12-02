@@ -9,6 +9,7 @@ from app.core.time import now_local
 from app.models import AppointmentRequest, CallbackRequest, Conversation
 from app.models.enums import AppointmentStatus, CallbackStatus, ConversationStatus
 from app.schemas.dashboard import ActivityItem, DashboardStats
+from app.services.conversation_service import close_stale_conversations
 
 CATEGORY_LABELS = {
     "allgemeine_frage": "Allgemeine Frage",
@@ -24,6 +25,7 @@ def _count(db: Session, stmt) -> int:
 
 def get_stats(db: Session, now: datetime | None = None, activity_limit: int = 10) -> DashboardStats:
     now = now or now_local()
+    close_stale_conversations(db, now)
     today_start = datetime.combine(now.date(), time.min)
     tomorrow_start = today_start + timedelta(days=1)
 
