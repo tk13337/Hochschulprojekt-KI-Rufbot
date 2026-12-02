@@ -1,0 +1,36 @@
+from datetime import datetime
+
+from pydantic import BaseModel, Field
+
+from app.models.enums import CallbackStatus
+from app.schemas.common import Name, ORMModel, PhoneNumber
+
+
+class CallbackCreate(BaseModel):
+    name: Name
+    phone: PhoneNumber
+    reason: str = Field(min_length=2, max_length=2000)
+    preferred_time: str | None = Field(default=None, max_length=200)
+    conversation_id: int | None = None
+
+
+class CallbackUpdate(BaseModel):
+    name: Name | None = None
+    phone: PhoneNumber | None = None
+    reason: str | None = Field(default=None, min_length=2, max_length=2000)
+    preferred_time: str | None = Field(default=None, max_length=200)
+    staff_note: str | None = Field(default=None, max_length=2000)
+    status: CallbackStatus | None = None
+
+
+class CallbackRead(ORMModel):
+    id: int
+    conversation_id: int | None
+    name: str
+    phone: str
+    reason: str
+    preferred_time: str | None
+    staff_note: str | None
+    status: CallbackStatus
+    created_at: datetime
+    updated_at: datetime

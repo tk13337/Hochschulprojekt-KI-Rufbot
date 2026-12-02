@@ -1,0 +1,33 @@
+from fastapi import APIRouter, status
+
+from app.api.deps import CurrentUser, DbSession
+from app.models.enums import CallbackStatus
+from app.schemas.callback import CallbackCreate, CallbackRead, CallbackUpdate
+from app.services import callback_service
+
+router = APIRouter(prefix="/callbacks", tags=["Rückrufwünsche"])
+
+
+@router.get("", response_model=list[CallbackRead])
+def list_callbacks(db: DbSession, _: CurrentUser, status: CallbackStatus | None = None):
+    return callback_service.list_callbacks(db, status)
+
+
+@router.post("", response_model=CallbackRead, status_code=status.HTTP_201_CREATED)
+def create_callback(data: CallbackCreate, db: DbSession, _: CurrentUser):
+    return callback_service.create_callback(db, data)
+
+
+@router.get("/{callback_id}", response_model=CallbackRead)
+def get_callback(callback_id: int, db: DbSession, _: CurrentUser):
+    return callback_service.get_callback(db, callback_id)
+
+
+@router.patch("/{callback_id}", response_model=CallbackRead)
+def update_callback(callback_id: int, data: CallbackUpdate, db: DbSession, _: CurrentUser):
+    return callback_service.update_callback(db, callback_id, data)
+
+
+@router.delete("/{callback_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_callback(callback_id: int, db: DbSession, _: CurrentUser) -> None:
+    callback_service.delete_callback(db, callback_id)

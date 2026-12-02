@@ -1,0 +1,42 @@
+from datetime import datetime
+from typing import TYPE_CHECKING
+
+from sqlalchemy import ForeignKey, String, Text
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.database.base import Base, TimestampMixin, enum_type
+from app.models.enums import AppointmentStatus
+
+if TYPE_CHECKING:
+    from app.models.calendar_event import CalendarEvent
+    from app.models.conversation import Conversation
+
+
+class AppointmentRequest(TimestampMixin, Base):
+    """Terminwunsch eines Kunden.
+
+    Eine Terminanfrage ist **keine** Buchung. ``requested_start``/``requested_end``
+    werden gesetzt, sobald ein konkretes Zeitfenster vorgeschlagen wurde; dann
+    existiert ein reservierter Kalendereintrag, der Doppelbuchungen verhindert.
+    """
+
+    __tablename__ = "appointment_requests"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    conversation_id: Mapped[int | None] = mapped_column(ForeignKey("conversations.id", ondelete="SET NULL"), index=True)
+    customer_name: Mapped[str] = mapped_column(String(120))
+    customer_phone: Mapped[str] = mapped_column(String(40))
+    service_type: Mapped[str] = mapped_column(String(200))
+    preferred_period: Mapped[str | None] = mapped_column(String(300))
+    requested_start: Mapped[datetime | None] = mapped_column()
+    requested_end: Mapped[datetime | None] = mapped_column()
+    notes: Mapped[str | None] = mapped_column(Text)
+    staff_note: Mapped[str | None] = mapped_column(Text)
+    status: Mapped[AppointmentStatus] = mapped_column(
+        enum_type(AppointmentStatus), default=AppointmentStatus.OFFEN, index=True
+    )
+
+    conversation: Mapped["Conversation | None"] = relationship(back_populates="appointment_requests")
+    calendar_event: Mapped["CalendarEvent | None"] = relationship(
+        back_populates="appointment_request", cascade="all, delete-orphan", uselist=False
+    )

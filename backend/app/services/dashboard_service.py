@@ -1,0 +1,95 @@
+"""Kennzahlen für die Dashboard-Startseite – ausschließlich aus echten Daten berechnet."""
+
+from datetime import datetime, time, timedelta
+
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from app.core.time import now_local
+from app.models import AppointmentRequest, CallbackRequest, Conversation
+from app.models.enums import AppointmentStatus, CallbackStatus, ConversationStatus
+from app.schemas.dashboard import ActivityItem, DashboardStats
+
+CATEGORY_LABELS = {
+    "allgemeine_frage": "Allgemeine Frage",
+    "terminwunsch": "Terminwunsch",
+    "rueckrufwunsch": "Rückrufwunsch",
+    "sonstiges": "Sonstiges",
+}
+
+
+def _count(db: Session, stmt) -> int:
+    return int(db.scalar(stmt) or 0)
+
+
+def get_stats(db: Session, now: datetime | None = None, activity_limit: int = 10) -> DashboardStats:
+    now = now or now_local()
+    today_start = datetime.combine(now.date(), time.min)
+    tomorrow_start = today_start + timedelta(days=1)
+
+    conversations_total = _count(db, select(func.count(Conversation.id)))
+    conversations_today = _count(
+        db,
+        select(func.count(Conversation.id)).where(
+            Conversation.started_at >= today_start, Conversation.started_at < tomorrow_start
+        ),
+    )
+    callbacks_open = _count(
+        db, select(func.count(CallbackRequest.id)).where(CallbackRequest.status != CallbackStatus.ERLEDIGT)
+    )
+    appointments_open = _count(
+        db,
+        select(func.count(AppointmentRequest.id)).where(
+            AppointmentRequest.status.in_([AppointmentStatus.OFFEN, AppointmentStatus.VORGESCHLAGEN])
+        ),
+    )
+    resolved_total = (
+        _count(db, select(func.count(Conversation.id)).where(Conversation.status == ConversationStatus.ERLEDIGT))
+        + _count(db, select(func.count(CallbackRequest.id)).where(CallbackRequest.status == CallbackStatus.ERLEDIGT))
+        + _count(
+            db,
+            select(func.count(AppointmentRequest.id)).where(AppointmentRequest.status == AppointmentStatus.ERLEDIGT),
+        )
+    )
+
+    return DashboardStats(
+        conversations_total=conversations_total,
+        conversations_today=conversations_today,
+        callbacks_open=callbacks_open,
+        appointments_open=appointments_open,
+        resolved_total=resolved_total,
+        recent_activity=_recent_activity(db, activity_limit),
+    )
+
+
+def _recent_activity(db: Session, limit: int) -> list[ActivityItem]:
+    items: list[ActivityItem] = []
+    for c in db.scalars(select(Conversation).order_by(Conversation.created_at.desc()).limit(limit)):
+        who = c.caller_name or "Unbekannter Anrufer"
+        items.append(
+            ActivityItem(
+                kind="conversation",
+                id=c.id,
+                title=f"Gespräch: {CATEGORY_LABELS.get(c.category, c.category)} – {who}",
+                status=c.status,
+                timestamp=c.created_at,
+            )
+        )
+    for a in db.scalars(select(AppointmentRequest).order_by(AppointmentRequest.created_at.desc()).limit(limit)):
+        items.append(
+            ActivityItem(
+                kind="appointment",
+                id=a.id,
+                title=f"Terminanfrage: {a.service_type} – {a.customer_name}",
+                status=a.status,
+                timestamp=a.created_at,
+            )
+        )
+    for cb in db.scalars(select(CallbackRequest).order_by(CallbackRequest.created_at.desc()).limit(limit)):
+        items.append(
+            ActivityItem(
+                kind="callback", id=cb.id, title=f"Rückrufwunsch: {cb.name}", status=cb.status, timestamp=cb.created_at
+            )
+        )
+    items.sort(key=lambda i: i.timestamp, reverse=True)
+    return items[:limit]
