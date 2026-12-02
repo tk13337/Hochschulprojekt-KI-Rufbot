@@ -1,0 +1,31 @@
+{
+  "type": "client",
+  "name": "create_callback_request",
+  "description": "Speichert einen Rückrufwunsch. Erst aufrufen, wenn Name, Telefonnummer und Grund bekannt sind.",
+  "expects_response": true,
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string"
+      },
+      "phone": {
+        "type": "string",
+        "description": "Telefonnummer mit Vorwahl."
+      },
+      "reason": {
+        "type": "string",
+        "description": "Worum geht es?"
+      },
+      "preferred_time": {
+        "type": "string",
+        "description": "Wann der Rückruf passt, falls genannt."
+      }
+    },
+    "required": [
+      "name",
+      "phone",
+      "reason"
+    ]
+  }
+}

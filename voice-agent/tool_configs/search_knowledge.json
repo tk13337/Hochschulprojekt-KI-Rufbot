@@ -1,0 +1,18 @@
+{
+  "type": "client",
+  "name": "search_knowledge",
+  "description": "Durchsucht die Wissensbasis des Unternehmens (Öffnungszeiten, Leistungen, Preise, FAQ, Kontakt). Vor JEDER Antwort auf eine Sachfrage aufrufen. Nur Informationen aus dem Ergebnis verwenden.",
+  "expects_response": true,
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "description": "Die Frage des Anrufers in eigenen Worten, z. B. 'Preis Ölwechsel'."
+      }
+    },
+    "required": [
+      "query"
+    ]
+  }
+}
