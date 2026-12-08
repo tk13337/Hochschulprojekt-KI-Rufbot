@@ -51,6 +51,18 @@ export default function SettingsPage() {
               </li>
               <li>
                 <div className="flex items-center justify-between">
+                  <span className="font-medium">E-Mail-Benachrichtigung</span>
+                  <Badge tone={integrations.data.email_configured ? "success" : "warning"}>
+                    {integrations.data.email_configured ? "aktiv (Brevo)" : "Demo-Modus"}
+                  </Badge>
+                </div>
+                <p className="mt-1 text-xs text-navy-700">
+                  Terminbestätigungen per E-Mail. Ohne Zugangsdaten (BREVO_API_KEY, NOTIFY_SENDER_EMAIL) wird der Versand nur
+                  simuliert und protokolliert.
+                </p>
+              </li>
+              <li>
+                <div className="flex items-center justify-between">
                   <span className="font-medium">Telefonnummer (Twilio über ElevenLabs)</span>
                   <Badge tone="neutral">nicht eingerichtet</Badge>
                 </div>

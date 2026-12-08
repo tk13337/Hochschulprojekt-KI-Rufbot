@@ -75,3 +75,5 @@ class IntegrationStatus(BaseModel):
     voice_configured: bool
     calendar_provider: str
     telephony_configured: bool
+    email_provider: str  # brevo | demo
+    email_configured: bool

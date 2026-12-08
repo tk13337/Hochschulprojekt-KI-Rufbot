@@ -191,3 +191,14 @@ Testlauf: 02.12.2026, `pytest` im Ordner `backend` (Python 3.15.2, Windows 11).
 | Ursache | `ADMIN_EMAIL` war in der lokalen `.env` leer. Das Seed-Skript übernahm den leeren Wert ungeprüft und schrieb die Zugangsdatei ohne Sicherung neu. |
 | Verbesserung | (1) Leere `ADMIN_EMAIL` fällt auf `admin@nordwerk-demo.test` zurück; ungültige Adressen brechen das Seeding ab. (2) Eine vorhandene Zugangsdatei wird nie überschrieben, sondern mit Zeitstempel gesichert; Sicherungen sind per `.gitignore` ausgeschlossen. (3) Datenreparatur: fehlerhaftes Konto entfernt, Admin-Passwort neu gesetzt und in der Zugangsdatei hinterlegt. |
 | Erneuter Test | Automatisiert bestanden (UT-SEED-01 bis -03; 137/137 Backend-Tests). Online-Datenbank: genau ein Admin-Konto. |
+
+## DEF-015 – Automatisierte Tests verschickten echte E-Mails über Brevo
+
+| Feld | Inhalt |
+|---|---|
+| Gefunden durch | Testlauf nach Eintragen des Brevo-Keys in die lokale `.env` (08.12.2026): Test CT-NOTIF-03 erwartete Status „simuliert“, erhielt „gesendet“ |
+| Schweregrad | Hoch – Tests dürfen keine echten Dienste nutzen (Kosten, Kontingent, Datenschutz) |
+| Tatsächlich | Laut Brevo-Statistik 2 Versandversuche an die Testadresse `kunde@beispiel.test` (reservierte Domain `.test`, nicht zustellbar – 1 Soft Bounce). Keine echte Person betroffen. |
+| Ursache | Die Testkonfiguration (`tests/conftest.py`) leerte nur den OpenAI-Key. Die übrigen Zugangsdaten aus der lokalen `.env` (Brevo, ElevenLabs) waren in den Tests aktiv. |
+| Verbesserung | `conftest.py` leert jetzt **alle** externen Zugangsdaten vor dem Start (Brevo, ElevenLabs, OpenAI, Online-DB). Neuer Test UT-ISO-01 prüft, dass die Tests keine Schlüssel sehen und nur Demo-/Mock-Anbieter nutzen. |
+| Erneuter Test | Bestanden (138/138 Backend-Tests, UT-ISO-01) |

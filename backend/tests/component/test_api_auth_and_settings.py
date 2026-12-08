@@ -79,7 +79,14 @@ def test_invalid_opening_hours_rejected(client, admin_headers) -> None:
 def test_integration_status_never_exposes_keys(client, staff_headers) -> None:
     """CT-SET-04: API-Schlüssel erscheinen nie in Antworten."""
     body = client.get("/api/settings/integrations", headers=staff_headers).json()
-    assert set(body) == {"voice_provider", "voice_configured", "calendar_provider", "telephony_configured"}
+    assert set(body) == {
+        "voice_provider",
+        "voice_configured",
+        "calendar_provider",
+        "telephony_configured",
+        "email_provider",
+        "email_configured",
+    }
 
 
 def test_public_company_info_without_login(client) -> None:

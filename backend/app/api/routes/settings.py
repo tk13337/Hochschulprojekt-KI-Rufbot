@@ -2,6 +2,7 @@ from fastapi import APIRouter
 
 from app.api.deps import AdminUser, CurrentUser, DbSession
 from app.core.config import get_settings
+from app.notifications.providers import get_email_provider
 from app.schemas.company import (
     CompanySettingsRead,
     CompanySettingsUpdate,
@@ -35,4 +36,6 @@ def integrations(_: CurrentUser) -> IntegrationStatus:
         voice_configured=voice_configured,
         calendar_provider=s.calendar_provider,
         telephony_configured=False,
+        email_provider=get_email_provider(s).name,
+        email_configured=bool(s.brevo_api_key and s.notify_sender_email),
     )

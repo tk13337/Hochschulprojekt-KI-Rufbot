@@ -204,6 +204,8 @@ export interface IntegrationStatus {
   voice_configured: boolean;
   calendar_provider: string;
   telephony_configured: boolean;
+  email_provider: string;
+  email_configured: boolean;
 }
 
 export interface ActivityItem {
