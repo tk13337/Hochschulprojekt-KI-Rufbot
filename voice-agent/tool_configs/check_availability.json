@@ -12,15 +12,11 @@
       },
       "days": {
         "type": "integer",
-        "description": "Anzahl Tage ab date_from (1–14).",
-        "minimum": 1,
-        "maximum": 14
+        "description": "Anzahl Tage ab date_from (1–14)."
       },
       "max_results": {
         "type": "integer",
-        "description": "Maximale Anzahl Vorschläge (Standard 5).",
-        "minimum": 1,
-        "maximum": 10
+        "description": "Maximale Anzahl Vorschläge (1–10, Standard 5)."
       }
     },
     "required": []

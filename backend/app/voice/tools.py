@@ -15,6 +15,7 @@ from collections.abc import Callable
 from datetime import date, datetime, timedelta
 from typing import Any
 
+from email_validator import EmailNotValidError, validate_email
 from sqlalchemy.orm import Session
 
 from app.core.errors import DomainError
@@ -66,18 +67,10 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
             "type": "object",
             "properties": {
                 "date_from": {"type": "string", "description": "Erster Tag im Format YYYY-MM-DD. Leer = heute."},
-                "days": {
-                    "type": "integer",
-                    "description": "Anzahl Tage ab date_from (1–14).",
-                    "minimum": 1,
-                    "maximum": 14,
-                },
-                "max_results": {
-                    "type": "integer",
-                    "description": "Maximale Anzahl Vorschläge (Standard 5).",
-                    "minimum": 1,
-                    "maximum": 10,
-                },
+                # Wertebereiche stehen in der Beschreibung und werden im Backend erzwungen
+                # (ElevenLabs übernimmt "minimum"/"maximum" nicht).
+                "days": {"type": "integer", "description": "Anzahl Tage ab date_from (1–14)."},
+                "max_results": {"type": "integer", "description": "Maximale Anzahl Vorschläge (1–10, Standard 5)."},
             },
             "required": [],
         },
@@ -94,6 +87,13 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
             "properties": {
                 "customer_name": {"type": "string", "description": "Vor- und Nachname des Anrufers."},
                 "customer_phone": {"type": "string", "description": "Telefonnummer mit Vorwahl."},
+                "customer_email": {
+                    "type": "string",
+                    "description": (
+                        "Optional: E-Mail-Adresse für die Terminbestätigung, nur wenn der Anrufer das möchte. "
+                        "Vorher buchstabiert zurücklesen und bestätigen lassen."
+                    ),
+                },
                 "service_type": {"type": "string", "description": "z. B. 'Inspektion', 'Reifenwechsel'."},
                 "preferred_period": {
                     "type": "string",
@@ -223,6 +223,7 @@ def create_appointment_request(
     preferred_period: str | None = None,
     requested_start: str | None = None,
     notes: str | None = None,
+    customer_email: str | None = None,
 ) -> ToolResult:
     try:
         phone = normalize_phone(customer_phone)
@@ -230,6 +231,18 @@ def create_appointment_request(
         return _fail("invalid_phone", f"{exc} Bitte die Nummer noch einmal erfragen.")
     if len((customer_name or "").strip()) < 2:
         return _fail("missing_name", "Der Name fehlt. Bitte nach dem Namen fragen.")
+    email: str | None = None
+    if customer_email:
+        try:
+            email = validate_email(
+                customer_email.strip(), check_deliverability=False, test_environment=True
+            ).normalized.lower()
+        except EmailNotValidError:
+            return _fail(
+                "invalid_email",
+                "Die E-Mail-Adresse ist ungültig. Bitte noch einmal erfragen und buchstabieren lassen – "
+                "oder ohne E-Mail fortfahren.",
+            )
 
     start: datetime | None = None
     if requested_start:
@@ -245,6 +258,7 @@ def create_appointment_request(
     data = AppointmentCreate(
         customer_name=customer_name,
         customer_phone=phone,
+        customer_email=email,
         service_type=service_type,
         preferred_period=preferred_period,
         notes=notes,
@@ -262,13 +276,21 @@ def create_appointment_request(
     return {
         "success": True,
         "appointment_id": appt.id,
+        "reference_code": appt.reference_code,
         "status": appt.status.value,
         "slot": calendar_service.format_slot(appt.requested_start, appt.requested_end)
         if appt.requested_start
         else None,
+        "email_notification": bool(email),
         "message": (
             "Die Terminanfrage ist gespeichert. Sie ist noch NICHT verbindlich – ein Mitarbeiter bestätigt sie. "
-            "Teile das dem Anrufer so mit."
+            f"Nenne dem Anrufer die Vorgangsnummer {appt.reference_code} langsam Ziffer für Ziffer. "
+            + (
+                "Er erhält eine E-Mail, sobald der Termin bestätigt ist."
+                if email
+                else "Den Stand kann er auf unserer Webseite unter 'Terminstatus' mit Vorgangsnummer und "
+                "Telefonnummer prüfen; ein Mitarbeiter meldet sich telefonisch."
+            )
         ),
     }
 

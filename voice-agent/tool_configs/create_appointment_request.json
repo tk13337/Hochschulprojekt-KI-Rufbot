@@ -14,6 +14,10 @@
         "type": "string",
         "description": "Telefonnummer mit Vorwahl."
       },
+      "customer_email": {
+        "type": "string",
+        "description": "Optional: E-Mail-Adresse für die Terminbestätigung, nur wenn der Anrufer das möchte. Vorher buchstabiert zurücklesen und bestätigen lassen."
+      },
       "service_type": {
         "type": "string",
         "description": "z. B. 'Inspektion', 'Reifenwechsel'."

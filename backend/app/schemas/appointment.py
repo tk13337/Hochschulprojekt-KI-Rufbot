@@ -2,13 +2,20 @@ from datetime import datetime
 
 from pydantic import BaseModel, Field, model_validator
 
-from app.models.enums import AppointmentStatus, CalendarEventStatus
-from app.schemas.common import Name, ORMModel, PhoneNumber
+from app.models.enums import (
+    AppointmentStatus,
+    CalendarEventStatus,
+    NotificationChannel,
+    NotificationEvent,
+    NotificationStatus,
+)
+from app.schemas.common import Name, OptionalEmail, ORMModel, PhoneNumber
 
 
 class AppointmentCreate(BaseModel):
     customer_name: Name
     customer_phone: PhoneNumber
+    customer_email: OptionalEmail = None
     service_type: str = Field(min_length=2, max_length=200)
     preferred_period: str | None = Field(default=None, max_length=300)
     requested_start: datetime | None = None
@@ -19,6 +26,7 @@ class AppointmentCreate(BaseModel):
 class AppointmentUpdate(BaseModel):
     customer_name: Name | None = None
     customer_phone: PhoneNumber | None = None
+    customer_email: OptionalEmail = None
     service_type: str | None = Field(default=None, min_length=2, max_length=200)
     preferred_period: str | None = Field(default=None, max_length=300)
     notes: str | None = Field(default=None, max_length=2000)
@@ -28,6 +36,7 @@ class AppointmentUpdate(BaseModel):
 class AppointmentProposeSlot(BaseModel):
     start: datetime
     end: datetime | None = None
+    notify: bool = False  # Kunden über den (neuen) Terminvorschlag benachrichtigen
 
     @model_validator(mode="after")
     def _end_after_start(self) -> "AppointmentProposeSlot":
@@ -39,6 +48,30 @@ class AppointmentProposeSlot(BaseModel):
 class AppointmentStatusChange(BaseModel):
     status: AppointmentStatus
     staff_note: str | None = Field(default=None, max_length=2000)
+    notify: bool = False  # Kunden über Bestätigung/Ablehnung benachrichtigen
+
+
+class NotificationRead(ORMModel):
+    id: int
+    event: NotificationEvent
+    channel: NotificationChannel
+    recipient: str
+    subject: str
+    body: str
+    status: NotificationStatus
+    provider: str
+    error: str | None
+    created_at: datetime
+
+
+class NotificationPreviewRead(BaseModel):
+    available: bool
+    channel: NotificationChannel | None
+    recipient: str | None
+    subject: str
+    body: str
+    mode: str
+    reason: str | None
 
 
 class CalendarEventBrief(ORMModel):
@@ -53,6 +86,8 @@ class AppointmentRead(ORMModel):
     conversation_id: int | None
     customer_name: str
     customer_phone: str
+    customer_email: str | None
+    reference_code: str | None
     service_type: str
     preferred_period: str | None
     requested_start: datetime | None
@@ -61,5 +96,6 @@ class AppointmentRead(ORMModel):
     staff_note: str | None
     status: AppointmentStatus
     calendar_event: CalendarEventBrief | None
+    notifications: list[NotificationRead] = []
     created_at: datetime
     updated_at: datetime

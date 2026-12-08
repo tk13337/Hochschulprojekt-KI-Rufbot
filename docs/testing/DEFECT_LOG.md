@@ -180,3 +180,14 @@ Testlauf: 02.12.2026, `pytest` im Ordner `backend` (Python 3.15.2, Windows 11).
 | Ursache | **Extern:** sehr wahrscheinlich nicht ausreichendes Gesprächsguthaben bei ElevenLabs (zeitlicher Zusammenhang; keine ausdrückliche Bestätigung durch ElevenLabs). **Eigener Mangel:** Die Web-App zeigte den Grund nicht an; bei Ablehnung schon während des Verbindungsaufbaus wäre die Seite zudem auf „Verbindung wird aufgebaut …“ stehen geblieben. |
 | Verbesserung | Trennungsgrund des SDK wird ausgewertet (`lib/voice.ts`): Code 3000 → verständlicher Hinweis „Sprach-KI gerade nicht verfügbar … häufig Guthaben aufgebraucht“; sonstige Fehler mit Grund. Abbruch während des Aufbaus setzt die Seite wieder in den Startzustand und schließt das Gespräch im Backend ab. |
 | Erneuter Test | Automatisiert bestanden: FE-UT-VOICE-01 bis -04, FE-CT-09 (27/27 Frontend-Tests). Echtes Gespräch: erst nach Aufladen des ElevenLabs-Guthabens möglich. |
+
+## DEF-014 – Seed-Skript legt zweites Admin-Konto ohne E-Mail an und überschreibt Zugangsdaten
+
+| Feld | Inhalt |
+|---|---|
+| Gefunden durch | Ausgabe von `scripts/init_remote_db.ps1` beim Migrieren der Online-Datenbank (08.12.2026): „Admin-Konto angelegt“, obwohl bereits eines existierte |
+| Schweregrad | Hoch – Zugangsdaten des Online-Admins gingen verloren |
+| Tatsächlich | In der Online-Datenbank entstand ein zweites Admin-Konto mit leerer E-Mail (ID 2, kein Login möglich); `backend/.online_admin_password.txt` wurde mit dessen Passwort überschrieben |
+| Ursache | `ADMIN_EMAIL` war in der lokalen `.env` leer. Das Seed-Skript übernahm den leeren Wert ungeprüft und schrieb die Zugangsdatei ohne Sicherung neu. |
+| Verbesserung | (1) Leere `ADMIN_EMAIL` fällt auf `admin@nordwerk-demo.test` zurück; ungültige Adressen brechen das Seeding ab. (2) Eine vorhandene Zugangsdatei wird nie überschrieben, sondern mit Zeitstempel gesichert; Sicherungen sind per `.gitignore` ausgeschlossen. (3) Datenreparatur: fehlerhaftes Konto entfernt, Admin-Passwort neu gesetzt und in der Zugangsdatei hinterlegt. |
+| Erneuter Test | Automatisiert bestanden (UT-SEED-01 bis -03; 137/137 Backend-Tests). Online-Datenbank: genau ein Admin-Konto. |

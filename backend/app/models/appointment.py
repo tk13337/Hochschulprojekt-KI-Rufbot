@@ -10,6 +10,7 @@ from app.models.enums import AppointmentStatus
 if TYPE_CHECKING:
     from app.models.calendar_event import CalendarEvent
     from app.models.conversation import Conversation
+    from app.models.notification import Notification
 
 
 class AppointmentRequest(TimestampMixin, Base):
@@ -26,6 +27,10 @@ class AppointmentRequest(TimestampMixin, Base):
     conversation_id: Mapped[int | None] = mapped_column(ForeignKey("conversations.id", ondelete="SET NULL"), index=True)
     customer_name: Mapped[str] = mapped_column(String(120))
     customer_phone: Mapped[str] = mapped_column(String(40))
+    # Optional: für Benachrichtigungen per E-Mail (Datensparsamkeit: nur wenn der Kunde es wünscht)
+    customer_email: Mapped[str | None] = mapped_column(String(255))
+    # Vorgangsnummer für Kunden (z. B. "NW-48213"), u. a. für die Termin-Statusseite
+    reference_code: Mapped[str | None] = mapped_column(String(16), unique=True, index=True)
     service_type: Mapped[str] = mapped_column(String(200))
     preferred_period: Mapped[str | None] = mapped_column(String(300))
     requested_start: Mapped[datetime | None] = mapped_column()
@@ -39,4 +44,9 @@ class AppointmentRequest(TimestampMixin, Base):
     conversation: Mapped["Conversation | None"] = relationship(back_populates="appointment_requests")
     calendar_event: Mapped["CalendarEvent | None"] = relationship(
         back_populates="appointment_request", cascade="all, delete-orphan", uselist=False
+    )
+    notifications: Mapped[list["Notification"]] = relationship(
+        back_populates="appointment_request",
+        cascade="all, delete-orphan",
+        order_by="Notification.created_at",
     )

@@ -3,7 +3,7 @@
 from typing import Annotated
 
 from email_validator import EmailNotValidError, validate_email
-from pydantic import AfterValidator, BaseModel, ConfigDict, StringConstraints
+from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, StringConstraints
 
 from app.services.phone import normalize_phone
 
@@ -18,6 +18,18 @@ def _normalize_email(value: str) -> str:
 
 Email = Annotated[str, StringConstraints(strip_whitespace=True, max_length=255), AfterValidator(_normalize_email)]
 """E-Mail-Adresse (normalisiert, kleingeschrieben)."""
+
+
+def _blank_to_none(value: object) -> object:
+    return None if isinstance(value, str) and not value.strip() else value
+
+
+OptionalEmail = Annotated[
+    str | None,
+    BeforeValidator(_blank_to_none),
+    AfterValidator(lambda v: _normalize_email(v) if v else None),
+]
+"""Optionale E-Mail-Adresse; leerer Text wird zu ``None``."""
 
 
 class ORMModel(BaseModel):
