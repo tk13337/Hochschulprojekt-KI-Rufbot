@@ -60,3 +60,19 @@ Rückruf, Dokumentation) funktionieren im echten Gespräch. Drei Mängel wurden 
 | Durchführung | Gespräch starten, kurz sprechen, „Gespräch beenden“ klicken |
 | Erwartet | Keine Fehlerseite; Verlauf zeigt „Gespräch beendet“; Start-Button wieder verfügbar; Gespräch im Dashboard mit Endzeit |
 | Status | **Noch nicht getestet** (erfordert echtes Gespräch mit Mikrofon) |
+
+---
+
+## MT-VOICE-04 – Bot beendet das Gespräch nach der Verabschiedung selbst (`end_call`)
+
+| Feld | Inhalt |
+|---|---|
+| Datum | 08.12.2026 |
+| Anlass | Wunsch des Teams: Gespräch soll ohne Klick auf „Gespräch beenden“ enden, wenn man sich verabschiedet |
+| Änderung | ElevenLabs-System-Tool `end_call` aktiviert (`voice-agent/build_agent_config.py`, übertragen mit `sync_prompt.py`); Prompt-Abschnitt „Gespräch beenden“ mit fester Reihenfolge: Zusammenfassung speichern → verabschieden → `end_call` |
+| Durchführung | Textbasiertes Testgespräch über die offizielle WebSocket-Schnittstelle mit dem echten Agenten (Tool-Antworten simuliert) |
+| Eingabe | 1. „Wann haben Sie am Samstag geöffnet?“ 2. „Danke, das war alles. Tschüss!“ |
+| Erwartet | Antwort aus der Wissensbasis; danach `save_conversation_summary` → Verabschiedung → `end_call` → Verbindung schließt regulär |
+| Tatsächlich | 1,9 s `search_knowledge` → „Am Samstag haben wir von acht bis zwölf Uhr geöffnet.“ · 3,7 s `save_conversation_summary` (Kategorie `allgemeine_frage`) · 4,5 s „Vielen Dank für Ihren Anruf, auf Wiederhören!“ · 7,5 s `end_call` · 7,7 s Verbindung geschlossen (Code 1000) |
+| Status | **Bestanden** (Textkanal). Ergänzend automatisiert: FE-CT-10 (Auflegen durch den Bot wird im Browser als normales Ende behandelt). |
+| Offen | Sprachtest im Browser durch das Team: wird die Verabschiedung vollständig gesprochen, bevor aufgelegt wird? |

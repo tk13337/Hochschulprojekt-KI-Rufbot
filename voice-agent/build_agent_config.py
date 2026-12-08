@@ -44,6 +44,19 @@ def build_tool_configs() -> dict[str, dict]:
     }
 
 
+END_CALL_TOOL = {
+    # System-Tool von ElevenLabs: der Agent beendet das Gespräch selbst
+    # (https://elevenlabs.io/docs/eleven-agents/customization/tools/system-tools/end-call)
+    "type": "system",
+    "name": "end_call",
+    "description": (
+        "Beendet das Gespräch (legt auf). Nur aufrufen, nachdem save_conversation_summary ausgeführt wurde "
+        "und du dich verabschiedet hast."
+    ),
+    "params": {"system_tool_type": "end_call"},
+}
+
+
 def build_agent_config(prompt: str) -> dict:
     return {
         "name": AGENT_NAME,
@@ -56,6 +69,7 @@ def build_agent_config(prompt: str) -> dict:
                     "temperature": 0.3,
                     # Wird nach "elevenlabs tools add ..." mit den zurückgegebenen IDs befüllt
                     "tool_ids": [],
+                    "built_in_tools": {"end_call": END_CALL_TOOL},
                 },
             },
             "conversation": {"max_duration_seconds": 600},
