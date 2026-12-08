@@ -151,3 +151,21 @@ Testlauf: 02.12.2026, `pytest` im Ordner `backend` (Python 3.15.2, Windows 11).
 | Ursache | Das Sprachmodell hat `resolved=true` gesetzt; das Backend hat diese Angabe ungeprüft übernommen. |
 | Verbesserung | Fachregel im Backend: Hat ein Gespräch Termin- oder Rückrufanfragen, bleibt es „offen“ – unabhängig von der Angabe des Modells. Zusätzlich Prompt präzisiert (Zusammenfassung muss alle Anfragen nennen; `resolved` nur ohne Folgeaufgaben). |
 | Erneuter Test | Automatisiert bestanden (AT-09). Echter Sprachtest: MT-VOICE-02 offen. |
+
+---
+
+# Fehler aus Nutzerrückmeldung zur Online-Version (08.12.2026)
+
+## DEF-012 – „Gespräch beenden“ lässt die Seite abstürzen
+
+| Feld | Inhalt |
+|---|---|
+| Gefunden durch | Rückmeldung des Teams nach Tests auf https://ki-rufbot.vercel.app („immer wenn wir ein Gespräch beenden wollen, kommt ein Fehler und die Seite ist nicht mehr ladbar“) |
+| Schweregrad | **Hoch** – jede Demo endet mit einer Fehlerseite |
+| Schritte zur Reproduktion | Sprachgespräch starten, „Gespräch beenden“ klicken |
+| Erwartet | Gespräch endet, Seite bleibt bedienbar, Gesprächsende wird gemeldet |
+| Tatsächlich | Seite stürzt ab („Application error“). Backend erhielt das Ende trotzdem (Gespräche #4 und #5 der Online-Datenbank haben eine Endzeit). |
+| Ursache | Ein `useEffect` sendete den Datums-Kontext per `sendContextualUpdate`, sobald sich das SDK-Objekt änderte. Nach `endSession()` verwirft das SDK die Verbindung sofort; der Effekt lief erneut und das SDK warf `No active conversation. Call startSession() first.` (geprüft im SDK-Quelltext). Ein unbehandelter Fehler in einem Effekt bringt die ganze React-Seite zum Absturz. **Zweiter Fehler derselben Ursache:** Der Kontext wurde bei jedem Rendering (z. B. Wechsel „Bot spricht“/„Bot hört zu“) erneut an den Bot gesendet. |
+| Nachstellung | Regressionstests FE-CT-07 und FE-CT-08 mit einem Mock, der das SDK-Verhalten nachbildet. **Vor der Korrektur: beide fehlgeschlagen** (`Error: No active conversation…` bzw. Kontext 2× gesendet). |
+| Verbesserung | (1) Kontext wird genau einmal pro Gespräch gesendet, abgesichert mit `try/catch`. (2) „Gespräch beenden“ schließt zuerst den eigenen Zustand ab, SDK-Fehler beim Beenden werden abgefangen. (3) Die Trennmeldung des SDK beendet nur das Gespräch, zu dem sie gehört. (4) Neue Fehlerseite `app/error.tsx`: unerwartete Fehler zeigen eine verständliche Meldung mit „Erneut versuchen“ statt einer leeren Seite. |
+| Erneuter Test | Automatisiert bestanden (FE-CT-07, FE-CT-08; 22/22 Frontend-Tests). Echter Sprachtest online: durch das Team (MT-VOICE-03). |
