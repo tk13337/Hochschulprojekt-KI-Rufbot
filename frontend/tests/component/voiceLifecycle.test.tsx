@@ -10,10 +10,12 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const contextUpdates: string[] = [];
+/** Simuliert, dass ElevenLabs den nächsten Gesprächsstart ablehnt (DEF-013). */
+const startFailure: { next: unknown } = { next: null };
 
 vi.mock("@elevenlabs/react", async () => {
   const React = await import("react");
-  type Options = { onConnect?: () => void; onDisconnect?: () => void };
+  type Options = { onConnect?: () => void; onDisconnect?: (details?: unknown) => void };
   return {
     ConversationProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
     useConversation: (options: Options) => {
@@ -30,6 +32,13 @@ vi.mock("@elevenlabs/react", async () => {
         isSpeaking: speaking,
         isMuted: false,
         startSession: () => {
+          if (startFailure.next) {
+            // wie ElevenLabs bei Code 3000: Abbruch beim Aufbau, onConnect kommt nie
+            const details = startFailure.next;
+            startFailure.next = null;
+            setTimeout(() => optionsRef.current.onDisconnect?.(details), 0);
+            return;
+          }
           active.current = true;
           setStatus("connected");
           optionsRef.current.onConnect?.();
@@ -103,6 +112,27 @@ describe("Gesprächs-Lebenszyklus", () => {
     expect(screen.getByRole("button", { name: "Jetzt mit unserem Rufbot sprechen" })).toBeInTheDocument();
     const endCalls = fetchMock.mock.calls.filter(([u]) => String(u).endsWith("/api/voice/session/end"));
     expect(endCalls).toHaveLength(1);
+  });
+
+  it("FE-CT-09: Ablehnung durch ElevenLabs (Code 3000) wird erklärt, Seite bleibt startbereit", async () => {
+    const fetchMock = stubBackend();
+    startFailure.next = {
+      reason: "error",
+      message: "Connection closed",
+      closeCode: 3000,
+      closeReason: "The AI agent you are trying to reach is not available.",
+    };
+    render(<VoiceDemo />);
+    const button = await screen.findByRole("button", { name: "Jetzt mit unserem Rufbot sprechen" });
+    await waitFor(() => expect(button).toBeEnabled());
+    await userEvent.click(button);
+
+    expect(await screen.findByText(/Sprach-KI ist gerade nicht verfügbar/)).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Jetzt mit unserem Rufbot sprechen" })).toBeEnabled(),
+    );
+    // Angelegtes Gespräch wird im Backend sauber abgeschlossen
+    expect(fetchMock.mock.calls.filter(([u]) => String(u).endsWith("/api/voice/session/end"))).toHaveLength(1);
   });
 
   it("FE-CT-08: Datums-Kontext wird genau einmal pro Gespräch an den Bot gesendet", async () => {

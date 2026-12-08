@@ -17,6 +17,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { Alert, Badge, Button } from "@/components/ui";
 import { API_BASE, ApiError, apiFetch } from "@/lib/api";
+import { type DisconnectInfo, describeDisconnect } from "@/lib/voice";
 import type { VoiceSession, VoiceStatus } from "@/lib/types";
 
 type Phase = "idle" | "preparing" | "active" | "ended";
@@ -114,7 +115,18 @@ function VoiceDemoInner() {
       setPhase("active");
       addLine("system", "Verbunden – sprechen Sie jetzt.");
     },
-    onDisconnect: markEnded,
+    onDisconnect: (details?: DisconnectInfo) => {
+      // Grund verständlich anzeigen, z. B. wenn ElevenLabs den Start ablehnt (DEF-013)
+      const reason = describeDisconnect(details);
+      if (reason) setError(reason);
+      if (connectedSession.current) {
+        markEnded();
+      } else {
+        // Abbruch schon beim Verbindungsaufbau: Gespräch abschließen, Seite wieder startbereit machen
+        finishBackendSession(session.current);
+        setPhase((prev) => (prev === "preparing" ? "idle" : prev));
+      }
+    },
     onError: (message: string) => setError(`Verbindungsfehler: ${message}`),
     onMessage: ({ message, source }) => addLine(source === "ai" ? "agent" : "user", message),
   });

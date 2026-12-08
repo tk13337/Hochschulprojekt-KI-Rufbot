@@ -169,3 +169,14 @@ Testlauf: 02.12.2026, `pytest` im Ordner `backend` (Python 3.15.2, Windows 11).
 | Nachstellung | Regressionstests FE-CT-07 und FE-CT-08 mit einem Mock, der das SDK-Verhalten nachbildet. **Vor der Korrektur: beide fehlgeschlagen** (`Error: No active conversation…` bzw. Kontext 2× gesendet). |
 | Verbesserung | (1) Kontext wird genau einmal pro Gespräch gesendet, abgesichert mit `try/catch`. (2) „Gespräch beenden“ schließt zuerst den eigenen Zustand ab, SDK-Fehler beim Beenden werden abgefangen. (3) Die Trennmeldung des SDK beendet nur das Gespräch, zu dem sie gehört. (4) Neue Fehlerseite `app/error.tsx`: unerwartete Fehler zeigen eine verständliche Meldung mit „Erneut versuchen“ statt einer leeren Seite. |
 | Erneuter Test | Automatisiert bestanden (FE-CT-07, FE-CT-08; 22/22 Frontend-Tests). Echter Sprachtest online: durch das Team (MT-VOICE-03). |
+
+## DEF-013 – Bot „legt sofort auf“, ohne Erklärung
+
+| Feld | Inhalt |
+|---|---|
+| Gefunden durch | Rückmeldung des Teams (08.12.2026): „Jetzt legt er direkt auf, nachdem wir auf ‚Jetzt mit unserem Rufbot sprechen‘ drücken.“ |
+| Schweregrad | Hoch für die Demo; Ursache extern |
+| Analyse | ElevenLabs-Gesprächsverlauf per API: die letzten 4 Versuche mit Status `failed`, Fehler `code 3000 – "The AI agent you are trying to reach is not available."` (`call_initialization_error`). Direkter Verbindungstest zum Agenten **ohne** unsere Web-App: gleicher Fehler. Agent existiert, Token-Abruf funktioniert, kein Agent-Limit aktiv. Konto im Free-Tarif mit **181 verbleibenden Credits** (Angabe des Teams). |
+| Ursache | **Extern:** sehr wahrscheinlich nicht ausreichendes Gesprächsguthaben bei ElevenLabs (zeitlicher Zusammenhang; keine ausdrückliche Bestätigung durch ElevenLabs). **Eigener Mangel:** Die Web-App zeigte den Grund nicht an; bei Ablehnung schon während des Verbindungsaufbaus wäre die Seite zudem auf „Verbindung wird aufgebaut …“ stehen geblieben. |
+| Verbesserung | Trennungsgrund des SDK wird ausgewertet (`lib/voice.ts`): Code 3000 → verständlicher Hinweis „Sprach-KI gerade nicht verfügbar … häufig Guthaben aufgebraucht“; sonstige Fehler mit Grund. Abbruch während des Aufbaus setzt die Seite wieder in den Startzustand und schließt das Gespräch im Backend ab. |
+| Erneuter Test | Automatisiert bestanden: FE-UT-VOICE-01 bis -04, FE-CT-09 (27/27 Frontend-Tests). Echtes Gespräch: erst nach Aufladen des ElevenLabs-Guthabens möglich. |
