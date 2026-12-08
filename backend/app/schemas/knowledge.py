@@ -32,6 +32,15 @@ class KnowledgeEntryRead(ORMModel, KnowledgeEntryBase):
     updated_at: datetime
 
 
+class PublicKnowledgeEntry(ORMModel):
+    """Öffentliche Sicht auf einen Wissenseintrag – ohne interne Suchbegriffe."""
+
+    id: int
+    category: KnowledgeCategory
+    title: str
+    content: str
+
+
 class KnowledgeSearchHit(BaseModel):
     entry: KnowledgeEntryRead
     score: float

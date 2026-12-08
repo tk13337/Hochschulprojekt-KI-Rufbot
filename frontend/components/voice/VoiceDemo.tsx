@@ -39,15 +39,22 @@ const TOOL_LABELS: Record<string, string> = {
   save_conversation_summary: "Gespräch dokumentiert",
 };
 
-export function VoiceDemo() {
+interface VoiceDemoProps {
+  /** Kompakte Darstellung für das Anruf-Widget auf der Firmen-Webseite (kundengerechte Texte). */
+  compact?: boolean;
+  /** Meldet, ob gerade ein Gespräch aufgebaut wird oder läuft (z. B. um das Widget nicht zu schließen). */
+  onActiveChange?: (active: boolean) => void;
+}
+
+export function VoiceDemo(props: VoiceDemoProps) {
   return (
     <ConversationProvider>
-      <VoiceDemoInner />
+      <VoiceDemoInner {...props} />
     </ConversationProvider>
   );
 }
 
-function VoiceDemoInner() {
+function VoiceDemoInner({ compact = false, onActiveChange }: VoiceDemoProps) {
   const [voiceStatus, setVoiceStatus] = useState<VoiceStatus | null>(null);
   const [phase, setPhase] = useState<Phase>("idle");
   const [error, setError] = useState<string | null>(null);
@@ -226,11 +233,20 @@ function VoiceDemoInner() {
 
   const unavailable = voiceStatus !== null && !voiceStatus.configured;
   const connected = conversation.status === "connected";
+  const callActive = phase === "preparing" || connected;
+
+  const onActiveChangeRef = useRef(onActiveChange);
+  useEffect(() => {
+    onActiveChangeRef.current = onActiveChange;
+  });
+  useEffect(() => {
+    onActiveChangeRef.current?.(callActive);
+  }, [callActive]);
 
   return (
-    <div className="rounded-2xl border border-navy-100 bg-white p-6 shadow-lg sm:p-8">
+    <div className={compact ? "" : "rounded-2xl border border-navy-100 bg-white p-6 shadow-lg sm:p-8"}>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold text-navy-900">Sprachgespräch</h2>
+        {!compact && <h2 className="text-lg font-semibold text-navy-900">Sprachgespräch</h2>}
         <div className="flex flex-wrap gap-2" aria-live="polite">
           <Badge tone={connected ? "success" : conversation.status === "connecting" || phase === "preparing" ? "info" : "neutral"}>
             Verbindung:{" "}
@@ -246,8 +262,14 @@ function VoiceDemoInner() {
       {unavailable && (
         <div className="mt-4">
           <Alert tone="warning" title="Sprach-KI derzeit nicht verfügbar">
-            Für dieses System sind noch keine ElevenLabs-Zugangsdaten hinterlegt (Anbieter: {voiceStatus?.provider}). Das
-            Dashboard ist trotzdem voll nutzbar. Einrichtung: docs/SETUP_VOICE_AGENT.md
+            {compact ? (
+              "Unser KI-Assistent ist gerade nicht erreichbar. Bitte versuchen Sie es später erneut."
+            ) : (
+              <>
+                Für dieses System sind noch keine ElevenLabs-Zugangsdaten hinterlegt (Anbieter: {voiceStatus?.provider}).
+                Das Dashboard ist trotzdem voll nutzbar. Einrichtung: docs/SETUP_VOICE_AGENT.md
+              </>
+            )}
           </Alert>
         </div>
       )}
@@ -257,29 +279,47 @@ function VoiceDemoInner() {
         </div>
       )}
 
-      <div className="mt-6 flex flex-wrap gap-3">
+      <div className={`${compact ? "mt-4" : "mt-6"} flex flex-wrap gap-3`}>
         {!connected ? (
-          <Button size="lg" variant="accent" onClick={start} disabled={unavailable || phase === "preparing" || voiceStatus === null}>
-            {phase === "preparing" ? "Verbindung wird aufgebaut …" : "Jetzt mit unserem Rufbot sprechen"}
+          <Button
+            size={compact ? "md" : "lg"}
+            variant="accent"
+            onClick={start}
+            disabled={unavailable || phase === "preparing" || voiceStatus === null}
+            className={compact ? "w-full" : undefined}
+          >
+            {phase === "preparing"
+              ? "Verbindung wird aufgebaut …"
+              : compact
+                ? "Anruf starten"
+                : "Jetzt mit unserem Rufbot sprechen"}
           </Button>
         ) : (
           <>
-            <Button size="lg" variant="primary" onClick={stop}>
-              Gespräch beenden
+            <Button size={compact ? "md" : "lg"} variant="primary" onClick={stop}>
+              {compact ? "Auflegen" : "Gespräch beenden"}
             </Button>
-            <Button size="lg" variant="secondary" onClick={toggleMute}>
+            <Button size={compact ? "md" : "lg"} variant="secondary" onClick={toggleMute}>
               {conversation.isMuted ? "Mikrofon einschalten" : "Mikrofon stummschalten"}
             </Button>
           </>
         )}
       </div>
 
-      <div className="mt-6 h-72 overflow-y-auto rounded-xl bg-navy-50 p-4 text-sm" aria-live="polite" aria-label="Gesprächsverlauf">
+      <div
+        className={`${compact ? "mt-4 h-56" : "mt-6 h-72"} overflow-y-auto rounded-xl bg-navy-50 p-4 text-sm`}
+        aria-live="polite"
+        aria-label="Gesprächsverlauf"
+      >
         {lines.length === 0 ? (
           <p className="text-navy-700">
             {phase === "ended"
-              ? "Gespräch beendet. Die Dokumentation finden Mitarbeiter im Dashboard."
-              : "Der Gesprächsverlauf erscheint hier. Ihr Browser fragt beim Start nach dem Mikrofon."}
+              ? compact
+                ? "Vielen Dank für Ihren Anruf!"
+                : "Gespräch beendet. Die Dokumentation finden Mitarbeiter im Dashboard."
+              : compact
+                ? "Sie sprechen mit unserem KI-Assistenten. Er beantwortet Fragen und nimmt Termin- und Rückrufwünsche auf. Ihr Browser fragt beim Start nach dem Mikrofon."
+                : "Der Gesprächsverlauf erscheint hier. Ihr Browser fragt beim Start nach dem Mikrofon."}
           </p>
         ) : (
           <ul className="space-y-2">

@@ -6,7 +6,6 @@ from app.schemas.company import (
     CompanySettingsRead,
     CompanySettingsUpdate,
     IntegrationStatus,
-    PublicCompanyInfo,
 )
 from app.services import company_service
 
@@ -37,9 +36,3 @@ def integrations(_: CurrentUser) -> IntegrationStatus:
         calendar_provider=s.calendar_provider,
         telephony_configured=False,
     )
-
-
-@router.get("/public/company", response_model=PublicCompanyInfo)
-def public_company(db: DbSession):
-    """Öffentliche Basisinfos für die Demo-Seite (ohne Anmeldung)."""
-    return company_service.get_company(db)

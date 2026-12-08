@@ -55,12 +55,15 @@ class CompanySettingsRead(ORMModel, CompanySettingsBase):
 
 
 class PublicCompanyInfo(ORMModel):
-    """Öffentlich sichtbare Unternehmensinfos (für die Demo-Seite)."""
+    """Öffentlich sichtbare Unternehmensinfos (für die Firmen-Webseite)."""
 
     name: str
     industry: str
     address: str
     phone: str
+    email: str
+    website: str
+    description: str
     opening_hours: dict
     is_demo_data: bool
 

@@ -103,7 +103,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                 Abmelden
               </Button>
               <Link href="/" className="rounded-lg px-2.5 py-1 text-xs text-navy-100 hover:bg-navy-800">
-                Zur Sprachdemo
+                Zur Webseite
               </Link>
             </div>
           </div>

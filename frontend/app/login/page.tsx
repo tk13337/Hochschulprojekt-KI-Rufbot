@@ -69,7 +69,7 @@ export default function LoginPage() {
           </Button>
         </form>
         <Link href="/" className="mt-6 block text-center text-xs text-navy-700 hover:underline">
-          Zurück zur Sprachdemo
+          Zurück zur Webseite
         </Link>
       </div>
     </div>

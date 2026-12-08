@@ -147,8 +147,19 @@ export interface PublicCompany {
   industry: string;
   address: string;
   phone: string;
+  email: string;
+  website: string;
+  description: string;
   opening_hours: OpeningHours;
   is_demo_data: boolean;
+}
+
+/** Öffentliche Sicht auf einen Wissenseintrag (ohne interne Suchbegriffe). */
+export interface PublicKnowledgeEntry {
+  id: number;
+  category: KnowledgeCategory;
+  title: string;
+  content: string;
 }
 
 export interface IntegrationStatus {
