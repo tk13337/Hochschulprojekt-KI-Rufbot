@@ -81,6 +81,12 @@ export default function DashboardHome() {
                     <Badge tone="info">{integrations.data.calendar_provider === "local" ? "Lokaler Kalender" : integrations.data.calendar_provider}</Badge>
                   </li>
                   <li className="flex justify-between gap-2">
+                    <span>E-Mail-Benachrichtigung</span>
+                    <Badge tone={integrations.data.email_configured ? "success" : "warning"}>
+                      {integrations.data.email_configured ? "aktiv (Brevo)" : "Demo-Modus"}
+                    </Badge>
+                  </li>
+                  <li className="flex justify-between gap-2">
                     <span>Telefonnummer</span>
                     <Badge tone={integrations.data.telephony_configured ? "success" : "neutral"}>
                       {integrations.data.telephony_configured ? "aktiv" : "nicht eingerichtet"}

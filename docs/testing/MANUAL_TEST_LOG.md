@@ -76,3 +76,17 @@ Rückruf, Dokumentation) funktionieren im echten Gespräch. Drei Mängel wurden 
 | Tatsächlich | 1,9 s `search_knowledge` → „Am Samstag haben wir von acht bis zwölf Uhr geöffnet.“ · 3,7 s `save_conversation_summary` (Kategorie `allgemeine_frage`) · 4,5 s „Vielen Dank für Ihren Anruf, auf Wiederhören!“ · 7,5 s `end_call` · 7,7 s Verbindung geschlossen (Code 1000) |
 | Status | **Bestanden** (Textkanal). Ergänzend automatisiert: FE-CT-10 (Auflegen durch den Bot wird im Browser als normales Ende behandelt). |
 | Offen | Sprachtest im Browser durch das Team: wird die Verabschiedung vollständig gesprochen, bevor aufgelegt wird? |
+
+---
+
+## MT-MAIL-01 – Echte Terminbestätigung per E-Mail (Brevo)
+
+| Feld | Inhalt |
+|---|---|
+| Datum | 08.12.2026 |
+| Voraussetzungen | Brevo-Konto (Free, 300 E-Mails/Tag), bestätigter Absender, API-Key (`xkeysib-…`), IP-Sperre für den API-Key vom Team deaktiviert |
+| Eingabe | Terminbestätigung „Inspektion, 15.12.2026, 09:30 Uhr“, Vorgangsnummer NW-TEST1, Empfänger = eigene Absenderadresse des Teams |
+| Erwartet | Brevo nimmt die Nachricht an (HTTP 201, `messageId`), Zustellung ins Postfach |
+| Tatsächlich | Angenommen mit `messageId`; Brevo-Statistik: 1 zugestellt (delivered) |
+| Status | **Bestanden** (Versand und Zustellung laut Brevo). Sichtprüfung im Postfach: durch das Team |
+| Befunde auf dem Weg | Falscher Schlüsseltyp (SMTP-Key `xsmtpsib-` statt API-Key `xkeysib-`); Brevo-IP-Sperre blockierte API-Zugriffe von unbekannten IPs – für Vercel (wechselnde IPs) deaktiviert |

@@ -11,7 +11,17 @@ from datetime import date, datetime, time, timedelta
 
 os.environ.setdefault("ENVIRONMENT", "test")
 os.environ["DATABASE_URL"] = "sqlite://"
-os.environ["OPENAI_API_KEY"] = ""
+# Tests dürfen NIE echte externe Dienste nutzen (keine Kosten, keine echten E-Mails – siehe DEF-015).
+# Umgebungsvariablen haben Vorrang vor der .env, daher werden alle Zugangsdaten hier geleert.
+for _secret in (
+    "OPENAI_API_KEY",
+    "ELEVENLABS_API_KEY",
+    "ELEVENLABS_AGENT_ID",
+    "BREVO_API_KEY",
+    "NOTIFY_SENDER_EMAIL",
+    "REMOTE_DATABASE_URL",
+):
+    os.environ[_secret] = ""
 
 import pytest
 from fastapi.testclient import TestClient

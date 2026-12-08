@@ -83,6 +83,12 @@ Legt alle Tabellen an und lädt die NordWerk-Testdaten. Das Admin-Passwort der O
 | `ELEVENLABS_API_KEY` | euer Key (wie in `.env`) |
 | `ELEVENLABS_AGENT_ID` | `agent_1401m8vvxyx1e8qv7729msk5grzf` |
 | `CORS_ORIGINS` | zunächst leer lassen, nach Schritt 4 die Frontend-Adresse eintragen |
+| `BREVO_API_KEY` | Brevo-**API**-Key (beginnt mit `xkeysib-`, nicht der SMTP-Key `xsmtpsib-`) – optional, ohne Key: Demo-Modus |
+| `NOTIFY_SENDER_EMAIL` | in Brevo bestätigte Absenderadresse |
+| `NOTIFY_SENDER_NAME` | `NordWerk Kfz-Service (Demo)` |
+
+> Brevo sperrt API-Keys standardmäßig für unbekannte IP-Adressen. Da Vercel-Functions wechselnde IPs haben,
+> muss die IP-Sperre unter https://app.brevo.com/security/authorised_ips deaktiviert werden (Entscheidung des Kontoinhabers).
 
 4. **Deploy**. Test: `https://<backend-adresse>/api/health` muss `{"status":"ok"}` liefern.
 
