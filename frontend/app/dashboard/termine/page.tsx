@@ -14,6 +14,8 @@ import {
   Table,
   inputClass,
 } from "@/components/ui";
+import { NotificationLog } from "@/components/appointments/NotificationLog";
+import { NotifyDialog } from "@/components/appointments/NotifyDialog";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { useApi } from "@/hooks/useApi";
 import { ApiError, api, query } from "@/lib/api";
@@ -60,6 +62,7 @@ export default function AppointmentsPage() {
                 <td className="px-3 py-2">
                   <div>{a.customer_name}</div>
                   <div className="text-xs text-navy-700">{a.customer_phone}</div>
+                  {a.reference_code && <div className="text-xs text-navy-700">{a.reference_code}</div>}
                 </td>
                 <td className="px-3 py-2">{a.service_type}</td>
                 <td className="px-3 py-2 text-navy-700">{truncate(a.preferred_period, 40)}</td>
@@ -92,6 +95,7 @@ function AppointmentDetail({ id, onClose, onChanged }: { id: number; onClose: ()
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
+  const [pendingStatus, setPendingStatus] = useState<AppointmentStatus | null>(null);
   const a = detail.data;
 
   async function run(action: () => Promise<unknown>, success: string) {
@@ -111,6 +115,24 @@ function AppointmentDetail({ id, onClose, onChanged }: { id: number; onClose: ()
     if (!window.confirm("Terminanfrage endgültig löschen? Ein reserviertes Zeitfenster wird freigegeben.")) return;
     await run(() => api.del(`/api/appointments/${id}`), "Gelöscht.");
     onClose();
+  }
+
+  if (pendingStatus && a) {
+    return (
+      <NotifyDialog
+        appointmentId={a.id}
+        target={pendingStatus}
+        onCancel={() => setPendingStatus(null)}
+        onConfirm={async (notify) => {
+          const target = pendingStatus;
+          setPendingStatus(null);
+          await run(
+            () => api.post(`/api/appointments/${id}/status`, { status: target, notify }),
+            `Status geändert: ${APPOINTMENT_STATUS[target].label}${notify ? " – Kunde wurde benachrichtigt (siehe Protokoll)" : ""}`,
+          );
+        }}
+      />
+    );
   }
 
   if (editing && a) {
@@ -150,10 +172,12 @@ function AppointmentDetail({ id, onClose, onChanged }: { id: number; onClose: ()
                   key={target}
                   variant={target === "bestaetigt" ? "accent" : target === "abgelehnt" ? "danger" : "secondary"}
                   onClick={() =>
-                    run(
-                      () => api.post(`/api/appointments/${id}/status`, { status: target }),
-                      `Status geändert: ${APPOINTMENT_STATUS[target].label}`,
-                    )
+                    target === "bestaetigt" || target === "abgelehnt"
+                      ? setPendingStatus(target)
+                      : run(
+                          () => api.post(`/api/appointments/${id}/status`, { status: target }),
+                          `Status geändert: ${APPOINTMENT_STATUS[target].label}`,
+                        )
                   }
                 >
                   {TRANSITION_LABELS[target] ?? APPOINTMENT_STATUS[target].label}
@@ -186,6 +210,14 @@ function AppointmentDetail({ id, onClose, onChanged }: { id: number; onClose: ()
               {a.customer_phone}
             </p>
             <p>
+              <span className="text-navy-700">E-Mail: </span>
+              {a.customer_email ?? "– (Benachrichtigung nur telefonisch)"}
+            </p>
+            <p>
+              <span className="text-navy-700">Vorgangsnummer: </span>
+              {a.reference_code ?? "–"}
+            </p>
+            <p>
               <span className="text-navy-700">Leistung: </span>
               {a.service_type}
             </p>
@@ -215,8 +247,12 @@ function AppointmentDetail({ id, onClose, onChanged }: { id: number; onClose: ()
             <SlotPicker
               key={a.requested_start ?? "ohne-zeitfenster"}
               current={a.requested_start}
-              onPick={(start) =>
-                run(() => api.post(`/api/appointments/${id}/propose`, { start }), "Zeitfenster reserviert (Status: Vorgeschlagen).")
+              canNotify={Boolean(a.customer_email)}
+              onPick={(start, notify) =>
+                run(
+                  () => api.post(`/api/appointments/${id}/propose`, { start, notify }),
+                  `Zeitfenster reserviert (Status: Vorgeschlagen)${notify ? " – Kunde wurde informiert" : ""}.`,
+                )
               }
             />
           ) : (
@@ -224,6 +260,7 @@ function AppointmentDetail({ id, onClose, onChanged }: { id: number; onClose: ()
               Das Zeitfenster kann im Status „{APPOINTMENT_STATUS[a.status].label}“ nicht mehr geändert werden.
             </p>
           )}
+          <NotificationLog items={a.notifications} />
         </div>
       )}
     </Modal>
@@ -231,8 +268,18 @@ function AppointmentDetail({ id, onClose, onChanged }: { id: number; onClose: ()
 }
 
 /** Freie Zeitfenster aus dem Kalender anzeigen und eines auswählen. */
-function SlotPicker({ current, onPick }: { current: string | null; onPick: (start: string) => void }) {
+function SlotPicker({
+  current,
+  canNotify,
+  onPick,
+}: {
+  current: string | null;
+  canNotify: boolean;
+  onPick: (start: string, notify: boolean) => void;
+}) {
   const [from, setFrom] = useState(isoDate(new Date()));
+  // Bei einer Änderung eines bestehenden Vorschlags standardmäßig informieren
+  const [notify, setNotify] = useState(canNotify && current !== null);
   const slots = useApi<TimeSlot[]>(`/api/calendar/availability${query({ date_from: from, days: 7, limit: 30 })}`);
   const [manual, setManual] = useState(toLocalInput(current));
 
@@ -250,7 +297,7 @@ function SlotPicker({ current, onPick }: { current: string | null; onPick: (star
       {slots.data && slots.data.length > 0 && (
         <div className="flex max-h-40 flex-wrap gap-2 overflow-y-auto">
           {slots.data.map((s) => (
-            <Button key={s.start} size="sm" variant="secondary" onClick={() => onPick(s.start)}>
+            <Button key={s.start} size="sm" variant="secondary" onClick={() => onPick(s.start, notify)}>
               {s.label}
             </Button>
           ))}
@@ -260,10 +307,16 @@ function SlotPicker({ current, onPick }: { current: string | null; onPick: (star
         <Field label="Oder Zeitpunkt manuell (Dauer laut Einstellungen)">
           <input type="datetime-local" className={inputClass} value={manual} onChange={(e) => setManual(e.target.value)} />
         </Field>
-        <Button size="sm" disabled={!manual} onClick={() => onPick(manual)}>
+        <Button size="sm" disabled={!manual} onClick={() => onPick(manual, notify)}>
           Übernehmen
         </Button>
       </div>
+      {canNotify && (
+        <label className="mt-3 flex items-center gap-2 text-xs text-navy-800">
+          <input type="checkbox" checked={notify} onChange={(e) => setNotify(e.target.checked)} />
+          Kunden per E-Mail über den Terminvorschlag informieren
+        </label>
+      )}
     </div>
   );
 }
@@ -272,6 +325,7 @@ function AppointmentForm({ existing, onClose, onSaved }: { existing?: Appointmen
   const [form, setForm] = useState({
     customer_name: existing?.customer_name ?? "",
     customer_phone: existing?.customer_phone ?? "",
+    customer_email: existing?.customer_email ?? "",
     service_type: existing?.service_type ?? "",
     preferred_period: existing?.preferred_period ?? "",
     notes: existing?.notes ?? "",
@@ -325,6 +379,9 @@ function AppointmentForm({ existing, onClose, onSaved }: { existing?: Appointmen
             <input required className={inputClass} value={form.customer_phone} onChange={set("customer_phone")} />
           </Field>
         </div>
+        <Field label="E-Mail (optional)" hint="Für Terminbestätigungen per E-Mail">
+          <input type="email" className={inputClass} value={form.customer_email} onChange={set("customer_email")} />
+        </Field>
         <Field label="Leistung *">
           <input required className={inputClass} placeholder="z. B. Inspektion" value={form.service_type} onChange={set("service_type")} />
         </Field>

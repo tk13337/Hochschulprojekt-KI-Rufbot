@@ -16,6 +16,7 @@ BACKEND_DIR = Path(__file__).resolve().parents[2]
 REPO_ROOT = BACKEND_DIR.parent
 
 _INSECURE_DEFAULT_SECRET = "dev-only-insecure-secret-change-me"
+_DEFAULT_ADMIN_EMAIL = "admin@nordwerk-demo.test"
 
 
 class Settings(BaseSettings):
@@ -40,7 +41,7 @@ class Settings(BaseSettings):
     timezone: str = "Europe/Berlin"
 
     # Erst-Administrator (wird nur beim Seeding verwendet)
-    admin_email: str = "admin@nordwerk-demo.test"
+    admin_email: str = _DEFAULT_ADMIN_EMAIL
     admin_password: str = ""
 
     # Sprach-KI
@@ -55,6 +56,11 @@ class Settings(BaseSettings):
     # Kalender
     calendar_provider: str = "local"  # local | google
 
+    # Kundenbenachrichtigungen (E-Mail über Brevo; ohne Key: Demo-Modus = nur simulieren + protokollieren)
+    brevo_api_key: str = ""
+    notify_sender_email: str = ""
+    notify_sender_name: str = "NordWerk Kfz-Service (Demo)"
+
     @property
     def cors_origin_list(self) -> list[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
@@ -63,6 +69,12 @@ class Settings(BaseSettings):
     def is_serverless(self) -> bool:
         """Läuft die Anwendung als Vercel Function? (Vercel setzt VERCEL=1)"""
         return bool(os.environ.get("VERCEL"))
+
+    @field_validator("admin_email")
+    @classmethod
+    def _default_admin_email(cls, value: str) -> str:
+        """Eine leere ADMIN_EMAIL in der .env darf nie zu einem Konto ohne E-Mail führen (DEF-014)."""
+        return value.strip() or _DEFAULT_ADMIN_EMAIL
 
     @field_validator("database_url")
     @classmethod

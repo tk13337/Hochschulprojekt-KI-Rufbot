@@ -13,6 +13,7 @@ Zustandsautomat einer Terminanfrage::
 * Ein vorgeschlagenes oder bestätigtes Zeitfenster ist im Kalender belegt.
 """
 
+import secrets
 from datetime import datetime, timedelta
 
 from sqlalchemy import select
@@ -69,6 +70,8 @@ def create_appointment(db: Session, data: AppointmentCreate) -> AppointmentReque
         conversation_id=data.conversation_id,
         customer_name=data.customer_name,
         customer_phone=data.customer_phone,
+        customer_email=data.customer_email,
+        reference_code=new_reference_code(db),
         service_type=data.service_type,
         preferred_period=data.preferred_period,
         notes=data.notes,
@@ -139,6 +142,21 @@ def delete_appointment(db: Session, appointment_id: int) -> None:
     appt = get_appointment(db, appointment_id)
     db.delete(appt)
     db.commit()
+
+
+def new_reference_code(db: Session) -> str:
+    """Kurze, am Telefon gut vorlesbare Vorgangsnummer, z. B. ``NW-48213`` (eindeutig)."""
+    while True:
+        code = f"NW-{secrets.randbelow(80000) + 20000}"  # 20000–99999; 1xxxx ist für Altdaten reserviert
+        if not db.scalars(select(AppointmentRequest.id).where(AppointmentRequest.reference_code == code)).first():
+            return code
+
+
+def find_by_reference(db: Session, reference_code: str) -> AppointmentRequest | None:
+    code = reference_code.strip().upper().replace(" ", "")
+    if not code.startswith("NW-"):
+        code = "NW-" + code.removeprefix("NW")
+    return db.scalars(select(AppointmentRequest).where(AppointmentRequest.reference_code == code)).first()
 
 
 # --- intern ---------------------------------------------------------------

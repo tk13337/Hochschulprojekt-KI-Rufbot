@@ -17,6 +17,7 @@ const NAV = [
   { href: "#preise", label: "Preise" },
   { href: "#kontakt", label: "Öffnungszeiten & Kontakt" },
   { href: "#faq", label: "Häufige Fragen" },
+  { href: "#terminstatus", label: "Terminstatus" },
 ];
 
 /** "NordWerk Kfz-Service (fiktives Testunternehmen)" -> "NordWerk Kfz-Service" */

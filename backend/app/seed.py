@@ -41,6 +41,7 @@ from app.models.enums import (
     KnowledgeCategory,
     UserRole,
 )
+from app.schemas.common import _normalize_email
 
 LOCAL_PASSWORD_FILE = BACKEND_DIR / ".local_admin_password.txt"
 ONLINE_PASSWORD_FILE = BACKEND_DIR / ".online_admin_password.txt"
@@ -213,7 +214,7 @@ def seed_knowledge(db: Session) -> int:
 def seed_admin(db: Session) -> str | None:
     """Legt den Erst-Administrator an. Gibt ein neu generiertes Passwort zurück (sonst None)."""
     settings = get_settings()
-    email = settings.admin_email.lower()
+    email = _normalize_email(settings.admin_email)  # wirft bei ungültiger Adresse – kein Konto ohne E-Mail
     if db.scalars(select(User).where(User.email == email)).first():
         return None
     password = settings.admin_password or secrets.token_urlsafe(12)
@@ -323,6 +324,11 @@ def run(with_examples: bool = False) -> None:
         # Lokale und Online-Datenbank bekommen getrennte Dateien, damit nichts überschrieben wird.
         is_local = get_settings().database_url.startswith("sqlite")
         target = LOCAL_PASSWORD_FILE if is_local else ONLINE_PASSWORD_FILE
+        if target.exists():
+            # Bestehende Zugangsdaten nie überschreiben (DEF-014) – vorher sichern
+            backup = target.with_name(f"{target.stem}.{now_local():%Y%m%d-%H%M%S}.bak.txt")
+            target.replace(backup)
+            print(f"Vorhandene Zugangsdatei gesichert als: {backup.name}")
         target.write_text(f"E-Mail:   {get_settings().admin_email}\nPasswort: {new_password}\n", encoding="utf-8")
         print(f"Admin-Konto angelegt. Zugangsdaten stehen in: {Path(target).name} (nicht im Git).")
 

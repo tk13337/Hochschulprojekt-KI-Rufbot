@@ -65,3 +65,22 @@ class CalendarEventStatus(StrEnum):
 class CalendarEventType(StrEnum):
     TERMIN = "termin"
     BLOCKER = "blocker"  # z. B. Betriebsurlaub, interne Termine
+
+
+class NotificationChannel(StrEnum):
+    EMAIL = "email"
+    SMS = "sms"  # vorbereitet, noch kein Anbieter angebunden
+
+
+class NotificationEvent(StrEnum):
+    """Anlass einer Kundenbenachrichtigung."""
+
+    TERMIN_BESTAETIGT = "termin_bestaetigt"
+    TERMIN_ABGELEHNT = "termin_abgelehnt"
+    TERMIN_GEAENDERT = "termin_geaendert"
+
+
+class NotificationStatus(StrEnum):
+    GESENDET = "gesendet"  # vom Anbieter angenommen
+    SIMULIERT = "simuliert"  # Demo-Modus: kein Anbieter eingerichtet, nichts verschickt
+    FEHLGESCHLAGEN = "fehlgeschlagen"

@@ -8,6 +8,7 @@
  */
 
 import { CallWidget } from "@/components/site/CallWidget";
+import { StatusCheck } from "@/components/site/StatusCheck";
 import {
   Contact,
   DemoBanner,
@@ -50,6 +51,7 @@ export default function CompanyWebsite() {
         <Prices entries={byCategory("preise")} />
         <Contact company={company.data} entries={byCategory("kontakt")} />
         <Faq entries={byCategory("faq", "allgemein", "sonstiges")} />
+        <StatusCheck />
       </main>
       <SiteFooter company={company.data} />
       <CallWidget companyName={name} />

@@ -38,11 +38,47 @@ export interface CalendarEventBrief {
   status: "reserviert" | "bestaetigt";
 }
 
+export type NotificationStatus = "gesendet" | "simuliert" | "fehlgeschlagen";
+export type NotificationEvent = "termin_bestaetigt" | "termin_abgelehnt" | "termin_geaendert";
+
+export interface AppointmentNotification {
+  id: number;
+  event: NotificationEvent;
+  channel: "email" | "sms";
+  recipient: string;
+  subject: string;
+  body: string;
+  status: NotificationStatus;
+  provider: string;
+  error: string | null;
+  created_at: string;
+}
+
+export interface NotificationPreview {
+  available: boolean;
+  channel: "email" | "sms" | null;
+  recipient: string | null;
+  subject: string;
+  body: string;
+  mode: string; // brevo | demo
+  reason: string | null;
+}
+
+export interface AppointmentStatusInfo {
+  reference_code: string;
+  service_type: string;
+  status: AppointmentStatus;
+  status_text: string;
+  slot: string | null;
+}
+
 export interface Appointment {
   id: number;
   conversation_id: number | null;
   customer_name: string;
   customer_phone: string;
+  customer_email: string | null;
+  reference_code: string | null;
   service_type: string;
   preferred_period: string | null;
   requested_start: string | null;
@@ -51,6 +87,7 @@ export interface Appointment {
   staff_note: string | null;
   status: AppointmentStatus;
   calendar_event: CalendarEventBrief | null;
+  notifications: AppointmentNotification[];
   created_at: string;
   updated_at: string;
 }
