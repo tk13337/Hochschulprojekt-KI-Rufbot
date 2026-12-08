@@ -8,7 +8,18 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.api.routes import appointments, auth, calendar, callbacks, conversations, dashboard, knowledge, settings, voice
+from app.api.routes import (
+    appointments,
+    auth,
+    calendar,
+    callbacks,
+    conversations,
+    dashboard,
+    knowledge,
+    public,
+    settings,
+    voice,
+)
 from app.core.config import get_settings
 from app.core.errors import DomainError
 
@@ -37,7 +48,8 @@ def create_app() -> FastAPI:
     def health() -> dict[str, str]:
         return {"status": "ok"}
 
-    for module in (auth, knowledge, appointments, callbacks, conversations, calendar, dashboard, settings, voice):
+    routers = (auth, knowledge, appointments, callbacks, conversations, calendar, dashboard, settings, public, voice)
+    for module in routers:
         app.include_router(module.router, prefix="/api")
 
     return app
