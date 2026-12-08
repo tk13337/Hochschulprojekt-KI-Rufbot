@@ -53,6 +53,10 @@ function VoiceDemoInner() {
   const [lines, setLines] = useState<Line[]>([]);
   const [conversationId, setConversationId] = useState<number | null>(null);
   const session = useRef<ActiveSession | null>(null);
+  /** Sitzung, die gerade verbunden ist – die Trennmeldung des SDK betrifft nur diese (DEF-012). */
+  const connectedSession = useRef<ActiveSession | null>(null);
+  /** Datums-Kontext wurde in diesem Gespräch bereits gesendet (DEF-012). */
+  const contextSent = useRef(false);
   const lineId = useRef(0);
 
   const addLine = useCallback((role: Line["role"], text: string) => {
@@ -70,8 +74,7 @@ function VoiceDemoInner() {
    * Meldet dem Backend das Gesprächsende (genau einmal).
    * `keepalive` sorgt dafür, dass die Meldung auch beim Schließen der Seite noch gesendet wird (DEF-010).
    */
-  const finishBackendSession = useCallback(() => {
-    const s = session.current;
+  const finishBackendSession = useCallback((s: ActiveSession | null) => {
     if (!s || s.ended) return;
     s.ended = true;
     const transcript = linesRef.current
@@ -90,19 +93,28 @@ function VoiceDemoInner() {
 
   // Seite wird geschlossen oder neu geladen, während ein Gespräch läuft
   useEffect(() => {
-    window.addEventListener("pagehide", finishBackendSession);
-    return () => window.removeEventListener("pagehide", finishBackendSession);
+    const onPageHide = () => finishBackendSession(session.current);
+    window.addEventListener("pagehide", onPageHide);
+    return () => window.removeEventListener("pagehide", onPageHide);
   }, [finishBackendSession]);
+
+  /** Schließt das verbundene Gespräch genau einmal ab (per Button, durch den Bot oder bei Verbindungsabbruch). */
+  const markEnded = useCallback(() => {
+    const s = connectedSession.current;
+    if (!s) return; // bereits abgeschlossen
+    connectedSession.current = null;
+    finishBackendSession(s);
+    setPhase("ended");
+    addLine("system", "Gespräch beendet.");
+  }, [addLine, finishBackendSession]);
 
   const conversation = useConversation({
     onConnect: () => {
+      connectedSession.current = session.current;
       setPhase("active");
       addLine("system", "Verbunden – sprechen Sie jetzt.");
     },
-    onDisconnect: () => {
-      finishBackendSession();
-      setPhase("ended");
-    },
+    onDisconnect: markEnded,
     onError: (message: string) => setError(`Verbindungsfehler: ${message}`),
     onMessage: ({ message, source }) => addLine(source === "ai" ? "agent" : "user", message),
   });
@@ -113,10 +125,17 @@ function VoiceDemoInner() {
       .catch(() => setVoiceStatus({ provider: "unbekannt", configured: false }));
   }, []);
 
-  // Kontext (heutiges Datum) senden, sobald die Verbindung steht
+  // Kontext (heutiges Datum) genau einmal senden, sobald die Verbindung steht.
+  // Das SDK wirft, wenn das Gespräch (noch) nicht verfügbar ist – das darf die Seite nie abstürzen lassen (DEF-012).
   useEffect(() => {
-    if (phase === "active" && session.current) conversation.sendContextualUpdate(session.current.context);
-  }, [phase, conversation]);
+    if (conversation.status !== "connected" || contextSent.current || !session.current) return;
+    try {
+      conversation.sendContextualUpdate(session.current.context);
+      contextSent.current = true;
+    } catch {
+      // Verbindung noch nicht vollständig bereit: beim nächsten Rendering erneut versuchen
+    }
+  }, [conversation]);
 
   async function runTool(name: string, params: unknown): Promise<string> {
     const s = session.current;
@@ -165,6 +184,7 @@ function VoiceDemoInner() {
         ended: false,
       };
       setConversationId(created.conversation_id);
+      contextSent.current = false;
       // 3. Client-Tools: jedes Backend-Tool wird 1:1 weitergeleitet
       const clientTools = Object.fromEntries(tools.map((t) => [t.name, (params: unknown) => runTool(t.name, params)]));
       conversation.startSession({ conversationToken: token, connectionType: "webrtc", clientTools });
@@ -175,8 +195,21 @@ function VoiceDemoInner() {
   }
 
   function stop() {
-    finishBackendSession();
-    conversation.endSession();
+    // Erst unseren Zustand sauber abschließen, dann das SDK beenden (dessen Fehler dürfen nichts mehr kaputt machen)
+    markEnded();
+    try {
+      conversation.endSession();
+    } catch (err) {
+      console.warn("Beenden der Sprachverbindung fehlgeschlagen:", err);
+    }
+  }
+
+  function toggleMute() {
+    try {
+      conversation.setMuted(!conversation.isMuted);
+    } catch (err) {
+      console.warn("Mikrofon konnte nicht umgeschaltet werden:", err);
+    }
   }
 
   const unavailable = voiceStatus !== null && !voiceStatus.configured;
@@ -222,7 +255,7 @@ function VoiceDemoInner() {
             <Button size="lg" variant="primary" onClick={stop}>
               Gespräch beenden
             </Button>
-            <Button size="lg" variant="secondary" onClick={() => conversation.setMuted(!conversation.isMuted)}>
+            <Button size="lg" variant="secondary" onClick={toggleMute}>
               {conversation.isMuted ? "Mikrofon einschalten" : "Mikrofon stummschalten"}
             </Button>
           </>

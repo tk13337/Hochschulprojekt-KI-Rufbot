@@ -49,3 +49,14 @@ Rückruf, Dokumentation) funktionieren im echten Gespräch. Drei Mängel wurden 
 |---|---|
 | Status | **Noch nicht getestet** (erfordert erneutes echtes Gespräch) |
 | Erwartet | Gespräch mit Terminanfrage oder Rückruf bleibt „offen“; Endzeit gesetzt; Zusammenfassung nennt alle Anfragen |
+
+---
+
+## MT-VOICE-03 – Gespräch beenden in der Online-Version (Nachtest DEF-012)
+
+| Feld | Inhalt |
+|---|---|
+| Umgebung | Online: https://ki-rufbot.vercel.app |
+| Durchführung | Gespräch starten, kurz sprechen, „Gespräch beenden“ klicken |
+| Erwartet | Keine Fehlerseite; Verlauf zeigt „Gespräch beendet“; Start-Button wieder verfügbar; Gespräch im Dashboard mit Endzeit |
+| Status | **Noch nicht getestet** (erfordert echtes Gespräch mit Mikrofon) |
