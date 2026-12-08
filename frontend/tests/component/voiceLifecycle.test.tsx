@@ -12,6 +12,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 const contextUpdates: string[] = [];
 /** Simuliert, dass ElevenLabs den nächsten Gesprächsstart ablehnt (DEF-013). */
 const startFailure: { next: unknown } = { next: null };
+/** Simuliert, dass der Bot nach der Verabschiedung selbst auflegt (System-Tool end_call). */
+const agentHangsUp = { enabled: false };
 
 vi.mock("@elevenlabs/react", async () => {
   const React = await import("react");
@@ -44,6 +46,14 @@ vi.mock("@elevenlabs/react", async () => {
           optionsRef.current.onConnect?.();
           // Bot beginnt zu sprechen -> weiteres Rendering während des Gesprächs
           setTimeout(() => setSpeaking(true), 0);
+          if (agentHangsUp.enabled) {
+            // wie das SDK bei end_call: Status "disconnected", dann onDisconnect mit reason "agent"
+            setTimeout(() => {
+              active.current = false;
+              setStatus("disconnected");
+              optionsRef.current.onDisconnect?.({ reason: "agent", context: { type: "end_call" } });
+            }, 30);
+          }
         },
         endSession: () => {
           active.current = false;
@@ -133,6 +143,24 @@ describe("Gesprächs-Lebenszyklus", () => {
     );
     // Angelegtes Gespräch wird im Backend sauber abgeschlossen
     expect(fetchMock.mock.calls.filter(([u]) => String(u).endsWith("/api/voice/session/end"))).toHaveLength(1);
+  });
+
+  it("FE-CT-10: Bot legt nach der Verabschiedung selbst auf -> normales Ende ohne Fehlermeldung", async () => {
+    const fetchMock = stubBackend();
+    agentHangsUp.enabled = true;
+    try {
+      render(<VoiceDemo />);
+      const button = await screen.findByRole("button", { name: "Jetzt mit unserem Rufbot sprechen" });
+      await waitFor(() => expect(button).toBeEnabled());
+      await userEvent.click(button);
+
+      expect(await screen.findByText(/Gespräch beendet/)).toBeInTheDocument();
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument(); // keine Fehlermeldung
+      expect(screen.getByRole("button", { name: "Jetzt mit unserem Rufbot sprechen" })).toBeEnabled();
+      expect(fetchMock.mock.calls.filter(([u]) => String(u).endsWith("/api/voice/session/end"))).toHaveLength(1);
+    } finally {
+      agentHangsUp.enabled = false;
+    }
   });
 
   it("FE-CT-08: Datums-Kontext wird genau einmal pro Gespräch an den Bot gesendet", async () => {
