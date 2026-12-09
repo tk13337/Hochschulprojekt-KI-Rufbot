@@ -31,6 +31,7 @@ def _cell(value: object) -> str:
 
 
 def to_csv(header: Sequence[str], rows: Iterable[Sequence[object]]) -> str:
+    """CSV für Excel: Semikolon, Windows-Zeilenenden, BOM; Zellen werden gegen Formel-Einschleusung entschärft."""
     buffer = io.StringIO()
     writer = csv.writer(buffer, delimiter=";", lineterminator="\r\n")
     writer.writerow(header)
@@ -40,6 +41,7 @@ def to_csv(header: Sequence[str], rows: Iterable[Sequence[object]]) -> str:
 
 
 def appointments_csv(db: Session) -> str:
+    """Alle Terminanfragen als CSV."""
     items = db.scalars(select(AppointmentRequest).order_by(AppointmentRequest.created_at.desc())).all()
     return to_csv(
         [
@@ -77,6 +79,7 @@ def appointments_csv(db: Session) -> str:
 
 
 def callbacks_csv(db: Session) -> str:
+    """Alle Rückrufwünsche als CSV."""
     items = db.scalars(select(CallbackRequest).order_by(CallbackRequest.created_at.desc())).all()
     return to_csv(
         ["Eingang", "Status", "Name", "Telefon", "Anliegen", "Wunschzeit", "Notiz Mitarbeiter"],
@@ -96,6 +99,7 @@ def callbacks_csv(db: Session) -> str:
 
 
 def conversations_csv(db: Session) -> str:
+    """Alle Gespräche als CSV (ohne Gesprächsverlauf, aus Datenschutzgründen)."""
     items = db.scalars(select(Conversation).order_by(Conversation.started_at.desc())).all()
 
     def minutes(c: Conversation) -> str:

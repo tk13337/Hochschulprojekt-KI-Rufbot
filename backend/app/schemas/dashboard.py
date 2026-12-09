@@ -1,9 +1,13 @@
+"""Ausgabeformate für Übersicht und Statistik."""
+
 from datetime import datetime
 
 from pydantic import BaseModel
 
 
 class ActivityItem(BaseModel):
+    """Eintrag in „Aktuelle Aktivitäten“ (Gespräch, Terminanfrage oder Rückruf)."""
+
     kind: str  # conversation | appointment | callback
     id: int
     title: str
@@ -12,6 +16,8 @@ class ActivityItem(BaseModel):
 
 
 class DashboardStats(BaseModel):
+    """Kennzahlen der Übersicht."""
+
     conversations_total: int
     conversations_today: int
     callbacks_open: int
@@ -21,16 +27,22 @@ class DashboardStats(BaseModel):
 
 
 class CountItem(BaseModel):
+    """Anzahl je Schlüssel, z. B. je Kategorie oder Status."""
+
     key: str
     count: int
 
 
 class DayCount(BaseModel):
+    """Anzahl an einem Tag."""
+
     date: str  # ISO-Datum (YYYY-MM-DD)
     count: int
 
 
 class AppointmentFunnel(BaseModel):
+    """Was aus den Terminanfragen im Zeitraum geworden ist."""
+
     requested: int  # im Zeitraum eingegangene Terminanfragen
     confirmed: int  # davon bestätigt oder erledigt
     declined: int  # davon abgelehnt

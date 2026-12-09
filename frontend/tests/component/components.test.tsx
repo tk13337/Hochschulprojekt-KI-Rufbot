@@ -72,12 +72,23 @@ describe("VoiceDemo", () => {
 
   it("FE-CT-04: Start holt Sitzung + Tools vom Backend und startet WebRTC mit allen Client-Tools", async () => {
     const fetchMock = vi.fn((url: string) => {
-      if (url.endsWith("/api/voice/status")) return Promise.resolve(jsonResponse({ provider: "elevenlabs", configured: true }));
+      if (url.endsWith("/api/voice/status"))
+        return Promise.resolve(jsonResponse({ provider: "elevenlabs", configured: true }));
       if (url.endsWith("/api/voice/session"))
         return Promise.resolve(
-          jsonResponse({ conversation_id: 7, voice_token: "vt", provider: "elevenlabs", credentials: { conversation_token: "ct" }, context: "Heute ist …" }, 201),
+          jsonResponse(
+            {
+              conversation_id: 7,
+              voice_token: "vt",
+              provider: "elevenlabs",
+              credentials: { conversation_token: "ct" },
+              context: "Heute ist …",
+            },
+            201,
+          ),
         );
-      if (url.endsWith("/api/voice/tools")) return Promise.resolve(jsonResponse([{ name: "search_knowledge" }, { name: "create_callback_request" }]));
+      if (url.endsWith("/api/voice/tools"))
+        return Promise.resolve(jsonResponse([{ name: "search_knowledge" }, { name: "create_callback_request" }]));
       return Promise.resolve(jsonResponse({}, 404));
     });
     vi.stubGlobal("fetch", fetchMock);

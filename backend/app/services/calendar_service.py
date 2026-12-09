@@ -45,6 +45,7 @@ def overlaps(a_start: datetime, a_end: datetime, b_start: datetime, b_end: datet
 def find_overlapping_events(
     db: Session, start: datetime, end: datetime, exclude_event_id: int | None = None
 ) -> list[CalendarEvent]:
+    """Kalendereinträge, die sich mit ``start``–``end`` überschneiden."""
     stmt = select(CalendarEvent).where(CalendarEvent.start < end, CalendarEvent.end > start)
     if exclude_event_id is not None:
         stmt = stmt.where(CalendarEvent.id != exclude_event_id)
@@ -121,14 +122,17 @@ def _overlaps_any(start: datetime, end: datetime, intervals: Iterable[Interval])
 
 
 def is_within_opening_hours(company: CompanySettings, start: datetime, end: datetime) -> bool:
+    """Ob das Zeitfenster vollständig in den Öffnungszeiten liegt."""
     return any(o <= start and end <= c for o, c in opening_ranges_for(company, start.date()))
 
 
 def list_events(db: Session, start: datetime, end: datetime) -> list[CalendarEvent]:
+    """Alle Kalendereinträge im Zeitraum."""
     return find_overlapping_events(db, start, end)
 
 
 def create_blocker(db: Session, data: BlockerCreate) -> CalendarEvent:
+    """Legt eine Sperrzeit an. Wirft ``ConflictError`` bei Überschneidung."""
     ensure_slot_free(db, data.start, data.end)
     event = CalendarEvent(
         title=data.title,
@@ -145,6 +149,7 @@ def create_blocker(db: Session, data: BlockerCreate) -> CalendarEvent:
 
 
 def delete_blocker(db: Session, event_id: int) -> None:
+    """Löscht eine Sperrzeit; Termine werden über ihre Terminanfrage verwaltet."""
     event = db.get(CalendarEvent, event_id)
     if event is None:
         raise NotFoundError("Kalendereintrag nicht gefunden.")

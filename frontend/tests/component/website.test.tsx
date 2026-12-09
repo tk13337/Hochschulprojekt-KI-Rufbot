@@ -42,13 +42,23 @@ const COMPANY = {
   is_demo_data: false,
 };
 const KNOWLEDGE = [
-  { id: 1, category: "leistungen", title: "Reifenwechsel und Einlagerung", content: "Räderwechsel mit Termin garantiert." },
+  {
+    id: 1,
+    category: "leistungen",
+    title: "Reifenwechsel und Einlagerung",
+    content: "Räderwechsel mit Termin garantiert.",
+  },
   { id: 2, category: "preise", title: "Preis Ölwechsel", content: "Ölwechsel ab 79 Euro." },
   { id: 3, category: "faq", title: "Ersatzwagen", content: "Ersatzwagen für 29 Euro pro Tag." },
   { id: 4, category: "kontakt", title: "Adresse und Anfahrt", content: "Kundenparkplätze vor der Werkstatt." },
   { id: 5, category: "leistungsdetails", title: "Reifenwechsel: Ablauf und Dauer", content: "Etwa 30 bis 45 Minuten." },
   { id: 6, category: "preise", title: "Preis Reifenwechsel", content: "Räderwechsel 39 Euro, Einlagerung 30 Euro." },
-  { id: 7, category: "leistungsdetails", title: "Gewährleistung auf Reparaturen", content: "Es gilt die gesetzliche Gewährleistung." },
+  {
+    id: 7,
+    category: "leistungsdetails",
+    title: "Gewährleistung auf Reparaturen",
+    content: "Es gilt die gesetzliche Gewährleistung.",
+  },
 ];
 
 function jsonResponse(body: unknown, status = 200) {
@@ -93,11 +103,13 @@ describe("Firmen-Webseite", () => {
     expect(await screen.findByRole("contentinfo")).toBeInTheDocument();
     expect(screen.queryByText(/Fiktives Testunternehmen|Hochschulprojekt|\(Demo\)/)).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "NordWerk Kfz-Service – Startseite" })).toHaveAttribute("href", "/");
-    expect(within(await screen.findByRole("contentinfo")).getByRole("link", { name: "Mitarbeiter-Login" })).toHaveAttribute(
+    expect(
+      within(await screen.findByRole("contentinfo")).getByRole("link", { name: "Mitarbeiter-Login" }),
+    ).toHaveAttribute("href", "/login");
+    expect(within(screen.getByRole("banner")).getByRole("link", { name: "Mitarbeiter-Login" })).toHaveAttribute(
       "href",
       "/login",
     );
-    expect(within(screen.getByRole("banner")).getByRole("link", { name: "Mitarbeiter-Login" })).toHaveAttribute("href", "/login");
   });
 
   it("FE-CT-WEB-07: Hauptnavigation führt auf die Unterseiten; Handy-Menü lässt sich öffnen", async () => {
@@ -107,7 +119,11 @@ describe("Firmen-Webseite", () => {
     expect(within(nav).getByRole("link", { name: "Leistungen" })).toHaveAttribute("href", "/leistungen");
     expect(within(nav).getByRole("link", { name: "Terminstatus" })).toHaveAttribute("href", "/termin");
     await userEvent.click(screen.getByRole("button", { name: "Menü öffnen" }));
-    expect(within(screen.getByRole("navigation", { name: "Mobile Navigation" })).getByRole("link", { name: "Kontakt & Anfahrt" })).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("navigation", { name: "Mobile Navigation" })).getByRole("link", {
+        name: "Kontakt & Anfahrt",
+      }),
+    ).toBeInTheDocument();
   });
 
   it("FE-CT-WEB-08: alter E-Mail-Link (/?vorgang=…) leitet auf die Terminstatus-Seite weiter", async () => {

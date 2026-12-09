@@ -4,14 +4,7 @@
 
 import { PhoneIcon } from "@/components/site/CallWidget";
 import { IconCalendar, IconChat, IconCheck, IconMail, IconPin, MapIllustration } from "@/components/site/illustrations";
-import {
-  CallButton,
-  Container,
-  CtaBand,
-  FaqList,
-  PageHero,
-  PageLoading,
-} from "@/components/site/SiteSections";
+import { CallButton, Container, CtaBand, FaqList, PageHero, PageLoading } from "@/components/site/SiteSections";
 import { OpeningHoursTable, useSite } from "@/components/site/SiteShell";
 import { StatusCheck } from "@/components/site/StatusCheck";
 import { unassignedEntries } from "@/lib/services";
@@ -96,11 +89,19 @@ export function FaqPage() {
           <section className="py-16">
             <Container className="max-w-4xl">
               <FaqList
-                entries={unassignedEntries(site.knowledge, site.services, ["faq", "allgemein", "leistungsdetails", "sonstiges"])}
+                entries={unassignedEntries(site.knowledge, site.services, [
+                  "faq",
+                  "allgemein",
+                  "leistungsdetails",
+                  "sonstiges",
+                ])}
               />
             </Container>
           </section>
-          <CtaBand title="Ihre Frage ist nicht dabei?" text="Fragen Sie unseren KI-Assistenten – er kennt unsere Leistungen, Preise und Öffnungszeiten." />
+          <CtaBand
+            title="Ihre Frage ist nicht dabei?"
+            text="Fragen Sie unseren KI-Assistenten – er kennt unsere Leistungen, Preise und Öffnungszeiten."
+          />
         </>
       )}
     </>
@@ -108,7 +109,11 @@ export function FaqPage() {
 }
 
 const PROCESS = [
-  { icon: IconChat, title: "Anfrage", text: "Sie nennen dem KI-Assistenten Ihren Terminwunsch und erhalten eine Vorgangsnummer." },
+  {
+    icon: IconChat,
+    title: "Anfrage",
+    text: "Sie nennen dem KI-Assistenten Ihren Terminwunsch und erhalten eine Vorgangsnummer.",
+  },
   { icon: IconCalendar, title: "Vorschlag", text: "Ein Mitarbeiter reserviert ein passendes Zeitfenster für Sie." },
   { icon: IconCheck, title: "Bestätigung", text: "Der Termin wird verbindlich bestätigt – auf Wunsch per E-Mail." },
 ];
@@ -140,8 +145,8 @@ export function TerminPage() {
               ))}
             </ol>
             <p className="mt-8 rounded-2xl bg-navy-50 p-5 text-sm text-navy-800">
-              Erst die Bestätigung durch einen Mitarbeiter macht den Termin verbindlich. Sie finden die Vorgangsnummer in
-              unserer E-Mail oder erfahren sie im Gespräch mit dem KI-Assistenten.
+              Erst die Bestätigung durch einen Mitarbeiter macht den Termin verbindlich. Sie finden die Vorgangsnummer
+              in unserer E-Mail oder erfahren sie im Gespräch mit dem KI-Assistenten.
             </p>
           </aside>
         </Container>

@@ -183,6 +183,7 @@ def _slot_dicts(slots: list[tuple[datetime, datetime]]) -> list[dict[str, str]]:
 
 
 def search_knowledge(db: Session, conversation_id: int, query: str) -> ToolResult:
+    """Tool: beantwortet Kundenfragen aus der Wissensbasis (bis zu 3 Treffer)."""
     hits = knowledge_service.search(db, query, limit=3)
     if not hits:
         return {
@@ -203,6 +204,7 @@ def search_knowledge(db: Session, conversation_id: int, query: str) -> ToolResul
 def check_availability(
     db: Session, conversation_id: int, date_from: str | None = None, days: int = 7, max_results: int = 5
 ) -> ToolResult:
+    """Tool: nennt freie Zeitfenster ab einem Datum."""
     try:
         start_day = date.fromisoformat(date_from) if date_from else now_local().date()
     except ValueError:
@@ -226,6 +228,7 @@ def create_appointment_request(
     notes: str | None = None,
     customer_email: str | None = None,
 ) -> ToolResult:
+    """Tool: nimmt eine Terminanfrage auf und reserviert das Zeitfenster; bei Belegung Alternativen."""
     try:
         phone = normalize_phone(customer_phone)
     except InvalidPhoneNumberError as exc:
@@ -300,6 +303,7 @@ def create_appointment_request(
 def reschedule_appointment_request(
     db: Session, conversation_id: int, appointment_id: int, new_start: str
 ) -> ToolResult:
+    """Tool: verlegt eine im selben Gespräch angelegte Terminanfrage."""
     appt = db.get(AppointmentRequest, int(appointment_id))
     if appt is None or appt.conversation_id != conversation_id:
         return _fail("not_found", "Diese Terminanfrage gehört nicht zu diesem Gespräch.")
@@ -327,6 +331,7 @@ def reschedule_appointment_request(
 def create_callback_request(
     db: Session, conversation_id: int, name: str, phone: str, reason: str, preferred_time: str | None = None
 ) -> ToolResult:
+    """Tool: nimmt einen Rückrufwunsch auf (Name, Telefonnummer und Grund sind Pflicht)."""
     try:
         normalized = normalize_phone(phone)
     except InvalidPhoneNumberError as exc:
@@ -358,6 +363,7 @@ def save_conversation_summary(
     caller_phone: str | None = None,
     resolved: bool = False,
 ) -> ToolResult:
+    """Tool: speichert Zusammenfassung, Kategorie und nächste Schritte am Ende des Gesprächs."""
     conv = conversation_service.get_conversation(db, conversation_id)
     try:
         conv.category = ConversationCategory(category)

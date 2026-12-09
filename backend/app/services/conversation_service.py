@@ -13,6 +13,7 @@ from app.schemas.conversation import ConversationCreate, ConversationUpdate
 
 
 def get_conversation(db: Session, conversation_id: int) -> Conversation:
+    """Lädt ein Gespräch mit Terminanfragen und Rückrufen. Wirft ``NotFoundError`` (HTTP 404)."""
     stmt = (
         select(Conversation)
         .where(Conversation.id == conversation_id)
@@ -34,6 +35,7 @@ def list_conversations(
     q: str | None = None,
     limit: int = 200,
 ) -> list[Conversation]:
+    """Gespräche (neueste zuerst) mit Filtern; schließt vorher verwaiste laufende Gespräche."""
     close_stale_conversations(db)
     stmt = select(Conversation)
     if category is not None:
@@ -64,6 +66,7 @@ def start_conversation(db: Session, channel: ConversationChannel) -> Conversatio
 
 
 def create_conversation(db: Session, data: ConversationCreate) -> Conversation:
+    """Erfasst ein Gespräch manuell mit Status „offen“."""
     now = now_local()
     conv = Conversation(**data.model_dump(), status=ConversationStatus.OFFEN, started_at=now, ended_at=now)
     db.add(conv)
@@ -72,6 +75,7 @@ def create_conversation(db: Session, data: ConversationCreate) -> Conversation:
 
 
 def update_conversation(db: Session, conversation_id: int, data: ConversationUpdate) -> Conversation:
+    """Übernimmt geänderte Angaben."""
     conv = get_conversation(db, conversation_id)
     for field, value in data.model_dump(exclude_unset=True).items():
         setattr(conv, field, value)

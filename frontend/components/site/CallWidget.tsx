@@ -89,8 +89,8 @@ export function CallWidget({ companyName }: { companyName: string }) {
               <>
                 <VoiceDemo compact onActiveChange={setCallActive} />
                 <p className="mt-3 text-[11px] leading-snug text-slate-500">
-                  Sie sprechen mit einer künstlichen Intelligenz. Bitte nennen Sie keine sensiblen Daten wie
-                  Bank- oder Gesundheitsdaten.
+                  Sie sprechen mit einer künstlichen Intelligenz. Bitte nennen Sie keine sensiblen Daten wie Bank- oder
+                  Gesundheitsdaten.
                 </p>
               </>
             ) : (

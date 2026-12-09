@@ -5,12 +5,19 @@ import { ApiError, apiFetch, clearToken, errorMessage, query, setToken } from "@
 
 describe("errorMessage", () => {
   it("FE-UT-API-01: übernimmt deutsche Fachfehler des Backends", () => {
-    expect(errorMessage({ detail: "Das Zeitfenster ist bereits belegt." }, 409)).toBe("Das Zeitfenster ist bereits belegt.");
+    expect(errorMessage({ detail: "Das Zeitfenster ist bereits belegt." }, 409)).toBe(
+      "Das Zeitfenster ist bereits belegt.",
+    );
   });
 
   it("FE-UT-API-02: übersetzt Validierungsfehler mit Feldnamen", () => {
     const body = {
-      detail: [{ loc: ["body", "customer_phone"], msg: "Value error, Die Telefonnummer ist zu kurz – vermutlich unvollständig." }],
+      detail: [
+        {
+          loc: ["body", "customer_phone"],
+          msg: "Value error, Die Telefonnummer ist zu kurz – vermutlich unvollständig.",
+        },
+      ],
     };
     expect(errorMessage(body, 422)).toBe("Telefonnummer: Die Telefonnummer ist zu kurz – vermutlich unvollständig.");
   });
@@ -35,7 +42,9 @@ describe("apiFetch", () => {
 
   it("FE-UT-API-05: sendet Mitarbeiter-Token und wirft ApiError mit Meldung", async () => {
     setToken("abc");
-    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ detail: "Nur für Administratoren." }), { status: 403 }));
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(new Response(JSON.stringify({ detail: "Nur für Administratoren." }), { status: 403 }));
     vi.stubGlobal("fetch", fetchMock);
 
     await expect(apiFetch("/api/users")).rejects.toEqual(new ApiError(403, "Nur für Administratoren."));

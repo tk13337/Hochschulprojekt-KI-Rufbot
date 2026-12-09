@@ -21,8 +21,8 @@ export default function ErrorPage({ error, retry }: { error: unknown; retry: () 
         <Brand />
         <h1 className="mt-6 text-xl font-semibold text-navy-900">Da ist etwas schiefgelaufen</h1>
         <p className="mt-2 text-sm text-navy-700">
-          Die Seite ist auf einen unerwarteten Fehler gestoßen. Ihre bereits gespeicherten Gespräche, Termine und Rückrufe
-          sind davon nicht betroffen.
+          Die Seite ist auf einen unerwarteten Fehler gestoßen. Ihre bereits gespeicherten Gespräche, Termine und
+          Rückrufe sind davon nicht betroffen.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
           <Button onClick={() => retry()}>Erneut versuchen</Button>

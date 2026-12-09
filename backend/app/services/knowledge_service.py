@@ -46,6 +46,7 @@ MIN_PARTIAL_LEN = 4
 
 
 def normalize(text: str) -> str:
+    """Kleinschreibung und Umlaute ersetzen, damit „Öffnungszeiten“ auch „oeffnungszeiten“ findet."""
     return text.lower().translate(_UMLAUTS)
 
 
@@ -65,6 +66,7 @@ def _match_strength(query_token: str, field_tokens: set[str]) -> float:
 
 
 def score_entry(query_tokens: list[str], entry: KnowledgeBaseEntry) -> float:
+    """Relevanz eines Eintrags für die Suchbegriffe (Titel und Schlagwörter zählen mehr als Text)."""
     title = set(tokenize(entry.title))
     keywords = set(tokenize(entry.keywords or ""))
     content = set(tokenize(entry.content))
@@ -111,6 +113,7 @@ def list_entries(
 
 
 def get_entry(db: Session, entry_id: int) -> KnowledgeBaseEntry:
+    """Lädt einen Wissenseintrag. Wirft ``NotFoundError`` (HTTP 404)."""
     entry = db.get(KnowledgeBaseEntry, entry_id)
     if entry is None:
         raise NotFoundError("Wissenseintrag nicht gefunden.")
@@ -118,6 +121,7 @@ def get_entry(db: Session, entry_id: int) -> KnowledgeBaseEntry:
 
 
 def create_entry(db: Session, data: KnowledgeEntryCreate) -> KnowledgeBaseEntry:
+    """Legt einen Wissenseintrag an."""
     entry = KnowledgeBaseEntry(**data.model_dump())
     db.add(entry)
     db.commit()
@@ -126,6 +130,7 @@ def create_entry(db: Session, data: KnowledgeEntryCreate) -> KnowledgeBaseEntry:
 
 
 def update_entry(db: Session, entry_id: int, data: KnowledgeEntryUpdate) -> KnowledgeBaseEntry:
+    """Übernimmt geänderte Felder."""
     entry = get_entry(db, entry_id)
     for field, value in data.model_dump(exclude_unset=True).items():
         setattr(entry, field, value)
@@ -135,5 +140,6 @@ def update_entry(db: Session, entry_id: int, data: KnowledgeEntryUpdate) -> Know
 
 
 def delete_entry(db: Session, entry_id: int) -> None:
+    """Löscht einen Wissenseintrag."""
     db.delete(get_entry(db, entry_id))
     db.commit()

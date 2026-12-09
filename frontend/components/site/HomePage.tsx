@@ -134,7 +134,10 @@ function HomeContent({ site }: { site: SiteData }) {
               title="Alles für Ihr Fahrzeug – aus einer Hand"
               intro="Von der Inspektion bis zum Unfallschaden. Ablauf, Dauer und Preise finden Sie bei jeder Leistung."
             />
-            <Link href="/leistungen" className="mb-10 inline-flex items-center gap-1.5 font-semibold text-bordeaux-700 hover:underline">
+            <Link
+              href="/leistungen"
+              className="mb-10 inline-flex items-center gap-1.5 font-semibold text-bordeaux-700 hover:underline"
+            >
               Alle {services.length} Leistungen <IconArrowRight className="h-4 w-4" />
             </Link>
           </div>
@@ -157,7 +160,9 @@ function HomeContent({ site }: { site: SiteData }) {
           <ol className="grid gap-6 md:grid-cols-3">
             {STEPS.map(({ icon: Icon, title, text }, i) => (
               <li key={title} className="relative rounded-2xl bg-white p-7 shadow-sm">
-                <span className="absolute right-6 top-5 font-display text-5xl font-extrabold text-navy-100">{i + 1}</span>
+                <span className="absolute right-6 top-5 font-display text-5xl font-extrabold text-navy-100">
+                  {i + 1}
+                </span>
                 <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-navy-900 text-white">
                   <Icon className="h-6 w-6" />
                 </span>
@@ -168,7 +173,10 @@ function HomeContent({ site }: { site: SiteData }) {
           </ol>
           <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
             <CallButton large>Jetzt mit dem KI-Assistenten sprechen</CallButton>
-            <Link href="/termin" className="inline-flex items-center gap-1.5 font-semibold text-navy-900 hover:underline">
+            <Link
+              href="/termin"
+              className="inline-flex items-center gap-1.5 font-semibold text-navy-900 hover:underline"
+            >
               <IconCheck className="h-5 w-5" /> Terminstatus prüfen
             </Link>
           </div>
@@ -202,7 +210,8 @@ function HomeContent({ site }: { site: SiteData }) {
             <Link href="/kontakt" className="group overflow-hidden rounded-2xl border border-navy-100">
               <MapIllustration className="h-48 w-full" />
               <span className="flex items-center justify-between px-7 py-4 font-semibold text-navy-900">
-                Anfahrt & Parken <IconArrowRight className="h-4 w-4 text-bordeaux-700 transition group-hover:translate-x-1" />
+                Anfahrt & Parken{" "}
+                <IconArrowRight className="h-4 w-4 text-bordeaux-700 transition group-hover:translate-x-1" />
               </span>
             </Link>
           </div>

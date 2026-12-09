@@ -19,10 +19,12 @@ def authenticate(db: Session, email: str, password: str) -> User | None:
 
 
 def list_users(db: Session) -> list[User]:
+    """Alle Benutzerkonten, nach Namen sortiert."""
     return list(db.scalars(select(User).order_by(User.full_name)))
 
 
 def create_user(db: Session, data: UserCreate) -> User:
+    """Legt ein Konto an (E-Mail klein geschrieben, Passwort gehasht). ``ConflictError``, wenn vergeben."""
     email = data.email.lower()
     if db.scalars(select(User).where(User.email == email)).first():
         raise ConflictError("Diese E-Mail-Adresse ist bereits registriert.")
@@ -67,6 +69,7 @@ def update_user(db: Session, user_id: int, data: UserUpdate, acting_user_id: int
 
 
 def delete_user(db: Session, user_id: int, acting_user_id: int) -> None:
+    """Löscht ein Konto; das eigene Konto und der letzte aktive Admin sind geschützt."""
     if user_id == acting_user_id:
         raise DomainError("Sie können Ihr eigenes Konto nicht löschen.")
     user = db.get(User, user_id)

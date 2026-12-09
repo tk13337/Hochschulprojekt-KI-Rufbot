@@ -23,6 +23,8 @@ BREVO_SEND_URL = "https://api.brevo.com/v3/smtp/email"
 
 @dataclass(frozen=True)
 class SendResult:
+    """Ergebnis eines Versands: simuliert oder echt, mit Nachrichten-ID des Anbieters."""
+
     simulated: bool
     message_id: str | None = None
 
@@ -32,6 +34,8 @@ class NotificationSendError(Exception):
 
 
 class EmailProvider(Protocol):
+    """Schnittstelle für E-Mail-Anbieter; so lässt sich Brevo austauschen oder im Test simulieren."""
+
     name: str
 
     def send(self, to_email: str, to_name: str, subject: str, text: str) -> SendResult: ...
@@ -47,6 +51,8 @@ class DemoEmailProvider:
 
 
 class BrevoEmailProvider:
+    """Versand über die Brevo-API (transaktionale E-Mails). Fehler werden als ``NotificationSendError`` gemeldet."""
+
     name = "brevo"
 
     def __init__(self, api_key: str, sender_email: str, sender_name: str, client: httpx.Client | None = None):

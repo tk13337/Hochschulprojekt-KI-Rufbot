@@ -12,13 +12,7 @@ import { useRouter } from "next/navigation";
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 
 import { HitBadge } from "@/components/search/HitBadge";
-import {
-  IconChat,
-  IconInbox,
-  IconPhoneBack,
-  IconSearch,
-  IconUser,
-} from "@/components/ui/icons";
+import { IconChat, IconInbox, IconPhoneBack, IconSearch, IconUser } from "@/components/ui/icons";
 import { ApiError, apiFetch } from "@/lib/api";
 import { formatDateTime } from "@/lib/format";
 import { KIND_LABELS, customerHref, hitHref } from "@/lib/links";
@@ -42,13 +36,8 @@ export function GlobalSearch() {
   // Tastenkürzel zum Fokussieren
   useEffect(() => {
     function onKey(e: globalThis.KeyboardEvent) {
-      const typing =
-        e.target instanceof HTMLElement &&
-        e.target.closest("input, textarea, select, [contenteditable]");
-      if (
-        (e.key === "k" && (e.ctrlKey || e.metaKey)) ||
-        (e.key === "/" && !typing)
-      ) {
+      const typing = e.target instanceof HTMLElement && e.target.closest("input, textarea, select, [contenteditable]");
+      if ((e.key === "k" && (e.ctrlKey || e.metaKey)) || (e.key === "/" && !typing)) {
         e.preventDefault();
         inputRef.current?.focus();
       }
@@ -71,10 +60,7 @@ export function GlobalSearch() {
           setActive(0);
         })
         .catch((err: unknown) => {
-          if (!cancelled)
-            setError(
-              err instanceof ApiError ? err.message : "Suche fehlgeschlagen.",
-            );
+          if (!cancelled) setError(err instanceof ApiError ? err.message : "Suche fehlgeschlagen.");
         });
     }, 250);
     return () => {
@@ -83,16 +69,9 @@ export function GlobalSearch() {
     };
   }, [q]);
 
-  const showResults =
-    open &&
-    q.trim().length >= 2 &&
-    result !== null &&
-    result.query === q.trim();
+  const showResults = open && q.trim().length >= 2 && result !== null && result.query === q.trim();
   const links = showResults
-    ? [
-        ...result.customers.map((c) => customerHref(c.phone)),
-        ...result.hits.map((h) => hitHref(h.kind, h.id)),
-      ]
+    ? [...result.customers.map((c) => customerHref(c.phone)), ...result.hits.map((h) => hitHref(h.kind, h.id))]
     : [];
 
   function go(href: string) {
@@ -149,7 +128,9 @@ export function GlobalSearch() {
         onBlur={() => window.setTimeout(() => setOpen(false), 150)}
         onKeyDown={onKeyDown}
       />
-      <kbd className={`pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 ${q ? "hidden" : "hidden md:block"} rounded-md border border-navy-100 bg-white px-1.5 py-0.5 text-[11px] font-medium text-navy-700`}>
+      <kbd
+        className={`pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 ${q ? "hidden" : "hidden md:block"} rounded-md border border-navy-100 bg-white px-1.5 py-0.5 text-[11px] font-medium text-navy-700`}
+      >
         Strg K
       </kbd>
 
@@ -161,19 +142,13 @@ export function GlobalSearch() {
           className="absolute left-0 right-0 top-full z-40 mt-2 max-h-[70vh] overflow-y-auto rounded-2xl border border-navy-100 bg-white p-2 shadow-2xl shadow-navy-900/15 sm:min-w-[28rem]"
         >
           {error && <p className="px-3 py-2 text-sm text-red-700">{error}</p>}
-          {!showResults && !error && (
-            <p className="px-3 py-2 text-sm text-navy-700">Suche läuft …</p>
-          )}
+          {!showResults && !error && <p className="px-3 py-2 text-sm text-navy-700">Suche läuft …</p>}
           {showResults && links.length === 0 && (
-            <p className="px-3 py-2 text-sm text-navy-700">
-              Keine Treffer für „{result.query}“.
-            </p>
+            <p className="px-3 py-2 text-sm text-navy-700">Keine Treffer für „{result.query}“.</p>
           )}
           {showResults && result.customers.length > 0 && (
             <>
-              <p className="px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-wider text-navy-700/70">
-                Kunden
-              </p>
+              <p className="px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-wider text-navy-700/70">Kunden</p>
               {result.customers.map((c, i) => {
                 return (
                   <button
@@ -190,17 +165,12 @@ export function GlobalSearch() {
                       <IconUser className="h-4 w-4" />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-semibold text-navy-950">
-                        {c.name}
-                      </span>
+                      <span className="block truncate text-sm font-semibold text-navy-950">{c.name}</span>
                       <span className="block text-xs text-navy-700">
-                        {c.phone} · {c.contacts}{" "}
-                        {c.contacts === 1 ? "Kontakt" : "Kontakte"}
+                        {c.phone} · {c.contacts} {c.contacts === 1 ? "Kontakt" : "Kontakte"}
                       </span>
                     </span>
-                    <span className="text-xs font-medium text-bordeaux-700">
-                      Kundenhistorie →
-                    </span>
+                    <span className="text-xs font-medium text-bordeaux-700">Kundenhistorie →</span>
                   </button>
                 );
               })}
@@ -208,9 +178,7 @@ export function GlobalSearch() {
           )}
           {showResults && result.hits.length > 0 && (
             <>
-              <p className="px-3 pb-1 pt-3 text-xs font-semibold uppercase tracking-wider text-navy-700/70">
-                Vorgänge
-              </p>
+              <p className="px-3 pb-1 pt-3 text-xs font-semibold uppercase tracking-wider text-navy-700/70">Vorgänge</p>
               {result.hits.map((h, hi) => {
                 const i = result.customers.length + hi;
                 const Icon = KIND_ICONS[h.kind];
@@ -231,12 +199,7 @@ export function GlobalSearch() {
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-medium text-navy-950">
                         {h.title}
-                        {h.subtitle && (
-                          <span className="font-normal text-navy-700">
-                            {" "}
-                            · {h.subtitle}
-                          </span>
-                        )}
+                        {h.subtitle && <span className="font-normal text-navy-700"> · {h.subtitle}</span>}
                       </span>
                       <span className="block text-xs text-navy-700">
                         {KIND_LABELS[h.kind]} · {formatDateTime(h.timestamp)}

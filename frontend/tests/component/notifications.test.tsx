@@ -50,7 +50,12 @@ describe("NotifyDialog", () => {
     vi.stubGlobal(
       "fetch",
       vi.fn().mockResolvedValue(
-        jsonResponse({ ...PREVIEW, available: false, recipient: null, reason: "Keine E-Mail-Adresse hinterlegt – bitte den Kunden telefonisch informieren." }),
+        jsonResponse({
+          ...PREVIEW,
+          available: false,
+          recipient: null,
+          reason: "Keine E-Mail-Adresse hinterlegt – bitte den Kunden telefonisch informieren.",
+        }),
       ),
     );
     const onConfirm = vi.fn().mockResolvedValue(undefined);
@@ -65,8 +70,30 @@ describe("NotifyDialog", () => {
 describe("NotificationLog", () => {
   it("FE-CT-NOTIF-04: zeigt Status und Fehlergrund jeder Benachrichtigung", () => {
     const items: AppointmentNotification[] = [
-      { id: 1, event: "termin_bestaetigt", channel: "email", recipient: "a@b.test", subject: "S1", body: "B1", status: "gesendet", provider: "brevo", error: null, created_at: "2026-12-08T10:00:00" },
-      { id: 2, event: "termin_abgelehnt", channel: "email", recipient: "a@b.test", subject: "S2", body: "B2", status: "fehlgeschlagen", provider: "brevo", error: "Key not found", created_at: "2026-12-08T11:00:00" },
+      {
+        id: 1,
+        event: "termin_bestaetigt",
+        channel: "email",
+        recipient: "a@b.test",
+        subject: "S1",
+        body: "B1",
+        status: "gesendet",
+        provider: "brevo",
+        error: null,
+        created_at: "2026-12-08T10:00:00",
+      },
+      {
+        id: 2,
+        event: "termin_abgelehnt",
+        channel: "email",
+        recipient: "a@b.test",
+        subject: "S2",
+        body: "B2",
+        status: "fehlgeschlagen",
+        provider: "brevo",
+        error: "Key not found",
+        created_at: "2026-12-08T11:00:00",
+      },
     ];
     render(<NotificationLog items={items} />);
     expect(screen.getByText("gesendet")).toBeInTheDocument();
@@ -84,7 +111,15 @@ describe("StatusCheck", () => {
 
   it("FE-CT-STATUS-01: zeigt Status und Termin zur Vorgangsnummer", async () => {
     const fetchMock = vi.fn().mockResolvedValue(
-      jsonResponse({ reference_code: "NW-48213", service_type: "Inspektion", status: "bestaetigt", status_text: "Ihr Termin ist verbindlich bestätigt.", slot: "Dienstag, 15.12.2026, 09:30–10:30 Uhr", can_change: true, change_request: null }),
+      jsonResponse({
+        reference_code: "NW-48213",
+        service_type: "Inspektion",
+        status: "bestaetigt",
+        status_text: "Ihr Termin ist verbindlich bestätigt.",
+        slot: "Dienstag, 15.12.2026, 09:30–10:30 Uhr",
+        can_change: true,
+        change_request: null,
+      }),
     );
     vi.stubGlobal("fetch", fetchMock);
     render(<StatusCheck />);
@@ -98,7 +133,11 @@ describe("StatusCheck", () => {
   it("FE-CT-STATUS-02: unbekannte Kombination -> verständliche Meldung", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn().mockResolvedValue(jsonResponse({ detail: "Keine Terminanfrage gefunden. Bitte Vorgangsnummer und Telefonnummer prüfen." }, 404)),
+      vi
+        .fn()
+        .mockResolvedValue(
+          jsonResponse({ detail: "Keine Terminanfrage gefunden. Bitte Vorgangsnummer und Telefonnummer prüfen." }, 404),
+        ),
     );
     render(<StatusCheck />);
     await fill();
@@ -131,7 +170,12 @@ describe("StatusCheck – Absagen und Änderungswunsch", () => {
       .mockResolvedValueOnce(
         jsonResponse({
           message: "Ihr Termin wurde abgesagt.",
-          appointment: { ...info, status: "storniert", status_text: "Sie haben diesen Termin abgesagt.", can_change: false },
+          appointment: {
+            ...info,
+            status: "storniert",
+            status_text: "Sie haben diesen Termin abgesagt.",
+            can_change: false,
+          },
         }),
       );
     vi.stubGlobal("fetch", fetchMock);
@@ -154,7 +198,15 @@ describe("StatusCheck – Absagen und Änderungswunsch", () => {
     const fetchMock = vi
       .fn()
       .mockResolvedValueOnce(jsonResponse(info))
-      .mockResolvedValueOnce(jsonResponse({ message: "Ihr Änderungswunsch ist eingegangen.", appointment: { ...info, change_request: "nächste Woche vormittags" } }, 201));
+      .mockResolvedValueOnce(
+        jsonResponse(
+          {
+            message: "Ihr Änderungswunsch ist eingegangen.",
+            appointment: { ...info, change_request: "nächste Woche vormittags" },
+          },
+          201,
+        ),
+      );
     vi.stubGlobal("fetch", fetchMock);
     render(<StatusCheck />);
     await check();

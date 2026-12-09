@@ -49,10 +49,12 @@ STATUS_LABELS = {
 
 
 def can_transition(current: AppointmentStatus, target: AppointmentStatus) -> bool:
+    """Ob der Statuswechsel laut Statusmodell erlaubt ist."""
     return target in ALLOWED_TRANSITIONS[current]
 
 
 def get_appointment(db: Session, appointment_id: int) -> AppointmentRequest:
+    """Lädt eine Terminanfrage. Wirft ``NotFoundError`` (HTTP 404)."""
     appt = db.get(AppointmentRequest, appointment_id)
     if appt is None:
         raise NotFoundError("Terminanfrage nicht gefunden.")
@@ -60,6 +62,7 @@ def get_appointment(db: Session, appointment_id: int) -> AppointmentRequest:
 
 
 def list_appointments(db: Session, status: AppointmentStatus | None = None) -> list[AppointmentRequest]:
+    """Alle Terminanfragen (neueste zuerst), optional nach Status gefiltert."""
     stmt = select(AppointmentRequest).options(selectinload(AppointmentRequest.calendar_event))
     if status is not None:
         stmt = stmt.where(AppointmentRequest.status == status)
@@ -89,6 +92,7 @@ def create_appointment(db: Session, data: AppointmentCreate) -> AppointmentReque
 
 
 def update_appointment(db: Session, appointment_id: int, data: AppointmentUpdate) -> AppointmentRequest:
+    """Übernimmt geänderte Angaben; „Änderungswunsch erledigt“ setzt den Wunsch zurück."""
     appt = get_appointment(db, appointment_id)
     for field, value in data.model_dump(exclude_unset=True).items():
         setattr(appt, field, value)
@@ -120,10 +124,12 @@ def propose_slot(db: Session, appointment_id: int, start: datetime, end: datetim
 
 
 def can_reschedule(appt: AppointmentRequest) -> bool:
+    """Ob das Zeitfenster noch geändert werden darf (offen, vorgeschlagen oder bestätigt mit Änderungswunsch)."""
     return appt.status in (S.OFFEN, S.VORGESCHLAGEN) or (appt.status == S.BESTAETIGT and bool(appt.change_request))
 
 
 def clear_change_request(appt: AppointmentRequest) -> None:
+    """Setzt einen Änderungswunsch des Kunden zurück (ohne Commit)."""
     appt.change_request = None
     appt.change_requested_at = None
 
@@ -140,6 +146,7 @@ def record_change_request(db: Session, appt: AppointmentRequest, wish: str) -> A
 def change_status(
     db: Session, appointment_id: int, target: AppointmentStatus, staff_note: str | None = None
 ) -> AppointmentRequest:
+    """Wechselt den Status nach Statusmodell; gibt bei Absage/Ablehnung das Zeitfenster frei."""
     appt = get_appointment(db, appointment_id)
     if appt.status == target:
         return appt
@@ -168,6 +175,7 @@ def change_status(
 
 
 def delete_appointment(db: Session, appointment_id: int) -> None:
+    """Löscht die Terminanfrage mit Kalendereintrag, Benachrichtigungen und Verlauf."""
     from app.services import activity_service
 
     appt = get_appointment(db, appointment_id)
@@ -185,6 +193,7 @@ def new_reference_code(db: Session) -> str:
 
 
 def find_by_reference(db: Session, reference_code: str) -> AppointmentRequest | None:
+    """Sucht über die Vorgangsnummer; akzeptiert „NW-12345“, „nw 12345“ und „12345“."""
     code = reference_code.strip().upper().replace(" ", "")
     if not code.startswith("NW-"):
         code = "NW-" + code.removeprefix("NW")

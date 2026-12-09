@@ -30,6 +30,8 @@ EVENT_FOR_STATUS = {
 
 @dataclass(frozen=True)
 class NotificationPreview:
+    """Vorschau einer Kunden-E-Mail."""
+
     available: bool
     channel: NotificationChannel | None
     recipient: str | None
@@ -42,6 +44,7 @@ class NotificationPreview:
 def preview(
     db: Session, appt: AppointmentRequest, event: NotificationEvent, provider: EmailProvider | None = None
 ) -> NotificationPreview:
+    """Zeigt, welche E-Mail beim Ereignis verschickt würde, ohne sie zu senden."""
     provider = provider or get_email_provider(get_settings())
     message = build_message(event, appt, get_company(db))
     if not appt.customer_email:

@@ -198,6 +198,7 @@ KNOWLEDGE: list[tuple[KnowledgeCategory, str, str, str]] = [
 
 
 def seed_company(db: Session) -> bool:
+    """Legt die Firmendaten an, falls noch keine existieren. Gibt zurück, ob etwas angelegt wurde."""
     if db.get(CompanySettings, 1):
         return False
     db.add(CompanySettings(id=1, **COMPANY))
@@ -314,6 +315,7 @@ def seed_examples(db: Session) -> int:
 
 
 def run(with_examples: bool = False) -> None:
+    """Füllt eine leere Datenbank: Firmendaten, Wissensbasis, Admin-Konto, optional Beispielvorgänge."""
     db = SessionLocal()
     try:
         company = seed_company(db)

@@ -6,6 +6,8 @@ from pydantic import BaseModel
 
 
 class SearchHit(BaseModel):
+    """Ein gefundener Vorgang (Terminanfrage, Rückruf oder Gespräch)."""
+
     kind: str  # appointment | callback | conversation
     id: int
     title: str  # z. B. Kundenname oder Anliegen
@@ -24,12 +26,16 @@ class CustomerHit(BaseModel):
 
 
 class SearchResult(BaseModel):
+    """Ergebnis der Suche: passende Kunden und Vorgänge."""
+
     query: str
     customers: list[CustomerHit]
     hits: list[SearchHit]
 
 
 class CustomerHistory(BaseModel):
+    """Alle Kontakte zu einer Telefonnummer, mit gemeinsamer Zeitleiste."""
+
     phone: str
     name: str
     email: str | None

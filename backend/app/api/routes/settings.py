@@ -1,3 +1,5 @@
+"""Firmendaten (Name, Adresse, Öffnungszeiten …), die Webseite, E-Mails und Sprach-KI verwenden."""
+
 from fastapi import APIRouter
 
 from app.api.deps import AdminUser, CurrentUser, DbSession
@@ -15,11 +17,13 @@ router = APIRouter(tags=["Einstellungen"])
 
 @router.get("/settings/company", response_model=CompanySettingsRead)
 def get_company(db: DbSession, _: CurrentUser):
+    """Die gespeicherten Firmendaten."""
     return company_service.get_company(db)
 
 
 @router.put("/settings/company", response_model=CompanySettingsRead)
 def update_company(data: CompanySettingsUpdate, db: DbSession, _: AdminUser):
+    """Ändert die Firmendaten (nur Admin)."""
     return company_service.update_company(db, data)
 
 

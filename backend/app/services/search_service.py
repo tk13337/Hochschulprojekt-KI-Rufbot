@@ -74,6 +74,7 @@ def _conversation_hit(c: Conversation) -> SearchHit:
 
 
 def search(db: Session, query: str) -> SearchResult:
+    """Sucht in Terminanfragen, Rückrufen und Gesprächen; leitet daraus passende Kunden ab."""
     q = query.strip()
     pattern = _like(q)
     phone = _phone_fragment(q)

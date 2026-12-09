@@ -29,6 +29,7 @@ from app.core.errors import DomainError
 
 
 def create_app() -> FastAPI:
+    """Erzeugt die FastAPI-Anwendung: CORS, Fehlerbehandlung und alle Router unter ``/api``."""
     cfg = get_settings()
     app = FastAPI(
         title="KI-Rufbot API",

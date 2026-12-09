@@ -1,5 +1,10 @@
 "use client";
 
+/**
+ * Rückrufwünsche: Liste nach Status, Bearbeiten im Dialog (mit Verlauf), manuelles Erfassen
+ * und CSV-Export. `?open=<id>` öffnet einen Rückrufwunsch direkt (z. B. aus Suche oder Live-Hinweis).
+ */
+
 import { type FormEvent, useCallback, useState } from "react";
 
 import { Alert, Button, Card, EmptyState, Field, Loading, Modal, PageHeader, Table, inputClass } from "@/components/ui";
@@ -52,7 +57,12 @@ export default function CallbacksPage() {
       <Card>
         <div className="mb-4 flex flex-wrap gap-2">
           {[["", "Alle"], ...Object.entries(CALLBACK_STATUS).map(([k, v]) => [k, v.label])].map(([value, label]) => (
-            <Button key={value} size="sm" variant={status === value ? "primary" : "secondary"} onClick={() => setStatus(value)}>
+            <Button
+              key={value}
+              size="sm"
+              variant={status === value ? "primary" : "secondary"}
+              onClick={() => setStatus(value)}
+            >
               {label}
             </Button>
           ))}
@@ -119,7 +129,15 @@ export default function CallbacksPage() {
   );
 }
 
-function CallbackForm({ existing, onClose, onSaved }: { existing?: Callback; onClose: () => void; onSaved: () => void }) {
+function CallbackForm({
+  existing,
+  onClose,
+  onSaved,
+}: {
+  existing?: Callback;
+  onClose: () => void;
+  onSaved: () => void;
+}) {
   const [form, setForm] = useState({
     name: existing?.name ?? "",
     phone: existing?.phone ?? "",
@@ -128,13 +146,15 @@ function CallbackForm({ existing, onClose, onSaved }: { existing?: Callback; onC
     staff_note: existing?.staff_note ?? "",
   });
   const [error, setError] = useState<string | null>(null);
-  const set = (key: keyof typeof form) => (e: { target: { value: string } }) => setForm({ ...form, [key]: e.target.value });
+  const set = (key: keyof typeof form) => (e: { target: { value: string } }) =>
+    setForm({ ...form, [key]: e.target.value });
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     try {
       const payload = { ...form, preferred_time: form.preferred_time || null };
-      if (existing) await api.patch(`/api/callbacks/${existing.id}`, { ...payload, staff_note: form.staff_note || null });
+      if (existing)
+        await api.patch(`/api/callbacks/${existing.id}`, { ...payload, staff_note: form.staff_note || null });
       else {
         const { staff_note: _unused, ...createPayload } = payload;
         void _unused;

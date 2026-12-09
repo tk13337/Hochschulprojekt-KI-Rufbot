@@ -24,8 +24,19 @@ export default function KnowledgePage() {
       <BotSearchTester />
       <Card className="mt-6">
         <div className="mb-4 grid gap-3 sm:grid-cols-2">
-          <input className={inputClass} placeholder="Einträge durchsuchen …" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Einträge durchsuchen" />
-          <select className={inputClass} value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Kategorie">
+          <input
+            className={inputClass}
+            placeholder="Einträge durchsuchen …"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            aria-label="Einträge durchsuchen"
+          />
+          <select
+            className={inputClass}
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+            aria-label="Kategorie"
+          >
             <option value="">Alle Kategorien</option>
             {Object.entries(KNOWLEDGE_CATEGORY_LABELS).map(([v, l]) => (
               <option key={v} value={v}>
@@ -102,11 +113,17 @@ function BotSearchTester() {
           Suchen
         </Button>
       </form>
-      {error && <div className="mt-3"><Alert>{error}</Alert></div>}
+      {error && (
+        <div className="mt-3">
+          <Alert>{error}</Alert>
+        </div>
+      )}
       {hits && (
         <div className="mt-3 text-sm">
           {hits.length === 0 ? (
-            <Alert tone="warning">Kein Treffer – der Bot würde sagen, dass er dazu keine Information hat, und einen Rückruf anbieten.</Alert>
+            <Alert tone="warning">
+              Kein Treffer – der Bot würde sagen, dass er dazu keine Information hat, und einen Rückruf anbieten.
+            </Alert>
           ) : (
             <ol className="list-decimal space-y-1 pl-5">
               {hits.map((h) => (
@@ -123,7 +140,15 @@ function BotSearchTester() {
   );
 }
 
-function EntryForm({ existing, onClose, onSaved }: { existing?: KnowledgeEntry; onClose: () => void; onSaved: () => void }) {
+function EntryForm({
+  existing,
+  onClose,
+  onSaved,
+}: {
+  existing?: KnowledgeEntry;
+  onClose: () => void;
+  onSaved: () => void;
+}) {
   const [form, setForm] = useState({
     category: existing?.category ?? ("faq" as KnowledgeCategory),
     title: existing?.title ?? "",
@@ -176,7 +201,11 @@ function EntryForm({ existing, onClose, onSaved }: { existing?: KnowledgeEntry; 
     >
       <form id="kb-form" onSubmit={submit} className="space-y-3">
         <Field label="Kategorie">
-          <select className={inputClass} value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value as KnowledgeCategory })}>
+          <select
+            className={inputClass}
+            value={form.category}
+            onChange={(e) => setForm({ ...form, category: e.target.value as KnowledgeCategory })}
+          >
             {Object.entries(KNOWLEDGE_CATEGORY_LABELS).map(([v, l]) => (
               <option key={v} value={v}>
                 {l}
@@ -185,16 +214,37 @@ function EntryForm({ existing, onClose, onSaved }: { existing?: KnowledgeEntry; 
           </select>
         </Field>
         <Field label="Titel *">
-          <input required minLength={2} className={inputClass} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
+          <input
+            required
+            minLength={2}
+            className={inputClass}
+            value={form.title}
+            onChange={(e) => setForm({ ...form, title: e.target.value })}
+          />
         </Field>
         <Field label="Inhalt *" hint="So formulieren, wie der Bot es am Telefon sagen soll.">
-          <textarea required minLength={2} rows={4} className={inputClass} value={form.content} onChange={(e) => setForm({ ...form, content: e.target.value })} />
+          <textarea
+            required
+            minLength={2}
+            rows={4}
+            className={inputClass}
+            value={form.content}
+            onChange={(e) => setForm({ ...form, content: e.target.value })}
+          />
         </Field>
         <Field label="Suchbegriffe" hint="Kommagetrennt: Synonyme und typische Formulierungen von Anrufern.">
-          <input className={inputClass} value={form.keywords} onChange={(e) => setForm({ ...form, keywords: e.target.value })} />
+          <input
+            className={inputClass}
+            value={form.keywords}
+            onChange={(e) => setForm({ ...form, keywords: e.target.value })}
+          />
         </Field>
         <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" checked={form.is_active} onChange={(e) => setForm({ ...form, is_active: e.target.checked })} />
+          <input
+            type="checkbox"
+            checked={form.is_active}
+            onChange={(e) => setForm({ ...form, is_active: e.target.checked })}
+          />
           Aktiv (der Bot darf diesen Eintrag verwenden)
         </label>
         {error && <Alert>{error}</Alert>}

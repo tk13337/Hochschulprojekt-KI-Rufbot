@@ -1,3 +1,7 @@
+/**
+ * Kontakt, Anfahrt und Öffnungszeiten (aus den Firmendaten).
+ */
+
 import type { Metadata } from "next";
 
 import { ContactPage } from "@/components/site/InfoPages";

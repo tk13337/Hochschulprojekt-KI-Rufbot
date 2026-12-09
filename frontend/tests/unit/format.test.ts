@@ -1,7 +1,16 @@
 /** FE-UT-FMT: Datums- und Textformatierung */
 import { describe, expect, it } from "vitest";
 
-import { addDays, formatDate, formatDateTime, formatSlot, formatTime, isoDate, toLocalInput, truncate } from "@/lib/format";
+import {
+  addDays,
+  formatDate,
+  formatDateTime,
+  formatSlot,
+  formatTime,
+  isoDate,
+  toLocalInput,
+  truncate,
+} from "@/lib/format";
 
 describe("Formatierung", () => {
   it("FE-UT-FMT-01: zeigt Backend-Zeiten unverändert (keine UTC-Verschiebung)", () => {

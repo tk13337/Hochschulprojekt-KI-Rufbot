@@ -8,9 +8,7 @@ from app.models.enums import AppointmentStatus, ConversationCategory, Conversati
 from app.services.analytics_service import get_analytics
 
 
-def _conv(
-    db, days_ago=0, hour=10, minutes=3, category=ConversationCategory.ALLGEMEINE_FRAGE
-) -> Conversation:
+def _conv(db, days_ago=0, hour=10, minutes=3, category=ConversationCategory.ALLGEMEINE_FRAGE) -> Conversation:
     start = (now_local() - timedelta(days=days_ago)).replace(hour=hour, minute=0, second=0)
     conv = Conversation(
         channel=ConversationChannel.WEB,
@@ -24,11 +22,7 @@ def _conv(
 
 
 def _appt(db, status, service="Inspektion") -> None:
-    db.add(
-        AppointmentRequest(
-            customer_name="Test", customer_phone="0461 1", service_type=service, status=status
-        )
-    )
+    db.add(AppointmentRequest(customer_name="Test", customer_phone="0461 1", service_type=service, status=status))
 
 
 def test_an_01_counts_per_day_hour_and_category(db) -> None:
@@ -93,11 +87,7 @@ def test_an_04_endpoint_requires_login_and_validates_range(client, staff_headers
     res = client.get("/api/dashboard/analytics?days=7", headers=staff_headers)
     assert res.status_code == 200
     body = res.json()
-    assert (
-        body["conversations"] == 0
-        and body["avg_duration_seconds"] is None
-        and body["without_callback_rate"] is None
-    )
+    assert body["conversations"] == 0 and body["avg_duration_seconds"] is None and body["without_callback_rate"] is None
 
 
 def test_an_06_previous_period_for_comparison(db) -> None:

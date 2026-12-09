@@ -1,3 +1,7 @@
+/**
+ * Übersicht der Leistungen und Preise.
+ */
+
 import type { Metadata } from "next";
 
 import { ServicesOverview } from "@/components/site/ServicePages";

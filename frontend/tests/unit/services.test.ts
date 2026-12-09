@@ -4,7 +4,12 @@ import { describe, expect, it } from "vitest";
 import { SERVICE_CATALOG, buildServices, extractPriceFrom, firstSentence, unassignedEntries } from "@/lib/services";
 import type { PublicKnowledgeEntry } from "@/lib/types";
 
-const E = (id: number, category: PublicKnowledgeEntry["category"], title: string, content: string): PublicKnowledgeEntry => ({
+const E = (
+  id: number,
+  category: PublicKnowledgeEntry["category"],
+  title: string,
+  content: string,
+): PublicKnowledgeEntry => ({
   id,
   category,
   title,

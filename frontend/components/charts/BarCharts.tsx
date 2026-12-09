@@ -25,20 +25,10 @@ function share(value: number, total: number): string {
   return total ? `${Math.round((value / total) * 100)} %` : "–";
 }
 
-function DataTable({
-  data,
-  caption,
-  valueLabel,
-}: {
-  data: BarDatum[];
-  caption: string;
-  valueLabel: string;
-}) {
+function DataTable({ data, caption, valueLabel }: { data: BarDatum[]; caption: string; valueLabel: string }) {
   return (
     <details className="mt-4 text-xs text-navy-700">
-      <summary className="cursor-pointer select-none hover:text-navy-900">
-        Als Tabelle anzeigen
-      </summary>
+      <summary className="cursor-pointer select-none hover:text-navy-900">Als Tabelle anzeigen</summary>
       <table className="mt-2 w-full">
         <caption className="sr-only">{caption}</caption>
         <thead>
@@ -111,11 +101,7 @@ export function ColumnChart({
           style={{ height }}
         >
           {ticks.map((t) => (
-            <span
-              key={t}
-              className="absolute right-0 -translate-y-1/2"
-              style={{ top: pos(t) }}
-            >
+            <span key={t} className="absolute right-0 -translate-y-1/2" style={{ top: pos(t) }}>
               {fmt.format(t)}
             </span>
           ))}
@@ -142,15 +128,10 @@ export function ColumnChart({
                 onMouseEnter={() => setHover(i)}
               >
                 {/* Hover-Fläche über die ganze Höhe, Säule darin */}
-                <div
-                  className={`absolute inset-0 rounded-md transition-colors ${hover === i ? "bg-navy-50" : ""}`}
-                />
+                <div className={`absolute inset-0 rounded-md transition-colors ${hover === i ? "bg-navy-50" : ""}`} />
                 <div
                   className={`relative mx-auto w-full max-w-10 rounded-t-[4px] transition-colors ${
-                    hover === i ||
-                    (hover === null && i === peakIndex && peakLabel)
-                      ? "bg-chart-700"
-                      : "bg-chart-500"
+                    hover === i || (hover === null && i === peakIndex && peakLabel) ? "bg-chart-700" : "bg-chart-500"
                   }`}
                   style={{
                     height: d.value ? `${(d.value / max) * 100}%` : 0,
@@ -195,9 +176,7 @@ export function ColumnChart({
                 marginTop: -6,
               }}
             >
-              <span className="block text-navy-100">
-                {active.title ?? active.label}
-              </span>
+              <span className="block text-navy-100">{active.title ?? active.label}</span>
               <span className="font-semibold tabular-nums">
                 {active.value} {valueLabel}
               </span>
@@ -205,15 +184,9 @@ export function ColumnChart({
           )}
         </div>
       </div>
-      <div
-        aria-hidden="true"
-        className="ml-9 mt-2 flex gap-[2px] text-xs text-navy-700"
-      >
+      <div aria-hidden="true" className="ml-9 mt-2 flex gap-[2px] text-xs text-navy-700">
         {data.map((d, i) => (
-          <span
-            key={d.title ?? d.label}
-            className="flex-1 overflow-visible whitespace-nowrap text-center"
-          >
+          <span key={d.title ?? d.label} className="flex-1 overflow-visible whitespace-nowrap text-center">
             {i % labelEvery === 0 ? d.label : ""}
           </span>
         ))}
@@ -225,15 +198,7 @@ export function ColumnChart({
 }
 
 /** Waagerechte Balken, nach Wert sortiert, mit Anzahl und Anteil, z. B. Anliegen oder Leistungen. */
-export function BarList({
-  data,
-  caption,
-  valueLabel,
-}: {
-  data: BarDatum[];
-  caption: string;
-  valueLabel: string;
-}) {
+export function BarList({ data, caption, valueLabel }: { data: BarDatum[]; caption: string; valueLabel: string }) {
   const sorted = [...data].sort((a, b) => b.value - a.value);
   const max = Math.max(1, ...sorted.map((d) => d.value));
   const total = sorted.reduce((sum, d) => sum + d.value, 0);
@@ -243,11 +208,7 @@ export function BarList({
         {sorted.map((d) => (
           <li key={d.label} title={`${d.label}: ${d.value} ${valueLabel}`}>
             <div className="flex items-baseline justify-between gap-3 text-sm">
-              <span
-                className={`truncate ${d.value ? "text-navy-900" : "text-navy-700/70"}`}
-              >
-                {d.label}
-              </span>
+              <span className={`truncate ${d.value ? "text-navy-900" : "text-navy-700/70"}`}>{d.label}</span>
               <span className="shrink-0 tabular-nums">
                 <span className="font-semibold text-navy-900">{d.value}</span>
                 <span className="ml-2 inline-block w-12 whitespace-nowrap text-right text-xs text-navy-700">
@@ -321,14 +282,9 @@ export function StatusBreakdown({
       <ul className="mt-5 divide-y divide-navy-100 text-sm">
         {parts.map((p) => (
           <li key={p.label} className="flex items-center gap-3 py-2.5">
-            <span
-              aria-hidden="true"
-              className={`h-3 w-3 shrink-0 rounded-[3px] ${TONE_CLASS[p.tone]}`}
-            />
+            <span aria-hidden="true" className={`h-3 w-3 shrink-0 rounded-[3px] ${TONE_CLASS[p.tone]}`} />
             <span className="flex-1 text-navy-900">{p.label}</span>
-            <span className="font-semibold tabular-nums text-navy-900">
-              {p.value}
-            </span>
+            <span className="font-semibold tabular-nums text-navy-900">{p.value}</span>
             <span className="w-12 whitespace-nowrap text-right text-xs tabular-nums text-navy-700">
               {share(p.value, total)}
             </span>
@@ -352,10 +308,7 @@ export function Meter({ value, label }: { value: number; label: string }) {
       aria-valuenow={pct}
       className="mt-3 h-1.5 rounded-full bg-chart-100"
     >
-      <div
-        className="h-1.5 rounded-full bg-chart-500"
-        style={{ width: `${pct}%` }}
-      />
+      <div className="h-1.5 rounded-full bg-chart-500" style={{ width: `${pct}%` }} />
     </div>
   );
 }

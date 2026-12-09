@@ -1,33 +1,10 @@
 "use client";
 
-import {
-  type ComponentType,
-  type ReactNode,
-  type SVGProps,
-  useState,
-} from "react";
+import { type ComponentType, type ReactNode, type SVGProps, useState } from "react";
 
-import {
-  BarList,
-  type BarDatum,
-  ColumnChart,
-  Meter,
-  StatusBreakdown,
-} from "@/components/charts/BarCharts";
-import {
-  Alert,
-  Button,
-  Card,
-  EmptyState,
-  Loading,
-  PageHeader,
-} from "@/components/ui";
-import {
-  IconCalendar,
-  IconChat,
-  IconCheck,
-  IconClock,
-} from "@/components/ui/icons";
+import { BarList, type BarDatum, ColumnChart, Meter, StatusBreakdown } from "@/components/charts/BarCharts";
+import { Alert, Button, Card, EmptyState, Loading, PageHeader } from "@/components/ui";
+import { IconCalendar, IconChat, IconCheck, IconClock } from "@/components/ui/icons";
 import { useApi } from "@/hooks/useApi";
 import { CATEGORY_LABELS } from "@/lib/labels";
 import type { ConversationCategory, DashboardAnalytics } from "@/lib/types";
@@ -85,9 +62,7 @@ function Tile({
           <Icon className="h-5 w-5" />
         </span>
       </div>
-      <p className="mt-1 font-display text-3xl font-extrabold tracking-tight text-navy-900">
-        {value}
-      </p>
+      <p className="mt-1 font-display text-3xl font-extrabold tracking-tight text-navy-900">{value}</p>
       <p className="mt-1 text-xs text-navy-700">{hint}</p>
       {children}
     </div>
@@ -95,23 +70,8 @@ function Tile({
 }
 
 /** Veränderung gegenüber dem gleich langen Zeitraum davor (neutral eingefärbt: mehr Anrufe sind weder gut noch schlecht). */
-function Delta({
-  current,
-  previous,
-  days,
-}: {
-  current: number;
-  previous: number;
-  days: number;
-}) {
-  if (previous === 0)
-    return (
-      <>
-        {current
-          ? `vorherige ${days} Tage: keine`
-          : `in den letzten ${days} Tagen`}
-      </>
-    );
+function Delta({ current, previous, days }: { current: number; previous: number; days: number }) {
+  if (previous === 0) return <>{current ? `vorherige ${days} Tage: keine` : `in den letzten ${days} Tagen`}</>;
   const change = Math.round(((current - previous) / previous) * 100);
   const arrow = change > 0 ? "▲" : change < 0 ? "▼" : "■";
   return (
@@ -130,9 +90,7 @@ function Delta({
 
 export default function StatisticsPage() {
   const [days, setDays] = useState<(typeof RANGES)[number]>(30);
-  const { data, loading, error } = useApi<DashboardAnalytics>(
-    `/api/dashboard/analytics?days=${days}`,
-  );
+  const { data, loading, error } = useApi<DashboardAnalytics>(`/api/dashboard/analytics?days=${days}`);
 
   const funnel = data?.appointments;
 
@@ -142,11 +100,7 @@ export default function StatisticsPage() {
         title="Statistik"
         description="Auswertung der Gespräche, Terminanfragen und Rückrufwünsche – live aus der Datenbank berechnet."
         actions={
-          <div
-            role="group"
-            aria-label="Zeitraum"
-            className="flex gap-1 rounded-xl border border-navy-100 bg-white p-1"
-          >
+          <div role="group" aria-label="Zeitraum" className="flex gap-1 rounded-xl border border-navy-100 bg-white p-1">
             {RANGES.map((r) => (
               <Button
                 key={r}
@@ -165,23 +119,13 @@ export default function StatisticsPage() {
       {error && <Alert>{error}</Alert>}
       {loading && !data && <Loading />}
       {data && (
-        <div
-          className={
-            loading ? "opacity-60 transition-opacity" : "transition-opacity"
-          }
-        >
+        <div className={loading ? "opacity-60 transition-opacity" : "transition-opacity"}>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 min-[1400px]:grid-cols-4">
             <Tile
               label="Gespräche"
               icon={IconChat}
               value={String(data.conversations)}
-              hint={
-                <Delta
-                  current={data.conversations}
-                  previous={data.previous_conversations}
-                  days={data.days}
-                />
-              }
+              hint={<Delta current={data.conversations} previous={data.previous_conversations} days={data.days} />}
             />
             <Tile
               label="Ø Gesprächsdauer"
@@ -196,36 +140,24 @@ export default function StatisticsPage() {
               hint="Gespräche ohne Rückrufwunsch"
             >
               {data.without_callback_rate !== null && (
-                <Meter
-                  value={data.without_callback_rate}
-                  label="Anteil ohne Rückrufwunsch"
-                />
+                <Meter value={data.without_callback_rate} label="Anteil ohne Rückrufwunsch" />
               )}
             </Tile>
             <Tile
               label="Termine bestätigt"
               icon={IconCalendar}
-              value={
-                funnel && funnel.requested
-                  ? `${funnel.confirmed} von ${funnel.requested}`
-                  : "–"
-              }
+              value={funnel && funnel.requested ? `${funnel.confirmed} von ${funnel.requested}` : "–"}
               hint="Terminanfragen im Zeitraum"
             >
               {funnel && funnel.requested > 0 && (
-                <Meter
-                  value={funnel.confirmed / funnel.requested}
-                  label="Anteil bestätigter Terminanfragen"
-                />
+                <Meter value={funnel.confirmed / funnel.requested} label="Anteil bestätigter Terminanfragen" />
               )}
             </Tile>
           </div>
 
           <Card title="Gespräche pro Tag" className="mt-6">
             {data.conversations === 0 ? (
-              <EmptyState>
-                Im gewählten Zeitraum gab es noch keine Gespräche.
-              </EmptyState>
+              <EmptyState>Im gewählten Zeitraum gab es noch keine Gespräche.</EmptyState>
             ) : (
               <ColumnChart
                 data={data.calls_per_day.map((d) => dayDatum(d.date, d.count))}
@@ -245,8 +177,7 @@ export default function StatisticsPage() {
               ) : (
                 <BarList
                   data={data.categories.map((c) => ({
-                    label:
-                      CATEGORY_LABELS[c.key as ConversationCategory] ?? c.key,
+                    label: CATEGORY_LABELS[c.key as ConversationCategory] ?? c.key,
                     value: c.count,
                   }))}
                   caption="Gespräche nach Anliegen"
@@ -274,9 +205,7 @@ export default function StatisticsPage() {
             </Card>
             <Card title="Terminanfragen">
               {!funnel || funnel.requested === 0 ? (
-                <EmptyState>
-                  Im gewählten Zeitraum gab es keine Terminanfragen.
-                </EmptyState>
+                <EmptyState>Im gewählten Zeitraum gab es keine Terminanfragen.</EmptyState>
               ) : (
                 <StatusBreakdown
                   parts={[

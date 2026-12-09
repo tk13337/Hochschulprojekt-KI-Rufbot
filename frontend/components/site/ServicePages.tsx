@@ -17,7 +17,13 @@ import {
 import { OpeningHoursTable, useSite } from "@/components/site/SiteShell";
 import { findServiceDefinition, unassignedEntries } from "@/lib/services";
 
-function IllustrationPanel({ kind, label }: { kind: Parameters<typeof ServiceIllustration>[0]["kind"]; label: string }) {
+function IllustrationPanel({
+  kind,
+  label,
+}: {
+  kind: Parameters<typeof ServiceIllustration>[0]["kind"];
+  label: string;
+}) {
   return (
     <div className="mx-auto max-w-sm rounded-3xl bg-white p-6 shadow-2xl shadow-black/20">
       <ServiceIllustration kind={kind} label={label} className="h-auto w-full" />
@@ -66,7 +72,10 @@ export function ServicesOverview() {
             </Container>
           </section>
           <PriceOverview />
-          <CtaBand title="Ihre Leistung ist nicht dabei?" text="Fragen Sie unseren KI-Assistenten – oder lassen Sie sich von einem Mitarbeiter zurückrufen." />
+          <CtaBand
+            title="Ihre Leistung ist nicht dabei?"
+            text="Fragen Sie unseren KI-Assistenten – oder lassen Sie sich von einem Mitarbeiter zurückrufen."
+          />
         </>
       )}
     </>
@@ -79,7 +88,12 @@ function PriceOverview() {
   const rows = [
     ...site.services
       .filter((s) => s.prices.length)
-      .map((s) => ({ key: s.slug, name: s.name, href: `/leistungen/${s.slug}`, text: s.prices.map((p) => p.content).join(" ") })),
+      .map((s) => ({
+        key: s.slug,
+        name: s.name,
+        href: `/leistungen/${s.slug}`,
+        text: s.prices.map((p) => p.content).join(" "),
+      })),
     ...unassignedEntries(site.knowledge, site.services, ["preise"]).map((e) => ({
       key: `p${e.id}`,
       name: e.title.replace(/^Preis\s+/, ""),
@@ -110,7 +124,9 @@ function PriceOverview() {
             </li>
           ))}
         </ul>
-        <p className="mt-3 text-xs text-navy-700">Richtpreise – den genauen Preis erhalten Sie vorab im kostenlosen Kostenvoranschlag.</p>
+        <p className="mt-3 text-xs text-navy-700">
+          Richtpreise – den genauen Preis erhalten Sie vorab im kostenlosen Kostenvoranschlag.
+        </p>
       </Container>
     </section>
   );
@@ -193,7 +209,9 @@ export function ServiceDetail({ slug }: { slug: string }) {
                   <div className="mt-6">
                     <CallButton>Termin anfragen</CallButton>
                   </div>
-                  <p className="mt-3 text-xs text-navy-100">Unser KI-Assistent nimmt Ihren Terminwunsch rund um die Uhr auf.</p>
+                  <p className="mt-3 text-xs text-navy-100">
+                    Unser KI-Assistent nimmt Ihren Terminwunsch rund um die Uhr auf.
+                  </p>
                 </div>
                 <div className="rounded-2xl border border-navy-100 p-7">
                   <p className="font-display font-bold text-navy-900">Öffnungszeiten</p>
@@ -217,7 +235,10 @@ export function ServiceDetail({ slug }: { slug: string }) {
               </div>
             </Container>
           </section>
-          <CtaBand title={`${def.name}: Termin gewünscht?`} text="Rufen Sie unseren KI-Assistenten an – er nimmt Ihren Terminwunsch sofort auf." />
+          <CtaBand
+            title={`${def.name}: Termin gewünscht?`}
+            text="Rufen Sie unseren KI-Assistenten an – er nimmt Ihren Terminwunsch sofort auf."
+          />
         </>
       )}
     </>

@@ -22,7 +22,12 @@ export function ExportButton({ kind }: { kind: "terminanfragen" | "rueckrufe" | 
   }
 
   return (
-    <Button variant="secondary" onClick={run} disabled={busy} title="Alle Einträge als CSV-Datei (für Excel) herunterladen">
+    <Button
+      variant="secondary"
+      onClick={run}
+      disabled={busy}
+      title="Alle Einträge als CSV-Datei (für Excel) herunterladen"
+    >
       <IconDownload className="h-4 w-4" />
       {busy ? "Wird erstellt …" : "CSV-Export"}
     </Button>

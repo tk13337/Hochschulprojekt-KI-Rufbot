@@ -1,3 +1,5 @@
+"""Datenbankmodell für Kalendereinträge (Termine und Sperrzeiten)."""
+
 from datetime import datetime
 from typing import TYPE_CHECKING
 

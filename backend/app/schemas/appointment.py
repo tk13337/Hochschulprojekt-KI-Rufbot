@@ -1,3 +1,5 @@
+"""Ein- und Ausgabeformate für Terminanfragen."""
+
 from datetime import datetime
 
 from pydantic import BaseModel, Field, model_validator
@@ -13,6 +15,8 @@ from app.schemas.common import Name, OptionalEmail, ORMModel, PhoneNumber
 
 
 class AppointmentCreate(BaseModel):
+    """Neue Terminanfrage; Telefonnummer wird geprüft und vereinheitlicht."""
+
     customer_name: Name
     customer_phone: PhoneNumber
     customer_email: OptionalEmail = None
@@ -24,6 +28,8 @@ class AppointmentCreate(BaseModel):
 
 
 class AppointmentUpdate(BaseModel):
+    """Änderbare Angaben einer Terminanfrage (nur gesetzte Felder werden übernommen)."""
+
     customer_name: Name | None = None
     customer_phone: PhoneNumber | None = None
     customer_email: OptionalEmail = None
@@ -35,6 +41,8 @@ class AppointmentUpdate(BaseModel):
 
 
 class AppointmentProposeSlot(BaseModel):
+    """Zeitfenster vorschlagen oder ändern; ohne ``end`` gilt die Standarddauer."""
+
     start: datetime
     end: datetime | None = None
     notify: bool = False  # Kunden über den (neuen) Terminvorschlag benachrichtigen
@@ -47,12 +55,16 @@ class AppointmentProposeSlot(BaseModel):
 
 
 class AppointmentStatusChange(BaseModel):
+    """Statuswechsel, optional mit Notiz und Kundenbenachrichtigung."""
+
     status: AppointmentStatus
     staff_note: str | None = Field(default=None, max_length=2000)
     notify: bool = False  # Kunden über Bestätigung/Ablehnung benachrichtigen
 
 
 class NotificationRead(ORMModel):
+    """Eine protokollierte Kundenbenachrichtigung."""
+
     id: int
     event: NotificationEvent
     channel: NotificationChannel
@@ -66,6 +78,8 @@ class NotificationRead(ORMModel):
 
 
 class NotificationPreviewRead(BaseModel):
+    """Vorschau der E-Mail, bevor sie verschickt wird."""
+
     available: bool
     channel: NotificationChannel | None
     recipient: str | None
@@ -76,6 +90,8 @@ class NotificationPreviewRead(BaseModel):
 
 
 class CalendarEventBrief(ORMModel):
+    """Kurzform des reservierten Kalendereintrags."""
+
     id: int
     start: datetime
     end: datetime
@@ -83,6 +99,8 @@ class CalendarEventBrief(ORMModel):
 
 
 class AppointmentRead(ORMModel):
+    """Terminanfrage mit Zeitfenster, Kalendereintrag und Benachrichtigungen."""
+
     id: int
     conversation_id: int | None
     customer_name: str

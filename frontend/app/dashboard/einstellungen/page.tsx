@@ -1,5 +1,10 @@
 "use client";
 
+/**
+ * Einstellungen: Firmendaten und Öffnungszeiten, Status der Integrationen (Sprach-KI, E-Mail),
+ * eigenes Konto (Passwort) und – nur für Admins – die Benutzerverwaltung.
+ */
+
 import { type FormEvent, useState } from "react";
 
 import { Alert, Badge, Button, Card, Field, Loading, PageHeader, inputClass } from "@/components/ui";
@@ -18,15 +23,27 @@ export default function SettingsPage() {
 
   return (
     <>
-      <PageHeader title="Einstellungen" description="Unternehmensdaten, Öffnungszeiten, Integrationen, Ihr Konto und Benutzer." />
+      <PageHeader
+        title="Einstellungen"
+        description="Unternehmensdaten, Öffnungszeiten, Integrationen, Ihr Konto und Benutzer."
+      />
       {!isAdmin && me.data && (
         <div className="mb-4">
-          <Alert tone="info">Nur Administratoren können Einstellungen ändern. Sie sehen die Werte schreibgeschützt.</Alert>
+          <Alert tone="info">
+            Nur Administratoren können Einstellungen ändern. Sie sehen die Werte schreibgeschützt.
+          </Alert>
         </div>
       )}
       {company.error && <Alert>{company.error}</Alert>}
       {company.loading && <Loading />}
-      {company.data && <CompanyForm key={company.data.updated_at} initial={company.data} readOnly={!isAdmin} onSaved={company.reload} />}
+      {company.data && (
+        <CompanyForm
+          key={company.data.updated_at}
+          initial={company.data}
+          readOnly={!isAdmin}
+          onSaved={company.reload}
+        />
+      )}
 
       <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-2">
         <Card title="Integrationen">
@@ -40,16 +57,22 @@ export default function SettingsPage() {
                   </Badge>
                 </div>
                 <p className="mt-1 text-xs text-navy-700">
-                  API-Schlüssel werden ausschließlich serverseitig in der Datei <code>.env</code> gepflegt und hier nie angezeigt
-                  (ELEVENLABS_API_KEY, ELEVENLABS_AGENT_ID). Anleitung: docs/SETUP_VOICE_AGENT.md
+                  API-Schlüssel werden ausschließlich serverseitig in der Datei <code>.env</code> gepflegt und hier nie
+                  angezeigt (ELEVENLABS_API_KEY, ELEVENLABS_AGENT_ID). Anleitung: docs/SETUP_VOICE_AGENT.md
                 </p>
               </li>
               <li>
                 <div className="flex items-center justify-between">
                   <span className="font-medium">Kalender</span>
-                  <Badge tone="info">{integrations.data.calendar_provider === "local" ? "Lokaler Kalender" : integrations.data.calendar_provider}</Badge>
+                  <Badge tone="info">
+                    {integrations.data.calendar_provider === "local"
+                      ? "Lokaler Kalender"
+                      : integrations.data.calendar_provider}
+                  </Badge>
                 </div>
-                <p className="mt-1 text-xs text-navy-700">Google Calendar ist vorbereitet, aber nicht angebunden (docs/SETUP_CALENDAR.md).</p>
+                <p className="mt-1 text-xs text-navy-700">
+                  Google Calendar ist vorbereitet, aber nicht angebunden (docs/SETUP_CALENDAR.md).
+                </p>
               </li>
               <li>
                 <div className="flex items-center justify-between">
@@ -59,8 +82,8 @@ export default function SettingsPage() {
                   </Badge>
                 </div>
                 <p className="mt-1 text-xs text-navy-700">
-                  Terminbestätigungen per E-Mail. Ohne Zugangsdaten (BREVO_API_KEY, NOTIFY_SENDER_EMAIL) wird der Versand nur
-                  simuliert und protokolliert.
+                  Terminbestätigungen per E-Mail. Ohne Zugangsdaten (BREVO_API_KEY, NOTIFY_SENDER_EMAIL) wird der
+                  Versand nur simuliert und protokolliert.
                 </p>
               </li>
               <li>
@@ -68,7 +91,9 @@ export default function SettingsPage() {
                   <span className="font-medium">Telefonnummer (Twilio über ElevenLabs)</span>
                   <Badge tone="neutral">nicht eingerichtet</Badge>
                 </div>
-                <p className="mt-1 text-xs text-navy-700">Einrichtung im ElevenLabs-Dashboard, siehe docs/SETUP_TELEPHONY.md.</p>
+                <p className="mt-1 text-xs text-navy-700">
+                  Einrichtung im ElevenLabs-Dashboard, siehe docs/SETUP_TELEPHONY.md.
+                </p>
               </li>
             </ul>
           ) : (
@@ -86,12 +111,21 @@ export default function SettingsPage() {
   );
 }
 
-function CompanyForm({ initial, readOnly, onSaved }: { initial: CompanySettings; readOnly: boolean; onSaved: () => Promise<void> }) {
+function CompanyForm({
+  initial,
+  readOnly,
+  onSaved,
+}: {
+  initial: CompanySettings;
+  readOnly: boolean;
+  onSaved: () => Promise<void>;
+}) {
   const [form, setForm] = useState(initial);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
 
-  const setField = (key: keyof CompanySettings) => (e: { target: { value: string } }) => setForm({ ...form, [key]: e.target.value });
+  const setField = (key: keyof CompanySettings) => (e: { target: { value: string } }) =>
+    setForm({ ...form, [key]: e.target.value });
 
   function setDay(day: string, range: [string, string] | null) {
     const hours: OpeningHours = { ...form.opening_hours, [day]: range ? [range] : [] };
@@ -106,7 +140,10 @@ function CompanyForm({ initial, readOnly, onSaved }: { initial: CompanySettings;
       const { id: _id, updated_at: _u, ...payload } = form;
       void _id;
       void _u;
-      await api.put("/api/settings/company", { ...payload, appointment_slot_minutes: Number(form.appointment_slot_minutes) });
+      await api.put("/api/settings/company", {
+        ...payload,
+        appointment_slot_minutes: Number(form.appointment_slot_minutes),
+      });
       setSaved(true);
       await onSaved();
     } catch (err) {
@@ -153,33 +190,69 @@ function CompanyForm({ initial, readOnly, onSaved }: { initial: CompanySettings;
                 <div key={key} className="flex flex-wrap items-center gap-2 text-sm">
                   <span className="w-24">{label}</span>
                   <label className="flex items-center gap-1 text-xs">
-                    <input type="checkbox" checked={!range} onChange={(e) => setDay(key, e.target.checked ? null : ["08:00", "17:00"])} />
+                    <input
+                      type="checkbox"
+                      checked={!range}
+                      onChange={(e) => setDay(key, e.target.checked ? null : ["08:00", "17:00"])}
+                    />
                     geschlossen
                   </label>
                   {range && (
                     <>
-                      <input type="time" className={`${inputClass} w-28`} value={range[0]} onChange={(e) => setDay(key, [e.target.value, range[1]])} aria-label={`${label} von`} />
+                      <input
+                        type="time"
+                        className={`${inputClass} w-28`}
+                        value={range[0]}
+                        onChange={(e) => setDay(key, [e.target.value, range[1]])}
+                        aria-label={`${label} von`}
+                      />
                       <span>–</span>
-                      <input type="time" className={`${inputClass} w-28`} value={range[1]} onChange={(e) => setDay(key, [range[0], e.target.value])} aria-label={`${label} bis`} />
+                      <input
+                        type="time"
+                        className={`${inputClass} w-28`}
+                        value={range[1]}
+                        onChange={(e) => setDay(key, [range[0], e.target.value])}
+                        aria-label={`${label} bis`}
+                      />
                     </>
                   )}
-                  {extra && <span className="text-xs text-amber-700">weitere Zeiträume werden beim Speichern entfernt</span>}
+                  {extra && (
+                    <span className="text-xs text-amber-700">weitere Zeiträume werden beim Speichern entfernt</span>
+                  )}
                 </div>
               );
             })}
             <div className="grid gap-3 pt-3 sm:grid-cols-2">
               <Field label="Termindauer (Minuten)" hint="Länge eines buchbaren Zeitfensters">
-                <input type="number" min={15} max={480} step={15} className={inputClass} value={form.appointment_slot_minutes} onChange={setField("appointment_slot_minutes")} />
+                <input
+                  type="number"
+                  min={15}
+                  max={480}
+                  step={15}
+                  className={inputClass}
+                  value={form.appointment_slot_minutes}
+                  onChange={setField("appointment_slot_minutes")}
+                />
               </Field>
             </div>
-            <Field label="Begrüßung des Bots (Referenz)" hint="Die tatsächliche Begrüßung wird in der ElevenLabs-Agent-Konfiguration gepflegt.">
+            <Field
+              label="Begrüßung des Bots (Referenz)"
+              hint="Die tatsächliche Begrüßung wird in der ElevenLabs-Agent-Konfiguration gepflegt."
+            >
               <textarea className={inputClass} rows={2} value={form.bot_greeting} onChange={setField("bot_greeting")} />
             </Field>
             <label className="flex items-start gap-2 text-sm">
-              <input type="checkbox" className="mt-1" checked={form.store_transcripts} onChange={(e) => setForm({ ...form, store_transcripts: e.target.checked })} />
+              <input
+                type="checkbox"
+                className="mt-1"
+                checked={form.store_transcripts}
+                onChange={(e) => setForm({ ...form, store_transcripts: e.target.checked })}
+              />
               <span>
                 Gesprächsverläufe (Text) speichern
-                <span className="block text-xs text-navy-700">Standard: aus (Datensparsamkeit). Audio wird nie gespeichert.</span>
+                <span className="block text-xs text-navy-700">
+                  Standard: aus (Datensparsamkeit). Audio wird nie gespeichert.
+                </span>
               </span>
             </label>
           </div>

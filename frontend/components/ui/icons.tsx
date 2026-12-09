@@ -2,7 +2,6 @@
 
 import type { ReactNode, SVGProps } from "react";
 
-
 type IconProps = SVGProps<SVGSVGElement>;
 
 function Icon({ children, className = "h-6 w-6", ...props }: IconProps & { children: ReactNode }) {

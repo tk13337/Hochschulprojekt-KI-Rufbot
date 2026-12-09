@@ -29,8 +29,13 @@ def _conv(db, age=OLD) -> Conversation:
 def _appt(db, status, age=OLD, conv=None) -> AppointmentRequest:
     ts = now_local() - age
     appt = AppointmentRequest(
-        customer_name="Test", customer_phone="0461 1", service_type="Inspektion", status=status,
-        conversation_id=conv.id if conv else None, created_at=ts, updated_at=ts,
+        customer_name="Test",
+        customer_phone="0461 1",
+        service_type="Inspektion",
+        status=status,
+        conversation_id=conv.id if conv else None,
+        created_at=ts,
+        updated_at=ts,
     )
     db.add(appt)
     db.flush()
@@ -47,10 +52,18 @@ def _callback(db, status, age=OLD) -> CallbackRequest:
 
 def test_ret_01_old_finished_records_are_deleted(db) -> None:
     done = _appt(db, AppointmentStatus.ERLEDIGT)
-    db.add(Notification(
-        appointment_request_id=done.id, channel=NotificationChannel.EMAIL, event=NotificationEvent.TERMIN_BESTAETIGT,
-        recipient="a@b.test", subject="x", body="x", status=NotificationStatus.GESENDET, provider="brevo",
-    ))
+    db.add(
+        Notification(
+            appointment_request_id=done.id,
+            channel=NotificationChannel.EMAIL,
+            event=NotificationEvent.TERMIN_BESTAETIGT,
+            recipient="a@b.test",
+            subject="x",
+            body="x",
+            status=NotificationStatus.GESENDET,
+            provider="brevo",
+        )
+    )
     _appt(db, AppointmentStatus.STORNIERT)
     _appt(db, AppointmentStatus.ABGELEHNT)
     _callback(db, CallbackStatus.ERLEDIGT)

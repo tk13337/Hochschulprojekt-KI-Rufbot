@@ -28,13 +28,20 @@ const env = {
   OPENAI_API_KEY: "",
 };
 
-for (const args of [["-m", "alembic", "upgrade", "head"], ["-m", "app.seed"]]) {
+for (const args of [
+  ["-m", "alembic", "upgrade", "head"],
+  ["-m", "app.seed"],
+]) {
   const res = spawnSync(python, args, { cwd: backendDir, env, stdio: "inherit" });
   if (res.status !== 0) process.exit(res.status ?? 1);
 }
 
 const port = process.env.E2E_BACKEND_PORT;
-const server = spawn(python, ["-m", "uvicorn", "app.main:app", "--port", port], { cwd: backendDir, env, stdio: "inherit" });
+const server = spawn(python, ["-m", "uvicorn", "app.main:app", "--port", port], {
+  cwd: backendDir,
+  env,
+  stdio: "inherit",
+});
 const stop = () => server.kill();
 process.on("SIGINT", stop);
 process.on("SIGTERM", stop);
