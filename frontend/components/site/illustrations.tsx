@@ -63,7 +63,9 @@ function Check({ x, y, s = 1, color = C.w }: { x: number; y: number; s?: number;
 }
 
 function Bolt({ x, y, s = 1, color = C.w }: { x: number; y: number; s?: number; color?: string }) {
-  return <path transform={`translate(${x} ${y}) scale(${s})`} d="M2 -14 L-9 2 L-1 2 L-4 14 L9 -3 L1 -3 Z" fill={color} />;
+  return (
+    <path transform={`translate(${x} ${y}) scale(${s})`} d="M2 -14 L-9 2 L-1 2 L-4 14 L9 -3 L1 -3 Z" fill={color} />
+  );
 }
 
 function Frame({ label, children, className }: { label: string; children: ReactNode; className?: string }) {
@@ -102,7 +104,14 @@ const SCENES: Record<IllustrationKind, () => ReactNode> = {
       ))}
       <circle cx="108" cy="80" r="7" fill={C.n7} />
       <path d="M38 40 A22 22 0 0 1 72 30" fill="none" stroke={C.b7} strokeWidth="4" strokeLinecap="round" />
-      <path d="M66 22 L74 30 L64 34" fill="none" stroke={C.b7} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d="M66 22 L74 30 L64 34"
+        fill="none"
+        stroke={C.b7}
+        strokeWidth="4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </>
   ),
   hu: () => (
@@ -110,7 +119,15 @@ const SCENES: Record<IllustrationKind, () => ReactNode> = {
       <Car x={0} y={39} s={0.95} />
       <circle cx="180" cy="58" r="34" fill={C.w} stroke={C.b7} strokeWidth="4" />
       <circle cx="180" cy="58" r="26" fill="none" stroke={C.b3} strokeWidth="2" strokeDasharray="3 4" />
-      <text x="180" y="56" textAnchor="middle" fontSize="17" fontWeight="700" fill={C.n9} fontFamily="Arial, sans-serif">
+      <text
+        x="180"
+        y="56"
+        textAnchor="middle"
+        fontSize="17"
+        fontWeight="700"
+        fill={C.n9}
+        fontFamily="Arial, sans-serif"
+      >
         HU
       </text>
       <Check x={180} y={70} s={0.7} color={C.b7} />
@@ -140,7 +157,15 @@ const SCENES: Record<IllustrationKind, () => ReactNode> = {
       <path d="M146 84 L194 60 L200 67 L150 100 Z" fill={C.n7} />
       <rect x="62" y="70" width="90" height="56" rx="9" fill={C.n7} />
       <rect x="78" y="86" width="58" height="22" rx="4" fill={C.n1} />
-      <text x="107" y="101" textAnchor="middle" fontSize="11" fontWeight="700" fill={C.n7} fontFamily="Arial, sans-serif">
+      <text
+        x="107"
+        y="101"
+        textAnchor="middle"
+        fontSize="11"
+        fontWeight="700"
+        fill={C.n7}
+        fontFamily="Arial, sans-serif"
+      >
         5W-30
       </text>
       <path d="M200 80 C206 90 209 95 209 100 A9 9 0 0 1 191 100 C191 95 194 90 200 80 Z" fill={C.b7} />
@@ -182,9 +207,19 @@ const SCENES: Record<IllustrationKind, () => ReactNode> = {
       <rect x="36" y="82" width="52" height="48" fill={C.n7} />
       <rect x="56" y="104" width="13" height="26" fill={C.n1} />
       <rect x="43" y="90" width="9" height="9" fill={C.n1} />
-      <path d="M92 134 C120 146 130 118 112 112" fill="none" stroke={C.n5} strokeWidth="3" strokeDasharray="5 5" strokeLinecap="round" />
+      <path
+        d="M92 134 C120 146 130 118 112 112"
+        fill="none"
+        stroke={C.n5}
+        strokeWidth="3"
+        strokeDasharray="5 5"
+        strokeLinecap="round"
+      />
       <Car x={100} y={38} s={0.86} body={C.n5} />
-      <path d="M206 26 A13 13 0 0 1 219 39 C219 49 206 62 206 62 C206 62 193 49 193 39 A13 13 0 0 1 206 26 Z" fill={C.b7} />
+      <path
+        d="M206 26 A13 13 0 0 1 219 39 C219 49 206 62 206 62 C206 62 193 49 193 39 A13 13 0 0 1 206 26 Z"
+        fill={C.b7}
+      />
       <circle cx="206" cy="39" r="4.5" fill={C.w} />
     </>
   ),
@@ -198,7 +233,12 @@ const SCENES: Record<IllustrationKind, () => ReactNode> = {
         strokeWidth="2"
         strokeLinejoin="round"
       />
-      <path d="M188 30 L214 39 L214 66 C214 86 202 98 188 104 C174 98 162 86 162 66 L162 39 Z" fill={C.w} stroke={C.n7} strokeWidth="3" />
+      <path
+        d="M188 30 L214 39 L214 66 C214 86 202 98 188 104 C174 98 162 86 162 66 L162 39 Z"
+        fill={C.w}
+        stroke={C.n7}
+        strokeWidth="3"
+      />
       <Check x={188} y={66} color={C.b7} />
     </>
   ),
@@ -229,7 +269,15 @@ const SCENES: Record<IllustrationKind, () => ReactNode> = {
   ),
 };
 
-export function ServiceIllustration({ kind, label, className }: { kind: IllustrationKind; label: string; className?: string }) {
+export function ServiceIllustration({
+  kind,
+  label,
+  className,
+}: {
+  kind: IllustrationKind;
+  label: string;
+  className?: string;
+}) {
   return (
     <Frame label={label} className={className}>
       {SCENES[kind]()}
@@ -241,7 +289,12 @@ export function ServiceIllustration({ kind, label, className }: { kind: Illustra
 export function HeroIllustration({ className }: { className?: string }) {
   const bars = [10, 22, 34, 18, 40, 26, 14, 30, 12];
   return (
-    <svg viewBox="0 0 480 360" role="img" aria-label="Illustration: Auto und Smartphone mit dem KI-Telefonassistenten" className={className}>
+    <svg
+      viewBox="0 0 480 360"
+      role="img"
+      aria-label="Illustration: Auto und Smartphone mit dem KI-Telefonassistenten"
+      className={className}
+    >
       <circle cx="230" cy="200" r="150" fill={C.n7} opacity="0.45" />
       <circle cx="420" cy="300" r="40" fill={C.b7} opacity="0.35" />
       <circle cx="70" cy="80" r="6" fill={C.b3} />
@@ -274,7 +327,14 @@ export function HeroIllustration({ className }: { className?: string }) {
         <path d="M362 222 L372 222" stroke={C.w} strokeWidth="2.5" strokeLinecap="round" />
       </g>
       <path d="M282 92 C290 84 290 72 282 64" fill="none" stroke={C.n3} strokeWidth="3" strokeLinecap="round" />
-      <path d="M270 100 C284 86 284 70 270 56" fill="none" stroke={C.n3} strokeWidth="3" strokeLinecap="round" opacity="0.6" />
+      <path
+        d="M270 100 C284 86 284 70 270 56"
+        fill="none"
+        stroke={C.n3}
+        strokeWidth="3"
+        strokeLinecap="round"
+        opacity="0.6"
+      />
     </svg>
   );
 }
@@ -282,7 +342,12 @@ export function HeroIllustration({ className }: { className?: string }) {
 /** Stilisierte Karte – bewusst keine echte Karte, da die Adresse fiktiv ist. */
 export function MapIllustration({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 320 200" role="img" aria-label="Stilisierte Karte mit Standort der Werkstatt" className={className}>
+    <svg
+      viewBox="0 0 320 200"
+      role="img"
+      aria-label="Stilisierte Karte mit Standort der Werkstatt"
+      className={className}
+    >
       <rect width="320" height="200" rx="14" fill={C.n1} />
       <rect x="20" y="96" width="62" height="40" rx="8" fill={C.n2} />
       <rect x="250" y="20" width="52" height="56" rx="8" fill={C.n2} />
@@ -290,10 +355,21 @@ export function MapIllustration({ className }: { className?: string }) {
       <path d="M0 196 L140 64" stroke={C.w} strokeWidth="9" />
       <path d="M0 64 H320 M96 0 V200" stroke={C.n2} strokeWidth="1" strokeDasharray="6 6" />
       <rect x="182" y="104" width="22" height="22" rx="4" fill={C.n7} />
-      <text x="193" y="120" textAnchor="middle" fontSize="13" fontWeight="700" fill={C.w} fontFamily="Arial, sans-serif">
+      <text
+        x="193"
+        y="120"
+        textAnchor="middle"
+        fontSize="13"
+        fontWeight="700"
+        fill={C.w}
+        fontFamily="Arial, sans-serif"
+      >
         P
       </text>
-      <path d="M160 52 A18 18 0 0 1 178 70 C178 84 160 102 160 102 C160 102 142 84 142 70 A18 18 0 0 1 160 52 Z" fill={C.b7} />
+      <path
+        d="M160 52 A18 18 0 0 1 178 70 C178 84 160 102 160 102 C160 102 142 84 142 70 A18 18 0 0 1 160 52 Z"
+        fill={C.b7}
+      />
       <circle cx="160" cy="70" r="6.5" fill={C.w} />
     </svg>
   );

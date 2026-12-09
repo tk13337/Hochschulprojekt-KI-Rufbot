@@ -65,7 +65,9 @@ const SIDEBAR_BG =
 // Heutiges Datum erst im Browser (beim Vorrendern gibt es keine „aktuelle“ Zeit – vgl. DEF-007)
 const noSubscribe = () => () => {};
 const todayLabel = () =>
-  new Intl.DateTimeFormat("de-DE", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date());
+  new Intl.DateTimeFormat("de-DE", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(
+    new Date(),
+  );
 const noDateOnServer = () => "";
 
 function isActive(pathname: string, href: string): boolean {
@@ -105,9 +107,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
       toLogin();
       return;
     }
-    apiFetch<User>("/api/auth/me")
-      .then(setUser)
-      .catch(toLogin);
+    apiFetch<User>("/api/auth/me").then(setUser).catch(toLogin);
     window.addEventListener(LOGOUT_EVENT, toLogin);
     return () => window.removeEventListener(LOGOUT_EVENT, toLogin);
   }, [router]);
@@ -169,7 +169,10 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
           // letzte Gruppe („Verwaltung“) rückt nach unten, wenn Platz ist
           <div key={group.title} className={gi === NAV_GROUPS.length - 1 ? "mt-auto" : ""}>
             <h2 className="mb-4 flex items-center gap-3 px-3 font-display text-2xl font-extrabold tracking-tight text-white">
-              <span aria-hidden="true" className="h-6 w-1 rounded-full bg-gradient-to-b from-bordeaux-600 to-bordeaux-800" />
+              <span
+                aria-hidden="true"
+                className="h-6 w-1 rounded-full bg-gradient-to-b from-bordeaux-600 to-bordeaux-800"
+              />
               {group.title}
             </h2>
             <ul className="space-y-1.5">
@@ -261,7 +264,11 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-screen bg-navy-50 font-ui print:block print:bg-white">
-      <aside className={`hidden print:hidden lg:sticky lg:top-0 lg:block lg:h-screen lg:w-80 lg:shrink-0 ${SIDEBAR_BG}`}>{sidebar}</aside>
+      <aside
+        className={`hidden print:hidden lg:sticky lg:top-0 lg:block lg:h-screen lg:w-80 lg:shrink-0 ${SIDEBAR_BG}`}
+      >
+        {sidebar}
+      </aside>
 
       {menuOpen && (
         <div className="fixed inset-0 z-50 lg:hidden">
@@ -288,7 +295,9 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
           </button>
           <p className="hidden shrink-0 text-sm text-navy-700 lg:block">
             <span className="hidden xl:inline">Mitarbeiterbereich / </span>
-            <span className="font-semibold text-navy-900">{current?.label ?? (pathname.startsWith("/dashboard/kunde") ? "Kundenhistorie" : "Dashboard")}</span>
+            <span className="font-semibold text-navy-900">
+              {current?.label ?? (pathname.startsWith("/dashboard/kunde") ? "Kundenhistorie" : "Dashboard")}
+            </span>
           </p>
           <div className="flex flex-1 justify-center">
             <GlobalSearch />

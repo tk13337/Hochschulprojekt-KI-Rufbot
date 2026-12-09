@@ -1,3 +1,5 @@
+"""Kennzahlen für die Übersicht und die Seitenleiste."""
+
 from fastapi import APIRouter, Query
 
 from app.api.deps import CurrentUser, DbSession
@@ -9,6 +11,7 @@ router = APIRouter(prefix="/dashboard", tags=["Dashboard"])
 
 @router.get("/stats", response_model=DashboardStats)
 def stats(db: DbSession, _: CurrentUser):
+    """Kennzahlen und letzte Aktivitäten. Setzt nebenbei die Löschfrist durch (abgelaufene Daten werden entfernt)."""
     retention_service.purge_expired(db)  # Löschfrist durchsetzen (siehe retention_service)
     return dashboard_service.get_stats(db)
 

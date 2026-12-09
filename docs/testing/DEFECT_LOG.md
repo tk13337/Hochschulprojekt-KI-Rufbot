@@ -202,3 +202,80 @@ Testlauf: 02.12.2026, `pytest` im Ordner `backend` (Python 3.15.2, Windows 11).
 | Ursache | Die Testkonfiguration (`tests/conftest.py`) leerte nur den OpenAI-Key. Die übrigen Zugangsdaten aus der lokalen `.env` (Brevo, ElevenLabs) waren in den Tests aktiv. |
 | Verbesserung | `conftest.py` leert jetzt **alle** externen Zugangsdaten vor dem Start (Brevo, ElevenLabs, OpenAI, Online-DB). Neuer Test UT-ISO-01 prüft, dass die Tests keine Schlüssel sehen und nur Demo-/Mock-Anbieter nutzen. |
 | Erneuter Test | Bestanden (138/138 Backend-Tests, UT-ISO-01) |
+
+# Fehler aus Nutzerrückmeldung und Weiterentwicklung (09.12.2026)
+
+## DEF-016 – Neue Mitarbeiter- und Admin-Konten ließen sich nicht zuverlässig anlegen
+
+| Feld | Inhalt |
+|---|---|
+| Gefunden durch | Rückmeldung des Teams (09.12.2026): „die Neuregistrierung für Mitarbeiter und Admins funktioniert nicht richtig“ |
+| Schweregrad | **Hoch** – Teammitglieder konnten kein eigenes Konto bekommen |
+| Schritte zur Reproduktion | Einstellungen → Benutzer → E-Mail und Passwort eingeben → Anlegen → mit dem neuen Konto anmelden |
+| Analyse | Mit einem frischen Testbrowser (Playwright) **nicht nachstellbar**: Anlegen und Anmelden funktionierten, die Schnittstelle `POST /api/auth/users` arbeitete korrekt. |
+| Ursache (wahrscheinlich) | Das Formular hatte ein E-Mail- und ein Passwortfeld **ohne Beschriftung**. Browser füllen solche Felder mit der gespeicherten Admin-Anmeldung aus → Konto mit eigener Adresse („bereits registriert“) oder mit unbekanntem Passwort. Fehlermeldungen standen klein am Seitenende, bei Erfolg gab es keine Rückmeldung. |
+| Verbesserung | Eigener Dialog „Neuer Benutzer“ mit beschrifteten Feldern und `autocomplete="off"`/`"new-password"`; Passwort zweimal eingeben, „Passwort anzeigen“; deutliche Erfolgs- und Fehlermeldung. Zusätzlich: Rolle in der Liste umstellen, Passwort zurücksetzen, eigenes Passwort ändern; der letzte aktive Admin kann sich nicht selbst entmachten oder löschen. |
+| Erneuter Test | Bestanden: E2E-06 (Admin legt Mitarbeiterin und Admin an, beide melden sich an), E2E-07 (eigenes Passwort ändern), USR-01 bis USR-07 (Backend). |
+
+## DEF-017 – CSV-Export kam ohne Dateinamen mit Datum an
+
+| Feld | Inhalt |
+|---|---|
+| Gefunden durch | Browser-Test E2E-08 bei der Entwicklung des Exports |
+| Schweregrad | Niedrig – Download funktionierte, Datei hieß aber nur „terminanfragen.csv“ (ohne Datum) |
+| Erwartet | `terminanfragen-2026-12-09.csv` (Name aus dem Header `Content-Disposition`) |
+| Ursache | Frontend und Backend liegen auf verschiedenen Domains. Der Browser gibt Header bei solchen Anfragen nur frei, wenn das Backend sie per CORS ausdrücklich erlaubt. `Content-Disposition` war nicht freigegeben. |
+| Verbesserung | `expose_headers=["Content-Disposition"]` in der CORS-Konfiguration (`backend/app/main.py`). |
+| Erneuter Test | Bestanden: E2E-08 lokal; online per Preflight-Anfrage geprüft. |
+
+## DEF-018 – Dashboard auf dem Handy breiter als der Bildschirm
+
+| Feld | Inhalt |
+|---|---|
+| Gefunden durch | Browser-Test E2E-09 (Handy-Ansicht 390 × 844) mit Prüfung „kein seitliches Scrollen“ |
+| Schweregrad | Mittel – Übersicht und Statistik auf dem Handy nur mit seitlichem Scrollen lesbar |
+| Ursache | Die Raster der Übersicht hatten keine feste Spaltenzahl für kleine Bildschirme. Die automatisch erzeugte Spalte wuchs mit dem längsten Inhalt (lange Titel bei „Aktuelle Aktivitäten“). In der Statistik standen die Kacheln zu zweit nebeneinander, „100 %“ brach um. |
+| Verbesserung | Raster mit `grid-cols-1` als Grundeinstellung; Status steht auf dem Handy unter dem Titel; Statistik-Kacheln einspaltig, Prozentwerte ohne Umbruch. |
+| Erneuter Test | Bestanden: E2E-09 prüft Übersicht, Menü, Rückrufe und Statistik auf seitliches Scrollen; Screenshots gesichtet. |
+
+## DEF-019 – Browser-Tests scheiterten an der Login-Bremse
+
+| Feld | Inhalt |
+|---|---|
+| Gefunden durch | Lauf der Browser-Tests nach Ergänzung von E2E-06 und E2E-07 |
+| Schweregrad | Niedrig – nur Testumgebung |
+| Tatsächlich | Spätere Tests erhielten bei der Anmeldung HTTP 429 („zu viele Versuche“) |
+| Ursache | Die Bremse gegen Passwort-Raten (10 Anmeldungen je 10 Minuten und IP) galt auch für die Testumgebung; alle Tests melden sich von `localhost` an. |
+| Verbesserung | Grenze über `LOGIN_RATE_LIMIT` einstellbar (Standard weiterhin 10); nur das Test-Backend (`frontend/e2e/start-backend.mjs`) setzt 1000. Die Bremse selbst bleibt durch Backend-Tests abgedeckt. |
+| Erneuter Test | Bestanden: alle Browser-Tests laufen in einem Durchgang. |
+
+## DEF-020 – Warnung im Server-Log beim Speichern der Öffnungszeiten
+
+| Feld | Inhalt |
+|---|---|
+| Gefunden durch | Durchsicht der Server-Ausgabe während der Browser-Tests |
+| Schweregrad | Niedrig – keine falschen Daten, aber Warnung bei jedem Abruf |
+| Ursache | Der Prüfer für Öffnungszeiten (`backend/app/schemas/company.py`) gab Listen statt der erwarteten Tupel zurück; Pydantic meldete deshalb eine Serialisierungswarnung. |
+| Verbesserung | Prüfer gibt Tupel `(von, bis)` zurück. |
+| Erneuter Test | Bestanden: keine Warnung mehr im Log, Backend-Tests grün. |
+
+## DEF-021 – Verlauf: Vorschlag eines Zeitfensters ohne Endzeit führte zu Serverfehler
+
+| Feld | Inhalt |
+|---|---|
+| Gefunden durch | Bestehender Backend-Test `test_confirm_flow` während der Entwicklung des Verlaufs (noch vor Auslieferung) |
+| Schweregrad | Hoch (wäre online aufgetreten) – „Zeitfenster vorschlagen“ hätte HTTP 500 geliefert |
+| Tatsächlich | `TypeError: unsupported format string passed to NoneType.__format__` |
+| Ursache | Der neue Verlaufseintrag formatierte die Endzeit aus der Anfrage. Die Endzeit ist optional und wird erst im Service aus der Standarddauer berechnet. |
+| Verbesserung | Der Eintrag verwendet die gespeicherten Zeiten der Terminanfrage nach dem Vorschlag. |
+| Erneuter Test | Bestanden: 199/199 Backend-Tests, danach ACT-01 bis ACT-05 ergänzt (204/204). |
+
+## DEF-022 – Fehler im Testcode: Muster für die Adresse prüfte das Falsche (E2E-11)
+
+| Feld | Inhalt |
+|---|---|
+| Gefunden durch | Fehlschlag von E2E-11, obwohl die Seite die richtige Adresse `…/rueckrufe?open=3` zeigte |
+| Schweregrad | Niedrig – Fehler im Test, nicht in der Software |
+| Ursache | Im regulären Ausdruck fehlte ein Backslash vor `?`. Dadurch bedeutete `?` „vorheriges Zeichen optional“ statt eines echten Fragezeichens. |
+| Verbesserung | Fragezeichen korrekt maskiert (`\?open=`), Adresse mit `$` am Ende verankert. |
+| Erneuter Test | Bestanden: 12/12 Browser-Tests. |

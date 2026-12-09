@@ -4,23 +4,31 @@ from enum import StrEnum
 
 
 class UserRole(StrEnum):
+    """Rolle eines Benutzerkontos: Admin darf zusätzlich Benutzer und Firmendaten verwalten."""
+
     ADMIN = "admin"
     STAFF = "staff"
 
 
 class ConversationChannel(StrEnum):
+    """Wie das Gespräch zustande kam."""
+
     WEB = "web"
     TELEFON = "telefon"
     MANUELL = "manuell"
 
 
 class ConversationStatus(StrEnum):
+    """Bearbeitungsstand eines Gesprächs; „laufend“ nur während des Sprachgesprächs."""
+
     LAUFEND = "laufend"
     OFFEN = "offen"
     ERLEDIGT = "erledigt"
 
 
 class ConversationCategory(StrEnum):
+    """Hauptanliegen eines Gesprächs."""
+
     ALLGEMEINE_FRAGE = "allgemeine_frage"
     TERMINWUNSCH = "terminwunsch"
     RUECKRUFWUNSCH = "rueckrufwunsch"
@@ -43,12 +51,16 @@ class AppointmentStatus(StrEnum):
 
 
 class CallbackStatus(StrEnum):
+    """Bearbeitungsstand eines Rückrufwunsches."""
+
     OFFEN = "offen"
     IN_BEARBEITUNG = "in_bearbeitung"
     ERLEDIGT = "erledigt"
 
 
 class KnowledgeCategory(StrEnum):
+    """Themenbereich eines Wissenseintrags."""
+
     ALLGEMEIN = "allgemein"
     OEFFNUNGSZEITEN = "oeffnungszeiten"
     LEISTUNGEN = "leistungen"
@@ -60,16 +72,22 @@ class KnowledgeCategory(StrEnum):
 
 
 class CalendarEventStatus(StrEnum):
+    """Ob ein Zeitfenster nur reserviert oder fest bestätigt ist."""
+
     RESERVIERT = "reserviert"  # vorläufig gehalten (Terminanfrage mit Zeitfenster)
     BESTAETIGT = "bestaetigt"
 
 
 class CalendarEventType(StrEnum):
+    """Art eines Kalendereintrags."""
+
     TERMIN = "termin"
     BLOCKER = "blocker"  # z. B. Betriebsurlaub, interne Termine
 
 
 class NotificationChannel(StrEnum):
+    """Weg, auf dem Kunden benachrichtigt werden."""
+
     EMAIL = "email"
     SMS = "sms"  # vorbereitet, noch kein Anbieter angebunden
 
@@ -85,6 +103,8 @@ class NotificationEvent(StrEnum):
 
 
 class NotificationStatus(StrEnum):
+    """Ergebnis eines Benachrichtigungsversuchs."""
+
     GESENDET = "gesendet"  # vom Anbieter angenommen
     SIMULIERT = "simuliert"  # Demo-Modus: kein Anbieter eingerichtet, nichts verschickt
     FEHLGESCHLAGEN = "fehlgeschlagen"

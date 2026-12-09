@@ -4,11 +4,14 @@ target-version = "py312"
 extend-exclude = ["migrations/versions"]
 
 [lint]
-# E/F: Fehler, I: Import-Sortierung, B: typische Bugs, UP: modernes Python, N: Namenskonventionen
-select = ["E", "F", "I", "B", "UP", "N"]
+# E/F: Fehler, I: Import-Sortierung, B: typische Bugs, UP: modernes Python, N: Namenskonventionen,
+# D100/D101/D103: Docstrings für Module, Klassen und Funktionen (PR-13)
+select = ["E", "F", "I", "B", "UP", "N", "D100", "D101", "D103"]
 ignore = ["B008"]  # FastAPI-Depends in Default-Argumenten ist gewollt
 
 [lint.per-file-ignores]
+"tests/**" = ["D"]  # Testnamen und IDs (z. B. ACT-01) beschreiben den Fall bereits
+"app/**/__init__.py" = ["D"]
 "tests/conftest.py" = ["E402"]  # Umgebungsvariablen müssen vor dem App-Import gesetzt werden
 "app/seed.py" = ["E501"]  # Testdaten enthalten lange Fließtexte; Umbruch würde Lesbarkeit verschlechtern
 "app/seed_knowledge_details.py" = ["E501"]  # ebenfalls Testdaten mit langen Fließtexten

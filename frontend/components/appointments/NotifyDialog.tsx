@@ -57,8 +57,16 @@ export function NotifyDialog({
           <Button variant="secondary" onClick={onCancel} disabled={busy}>
             Abbrechen
           </Button>
-          <Button variant={target === "abgelehnt" ? "danger" : "accent"} onClick={confirm} disabled={busy || preview.loading}>
-            {busy ? "Wird gespeichert …" : notify ? `${ACTION_LABELS[target]} und Kunden benachrichtigen` : ACTION_LABELS[target]}
+          <Button
+            variant={target === "abgelehnt" ? "danger" : "accent"}
+            onClick={confirm}
+            disabled={busy || preview.loading}
+          >
+            {busy
+              ? "Wird gespeichert …"
+              : notify
+                ? `${ACTION_LABELS[target]} und Kunden benachrichtigen`
+                : ACTION_LABELS[target]}
           </Button>
         </>
       }
@@ -74,7 +82,8 @@ export function NotifyDialog({
                 Kunden per E-Mail benachrichtigen an <strong>{preview.data.recipient}</strong>
                 {preview.data.mode === "demo" && (
                   <span className="block text-xs text-amber-700">
-                    Simulationsmodus: Es ist noch kein E-Mail-Dienst eingerichtet. Der Versand wird nur simuliert und protokolliert.
+                    Simulationsmodus: Es ist noch kein E-Mail-Dienst eingerichtet. Der Versand wird nur simuliert und
+                    protokolliert.
                   </span>
                 )}
               </span>

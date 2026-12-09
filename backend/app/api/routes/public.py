@@ -64,19 +64,27 @@ CHANGEABLE = frozenset({AppointmentStatus.OFFEN, AppointmentStatus.VORGESCHLAGEN
 
 
 class AppointmentStatusQuery(BaseModel):
+    """Abfrage der Statusseite: Vorgangsnummer und Telefonnummer müssen zusammenpassen."""
+
     reference_code: str = Field(min_length=3, max_length=16)
     phone: str = Field(min_length=1, max_length=40)  # Prüfung über normalize_phone -> einheitliche 404
 
 
 class AppointmentCancel(AppointmentStatusQuery):
+    """Absage durch den Kunden, optional mit Grund."""
+
     reason: str | None = Field(default=None, max_length=500)
 
 
 class AppointmentChangeRequest(AppointmentStatusQuery):
+    """Wunsch des Kunden nach einem anderen Termin (Freitext)."""
+
     wish: str = Field(min_length=2, max_length=500)
 
 
 class AppointmentStatusInfo(BaseModel):
+    """Was die Statusseite über einen Termin zeigt (ohne interne Notizen)."""
+
     reference_code: str
     service_type: str
     status: AppointmentStatus
@@ -87,6 +95,8 @@ class AppointmentStatusInfo(BaseModel):
 
 
 class PublicActionResult(BaseModel):
+    """Antwort auf Absage oder Änderungswunsch: Meldung für den Kunden und neuer Stand."""
+
     message: str
     appointment: AppointmentStatusInfo
 

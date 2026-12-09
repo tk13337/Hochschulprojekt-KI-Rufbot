@@ -57,7 +57,12 @@ export default function AppointmentsPage() {
       <Card>
         <div className="mb-4 flex flex-wrap gap-2" role="tablist" aria-label="Nach Status filtern">
           {[["", "Alle"], ...Object.entries(APPOINTMENT_STATUS).map(([k, v]) => [k, v.label])].map(([value, label]) => (
-            <Button key={value} size="sm" variant={status === value ? "primary" : "secondary"} onClick={() => setStatus(value)}>
+            <Button
+              key={value}
+              size="sm"
+              variant={status === value ? "primary" : "secondary"}
+              onClick={() => setStatus(value)}
+            >
               {label}
             </Button>
           ))}
@@ -168,7 +173,8 @@ function AppointmentDetail({ id, onClose, onChanged }: { id: number; onClose: ()
 
   // Bestätigte Termine nur verschieben, wenn der Kunde es gewünscht hat (danach wieder „Vorgeschlagen“)
   const canChangeSlot =
-    a && (a.status === "offen" || a.status === "vorgeschlagen" || (a.status === "bestaetigt" && Boolean(a.change_request)));
+    a &&
+    (a.status === "offen" || a.status === "vorgeschlagen" || (a.status === "bestaetigt" && Boolean(a.change_request)));
 
   return (
     <Modal
@@ -215,8 +221,9 @@ function AppointmentDetail({ id, onClose, onChanged }: { id: number; onClose: ()
             <Alert tone="warning" title="Kunde wünscht einen anderen Termin">
               <p>„{a.change_request}“</p>
               <p className="mt-1 text-xs">
-                Eingegangen {a.change_requested_at ? formatDateTime(a.change_requested_at) : ""} über die Statusseite. Wählen Sie
-                unten ein neues Zeitfenster – der Termin wird dann wieder zum Vorschlag und kann wie gewohnt bestätigt werden.
+                Eingegangen {a.change_requested_at ? formatDateTime(a.change_requested_at) : ""} über die Statusseite.
+                Wählen Sie unten ein neues Zeitfenster – der Termin wird dann wieder zum Vorschlag und kann wie gewohnt
+                bestätigt werden.
               </p>
               <Button
                 size="sm"
@@ -270,7 +277,8 @@ function AppointmentDetail({ id, onClose, onChanged }: { id: number; onClose: ()
             <p className="sm:col-span-2">
               <span className="text-navy-700">Zeitfenster: </span>
               {formatSlot(a.requested_start, a.requested_end)}
-              {a.calendar_event && ` (Kalender: ${a.calendar_event.status === "bestaetigt" ? "bestätigt" : "reserviert"})`}
+              {a.calendar_event &&
+                ` (Kalender: ${a.calendar_event.status === "bestaetigt" ? "bestätigt" : "reserviert"})`}
             </p>
             <p className="sm:col-span-2">
               <span className="text-navy-700">Notizen: </span>
@@ -330,7 +338,9 @@ function SlotPicker({
 
   return (
     <div className="rounded-lg border border-navy-100 p-4">
-      <h3 className="mb-3 text-sm font-semibold text-navy-900">{current ? "Zeitfenster ändern" : "Zeitfenster vorschlagen"}</h3>
+      <h3 className="mb-3 text-sm font-semibold text-navy-900">
+        {current ? "Zeitfenster ändern" : "Zeitfenster vorschlagen"}
+      </h3>
       <div className="mb-3 flex flex-wrap items-end gap-3">
         <Field label="Freie Termine ab">
           <input type="date" className={inputClass} value={from} onChange={(e) => setFrom(e.target.value)} />
@@ -350,7 +360,12 @@ function SlotPicker({
       )}
       <div className="mt-4 flex flex-wrap items-end gap-3 border-t border-navy-100 pt-3">
         <Field label="Oder Zeitpunkt manuell (Dauer laut Einstellungen)">
-          <input type="datetime-local" className={inputClass} value={manual} onChange={(e) => setManual(e.target.value)} />
+          <input
+            type="datetime-local"
+            className={inputClass}
+            value={manual}
+            onChange={(e) => setManual(e.target.value)}
+          />
         </Field>
         <Button size="sm" disabled={!manual} onClick={() => onPick(manual, notify)}>
           Übernehmen
@@ -366,7 +381,15 @@ function SlotPicker({
   );
 }
 
-function AppointmentForm({ existing, onClose, onSaved }: { existing?: Appointment; onClose: () => void; onSaved: () => void }) {
+function AppointmentForm({
+  existing,
+  onClose,
+  onSaved,
+}: {
+  existing?: Appointment;
+  onClose: () => void;
+  onSaved: () => void;
+}) {
   const [form, setForm] = useState({
     customer_name: existing?.customer_name ?? "",
     customer_phone: existing?.customer_phone ?? "",
@@ -377,7 +400,8 @@ function AppointmentForm({ existing, onClose, onSaved }: { existing?: Appointmen
     staff_note: existing?.staff_note ?? "",
   });
   const [error, setError] = useState<string | null>(null);
-  const set = (key: keyof typeof form) => (e: { target: { value: string } }) => setForm({ ...form, [key]: e.target.value });
+  const set = (key: keyof typeof form) => (e: { target: { value: string } }) =>
+    setForm({ ...form, [key]: e.target.value });
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -428,10 +452,21 @@ function AppointmentForm({ existing, onClose, onSaved }: { existing?: Appointmen
           <input type="email" className={inputClass} value={form.customer_email} onChange={set("customer_email")} />
         </Field>
         <Field label="Leistung *">
-          <input required className={inputClass} placeholder="z. B. Inspektion" value={form.service_type} onChange={set("service_type")} />
+          <input
+            required
+            className={inputClass}
+            placeholder="z. B. Inspektion"
+            value={form.service_type}
+            onChange={set("service_type")}
+          />
         </Field>
         <Field label="Wunschzeitraum">
-          <input className={inputClass} placeholder="z. B. nächste Woche vormittags" value={form.preferred_period} onChange={set("preferred_period")} />
+          <input
+            className={inputClass}
+            placeholder="z. B. nächste Woche vormittags"
+            value={form.preferred_period}
+            onChange={set("preferred_period")}
+          />
         </Field>
         <Field label="Notizen (Fahrzeug, Problem …)">
           <textarea className={inputClass} rows={2} value={form.notes} onChange={set("notes")} />
@@ -441,7 +476,9 @@ function AppointmentForm({ existing, onClose, onSaved }: { existing?: Appointmen
             <textarea className={inputClass} rows={2} value={form.staff_note} onChange={set("staff_note")} />
           </Field>
         )}
-        {!existing && <p className="text-xs text-navy-700">Das Zeitfenster wählen Sie nach dem Speichern in der Detailansicht.</p>}
+        {!existing && (
+          <p className="text-xs text-navy-700">Das Zeitfenster wählen Sie nach dem Speichern in der Detailansicht.</p>
+        )}
         {error && <Alert>{error}</Alert>}
       </form>
     </Modal>

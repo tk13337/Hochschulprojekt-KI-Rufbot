@@ -36,9 +36,7 @@ export function ActivityTimeline({
   id: number;
   refreshKey?: string;
 }) {
-  const { data, error, reload } = useApi<ActivityEntry[]>(
-    `/api/activity/${kind}/${id}`,
-  );
+  const { data, error, reload } = useApi<ActivityEntry[]>(`/api/activity/${kind}/${id}`);
 
   useEffect(() => {
     if (refreshKey) void reload();
@@ -49,9 +47,7 @@ export function ActivityTimeline({
       <h3 className="mb-3 text-sm font-semibold text-navy-900">Verlauf</h3>
       {error && <p className="text-xs text-red-700">{error}</p>}
       {data && data.length === 0 && (
-        <p className="text-xs text-navy-700">
-          Noch keine Einträge (Vorgänge vor Einführung des Verlaufs).
-        </p>
+        <p className="text-xs text-navy-700">Noch keine Einträge (Vorgänge vor Einführung des Verlaufs).</p>
       )}
       {data && data.length > 0 && (
         <ol className="relative space-y-3 before:absolute before:bottom-2 before:left-[0.9rem] before:top-2 before:w-px before:bg-navy-100">

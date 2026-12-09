@@ -1,3 +1,5 @@
+"""Ein- und Ausgabeformate für Rückrufwünsche."""
+
 from datetime import datetime
 
 from pydantic import BaseModel, Field
@@ -7,6 +9,8 @@ from app.schemas.common import Name, ORMModel, PhoneNumber
 
 
 class CallbackCreate(BaseModel):
+    """Neuer Rückrufwunsch; Telefonnummer wird geprüft und vereinheitlicht."""
+
     name: Name
     phone: PhoneNumber
     reason: str = Field(min_length=2, max_length=2000)
@@ -15,6 +19,8 @@ class CallbackCreate(BaseModel):
 
 
 class CallbackUpdate(BaseModel):
+    """Änderbare Angaben und Status (nur gesetzte Felder werden übernommen)."""
+
     name: Name | None = None
     phone: PhoneNumber | None = None
     reason: str | None = Field(default=None, min_length=2, max_length=2000)
@@ -24,6 +30,8 @@ class CallbackUpdate(BaseModel):
 
 
 class CallbackRead(ORMModel):
+    """Rückrufwunsch mit Status und Zeitstempeln."""
+
     id: int
     conversation_id: int | None
     name: str

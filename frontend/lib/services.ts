@@ -32,13 +32,23 @@ export interface ServiceDefinition {
 
 export const SERVICE_CATALOG: ServiceDefinition[] = [
   { slug: "inspektion", name: "Inspektion", kind: "inspektion", prefixes: ["Inspektion"] },
-  { slug: "reifen", name: "Reifenwechsel & Einlagerung", kind: "reifen", prefixes: ["Reifenwechsel", "Reifeneinlagerung"] },
+  {
+    slug: "reifen",
+    name: "Reifenwechsel & Einlagerung",
+    kind: "reifen",
+    prefixes: ["Reifenwechsel", "Reifeneinlagerung"],
+  },
   { slug: "hauptuntersuchung", name: "Hauptuntersuchung (HU/TÜV)", kind: "hu", prefixes: ["Hauptuntersuchung"] },
   { slug: "bremsen", name: "Bremsenservice", kind: "bremsen", prefixes: ["Bremsen"] },
   { slug: "klimaservice", name: "Klimaservice", kind: "klima", prefixes: ["Klimaservice"] },
   { slug: "oelwechsel", name: "Ölwechsel", kind: "oel", prefixes: ["Ölwechsel"] },
   { slug: "batterie", name: "Batterie-Check & -Wechsel", kind: "batterie", prefixes: ["Batterie"] },
-  { slug: "elektro-hybrid", name: "Elektro- & Hybridfahrzeuge", kind: "elektro", prefixes: ["Elektro- und Hybridfahrzeuge"] },
+  {
+    slug: "elektro-hybrid",
+    name: "Elektro- & Hybridfahrzeuge",
+    kind: "elektro",
+    prefixes: ["Elektro- und Hybridfahrzeuge"],
+  },
   { slug: "unfallschaden", name: "Unfallschaden", kind: "unfall", prefixes: ["Unfallschaden"] },
   { slug: "hol-und-bringservice", name: "Hol- & Bringservice", kind: "holbring", prefixes: ["Hol- und Bringservice"] },
 ];

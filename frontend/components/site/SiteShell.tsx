@@ -99,7 +99,9 @@ export function Logo({ name, light = false }: { name: string; light?: boolean })
         <span className={`block font-display text-base font-bold ${light ? "text-white" : "text-navy-900"}`}>
           {name.replace(/ Kfz-Service$/, "")}
         </span>
-        <span className={`block whitespace-nowrap text-[11px] uppercase tracking-[0.14em] ${light ? "text-navy-100" : "text-navy-700"}`}>
+        <span
+          className={`block whitespace-nowrap text-[11px] uppercase tracking-[0.14em] ${light ? "text-navy-100" : "text-navy-700"}`}
+        >
           Kfz-Service · Flensburg
         </span>
       </span>
@@ -128,7 +130,9 @@ export function SiteHeader({ name }: { name: string }) {
               href={n.href}
               aria-current={isActive(pathname, n.href) ? "page" : undefined}
               className={`whitespace-nowrap rounded-lg px-3 py-2 font-medium transition-colors ${
-                isActive(pathname, n.href) ? "bg-navy-50 text-bordeaux-700" : "text-navy-800 hover:bg-navy-50 hover:text-navy-900"
+                isActive(pathname, n.href)
+                  ? "bg-navy-50 text-bordeaux-700"
+                  : "text-navy-800 hover:bg-navy-50 hover:text-navy-900"
               }`}
             >
               {n.label}
@@ -165,7 +169,11 @@ export function SiteHeader({ name }: { name: string }) {
         </div>
       </div>
       {menuOpen && (
-        <nav id="mobile-nav" aria-label="Mobile Navigation" className="border-t border-navy-100 bg-white px-4 pb-4 lg:hidden">
+        <nav
+          id="mobile-nav"
+          aria-label="Mobile Navigation"
+          className="border-t border-navy-100 bg-white px-4 pb-4 lg:hidden"
+        >
           {NAV.map((n) => (
             <Link
               key={n.href}
@@ -210,7 +218,9 @@ export function OpeningHoursTable({ hours, dark = false }: { hours: PublicCompan
           return (
             <tr key={key} className={dark ? "" : "border-b border-navy-100 last:border-0"}>
               <td className={`py-1.5 ${dark ? "text-navy-100" : "text-navy-700"}`}>{label}</td>
-              <td className={`py-1.5 text-right font-medium ${ranges.length ? "" : dark ? "text-navy-100/70" : "text-navy-700/70"}`}>
+              <td
+                className={`py-1.5 text-right font-medium ${ranges.length ? "" : dark ? "text-navy-100/70" : "text-navy-700/70"}`}
+              >
                 {ranges.length ? ranges.map(([a, b]) => `${a}–${b} Uhr`).join(", ") : "geschlossen"}
               </td>
             </tr>
@@ -258,9 +268,7 @@ function SiteFooter({ site }: { site: SiteData }) {
       </div>
       <div className="border-t border-navy-800">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 pb-28 pt-6 text-xs sm:px-8">
-          <p>
-            © {company.name} · Freie Kfz-Meisterwerkstatt in Flensburg
-          </p>
+          <p>© {company.name} · Freie Kfz-Meisterwerkstatt in Flensburg</p>
           <div className="flex flex-wrap items-center gap-4">
             <Link href="/impressum" className="hover:text-white">
               Impressum

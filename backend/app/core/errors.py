@@ -12,6 +12,8 @@ class DomainError(Exception):
 
 
 class NotFoundError(DomainError):
+    """Gesuchter Datensatz existiert nicht (HTTP 404)."""
+
     status_code = 404
 
 
@@ -22,4 +24,6 @@ class ConflictError(DomainError):
 
 
 class InvalidStatusTransitionError(DomainError):
+    """Statuswechsel ist fachlich nicht erlaubt, z. B. „erledigt“ → „offen“ (HTTP 409)."""
+
     status_code = 409

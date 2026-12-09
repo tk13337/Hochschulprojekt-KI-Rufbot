@@ -10,6 +10,7 @@ COMPANY_ID = 1
 
 
 def get_company(db: Session) -> CompanySettings:
+    """Die Firmendaten. Wirft ``NotFoundError``, solange keine angelegt sind."""
     company = db.get(CompanySettings, COMPANY_ID)
     if company is None:
         raise NotFoundError("Es sind noch keine Unternehmensdaten hinterlegt.")
@@ -17,6 +18,7 @@ def get_company(db: Session) -> CompanySettings:
 
 
 def update_company(db: Session, data: CompanySettingsUpdate) -> CompanySettings:
+    """Speichert die Firmendaten (legt sie beim ersten Mal an)."""
     company = db.get(CompanySettings, COMPANY_ID)
     if company is None:
         company = CompanySettings(id=COMPANY_ID, name=data.name)

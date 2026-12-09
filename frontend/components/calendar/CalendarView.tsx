@@ -1,4 +1,8 @@
-﻿"use client";
+"use client";
+
+/**
+ * Kalender-Wochenansicht: Termine, Sperrzeiten und freie Zeitfenster; Sperrzeiten anlegen und entfernen.
+ */
 
 import { type FormEvent, useState } from "react";
 
@@ -15,7 +19,9 @@ export function CalendarView() {
   const [start, setStart] = useState(() => new Date());
   const from = isoDate(start);
   const to = isoDate(addDays(start, 7));
-  const events = useApi<CalendarEvent[]>(`/api/calendar/events${query({ start: `${from}T00:00:00`, end: `${to}T00:00:00` })}`);
+  const events = useApi<CalendarEvent[]>(
+    `/api/calendar/events${query({ start: `${from}T00:00:00`, end: `${to}T00:00:00` })}`,
+  );
   const free = useApi<TimeSlot[]>(`/api/calendar/availability${query({ date_from: from, days: 7, limit: 500 })}`);
   const [blocking, setBlocking] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -77,8 +83,16 @@ export function CalendarView() {
                           <span className="font-medium">
                             {formatTime(ev.start)}–{formatTime(ev.end)}
                           </span>
-                          <Badge tone={ev.event_type === "blocker" ? "neutral" : ev.status === "bestaetigt" ? "success" : "info"}>
-                            {ev.event_type === "blocker" ? "Sperrzeit" : ev.status === "bestaetigt" ? "bestätigt" : "reserviert"}
+                          <Badge
+                            tone={
+                              ev.event_type === "blocker" ? "neutral" : ev.status === "bestaetigt" ? "success" : "info"
+                            }
+                          >
+                            {ev.event_type === "blocker"
+                              ? "Sperrzeit"
+                              : ev.status === "bestaetigt"
+                                ? "bestätigt"
+                                : "reserviert"}
                           </Badge>
                         </div>
                         <p className="mt-1 text-navy-800">{ev.title}</p>
@@ -92,7 +106,9 @@ export function CalendarView() {
                   </ul>
                 )}
                 <p className="mt-3 border-t border-navy-100 pt-2 text-xs text-navy-700">
-                  {dayFree.length > 0 ? `${dayFree.length} freie Zeitfenster` : "Keine freien Zeitfenster (geschlossen oder ausgebucht)"}
+                  {dayFree.length > 0
+                    ? `${dayFree.length} freie Zeitfenster`
+                    : "Keine freien Zeitfenster (geschlossen oder ausgebucht)"}
                 </p>
               </Card>
             );
@@ -144,21 +160,44 @@ function BlockerForm({ onClose, onSaved }: { onClose: () => void; onSaved: () =>
     >
       <form id="blocker-form" onSubmit={submit} className="space-y-3">
         <Field label="Titel *">
-          <input required className={inputClass} placeholder="z. B. Betriebsversammlung" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
+          <input
+            required
+            className={inputClass}
+            placeholder="z. B. Betriebsversammlung"
+            value={form.title}
+            onChange={(e) => setForm({ ...form, title: e.target.value })}
+          />
         </Field>
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Beginn *">
-            <input required type="datetime-local" className={inputClass} value={form.start} onChange={(e) => setForm({ ...form, start: e.target.value })} />
+            <input
+              required
+              type="datetime-local"
+              className={inputClass}
+              value={form.start}
+              onChange={(e) => setForm({ ...form, start: e.target.value })}
+            />
           </Field>
           <Field label="Ende *">
-            <input required type="datetime-local" className={inputClass} value={form.end} onChange={(e) => setForm({ ...form, end: e.target.value })} />
+            <input
+              required
+              type="datetime-local"
+              className={inputClass}
+              value={form.end}
+              onChange={(e) => setForm({ ...form, end: e.target.value })}
+            />
           </Field>
         </div>
         <Field label="Notiz">
-          <input className={inputClass} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
+          <input
+            className={inputClass}
+            value={form.notes}
+            onChange={(e) => setForm({ ...form, notes: e.target.value })}
+          />
         </Field>
         <p className="text-xs text-navy-700">
-          Öffnungszeiten ({WEEKDAYS.length} Wochentage) werden unter Einstellungen gepflegt. Überschneidet sich die Sperrzeit mit einem Termin, wird sie abgelehnt.
+          Öffnungszeiten ({WEEKDAYS.length} Wochentage) werden unter Einstellungen gepflegt. Überschneidet sich die
+          Sperrzeit mit einem Termin, wird sie abgelehnt.
         </p>
         {error && <Alert>{error}</Alert>}
       </form>

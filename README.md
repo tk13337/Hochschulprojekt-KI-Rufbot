@@ -1,0 +1,145 @@
+# KI-Rufbot – KI-Telefonassistent für Kfz-Werkstätten
+
+Software-Projekt an der Hochschule Flensburg, WS 2026/27 (Prof. Kai Petersen).
+Beispielbetrieb: das fiktive Unternehmen **NordWerk Kfz-Service**.
+
+Der KI-Rufbot nimmt Anrufe und Sprachanfragen entgegen: Er beantwortet Fragen aus einer Wissensbasis,
+nimmt Terminanfragen mit freiem Zeitfenster auf und erfasst Rückrufwünsche. Mitarbeitende bearbeiten
+alles im Dashboard. Kundinnen und Kunden sehen den Status ihres Termins auf einer eigenen Statusseite.
+
+| | Online-Version |
+|---|---|
+| Webseite und Dashboard | https://ki-rufbot.vercel.app |
+| Backend (REST-API) | https://ki-rufbot-backend.vercel.app (Health-Check: `/api/health`) |
+| Datenbank | Neon PostgreSQL (Frankfurt) |
+
+Zugangsdaten für das Dashboard gibt das Team auf Anfrage heraus; sie stehen nicht im Repository.
+
+---
+
+## Funktionen
+
+**Für Anrufende (Webseite und Sprach-KI)**
+- Gespräch mit der Sprach-KI im Browser (ElevenLabs), erst nach dem Hinweis, dass eine KI antwortet
+- Antworten zu Öffnungszeiten, Leistungen, Preisen, Anfahrt usw. aus der Wissensbasis
+- Terminanfrage mit freiem Zeitfenster aus dem Kalender, Rückrufwunsch
+- Termin-Statusseite: Status einsehen, Termin absagen, anderen Termin wünschen
+- E-Mails bei Bestätigung, Absage, neuem Vorschlag und Erinnerung am Vortag (Brevo)
+
+**Für Mitarbeitende (Dashboard)**
+- Übersicht mit Kennzahlen, Gespräche mit Zusammenfassung, Terminanfragen, Rückrufwünsche, Kalender
+- Suche (Strg+K) über Kunden, Telefonnummern und Vorgangsnummern; Kundenhistorie je Telefonnummer
+- Verlauf „wer hat was wann“ an jeder Terminanfrage und jedem Rückrufwunsch
+- Live-Hinweise bei neuen Anfragen (optional mit Ton und Desktop-Benachrichtigung)
+- Tagesplan zum Ausdrucken, Statistik, CSV-Export für Excel
+- Wissensbasis pflegen, Firmendaten und Öffnungszeiten, Benutzerverwaltung (nur Admin)
+
+**Datenschutz und Sicherheit**
+- Automatische Löschung nach Frist, Kennzeichnung von KI-Gesprächen
+- Passwörter gehasht, Anmeldung per Token, Bremse gegen Passwort-Raten, CSV-Formelschutz
+- API-Schlüssel der Sprach-KI nur im Backend, nie im Browser
+
+---
+
+## Aufbau
+
+```
+Browser ──► Frontend (Next.js, Vercel) ──► Backend (FastAPI, Vercel) ──► PostgreSQL (Neon)
+   │                                          ▲     │
+   └── Sprachgespräch ──► ElevenLabs ─────────┘     └──► Brevo (E-Mail)
+                          (ruft Backend-Tools auf)
+```
+
+| Ordner | Inhalt |
+|---|---|
+| `backend/app/api/routes/` | REST-Endpunkte (eine Datei je Fachbereich) |
+| `backend/app/services/` | Fachlogik (Termine, Rückrufe, Kalender, Suche, Verlauf, Statistik …) |
+| `backend/app/models/`, `schemas/` | Datenbankmodelle (SQLAlchemy) und Ein-/Ausgabeformate (Pydantic) |
+| `backend/app/voice/` | Anbindung der Sprach-KI und die Tools, die der Bot im Gespräch aufruft |
+| `backend/app/notifications/` | E-Mail-Versand und Vorlagen |
+| `backend/migrations/` | Datenbank-Migrationen (Alembic) |
+| `backend/tests/` | Unit-, Komponenten- und Akzeptanztests (pytest) |
+| `frontend/app/` | Seiten: Webseite `(site)/`, `login/`, `dashboard/*` |
+| `frontend/components/` | Bausteine, nach Fachbereich gruppiert |
+| `frontend/tests/`, `frontend/e2e/` | Vitest-Tests und Browser-Tests (Playwright) |
+| `voice-agent/` | Systemprompt und Tool-Konfiguration der Sprach-KI |
+| `docs/` | Anforderungen, Bereitstellung, Coding-Guidelines, Testprotokolle |
+| `scripts/` | Einrichtung und Migration der Online-Datenbank |
+
+---
+
+## Lokal starten
+
+Voraussetzungen: **Python 3.12+**, **Node.js 20+**, Git. Windows-Befehle (PowerShell).
+
+### 1. Backend
+
+```powershell
+cd backend
+python -m venv .venv
+.\.venv\Scripts\pip install -r requirements-dev.txt
+copy ..\.env.example ..\.env       # danach Werte in .env eintragen (JWT_SECRET usw.)
+.\.venv\Scripts\python -m alembic upgrade head
+.\.venv\Scripts\python -m app.seed  # Testdaten NordWerk + Admin-Konto
+.\.venv\Scripts\python -m uvicorn app.main:app --reload
+```
+
+- Ohne `DATABASE_URL` wird eine lokale SQLite-Datei verwendet.
+- Ist `ADMIN_PASSWORD` leer, erzeugt das Seeding ein Zufallspasswort und speichert es in
+  `backend/.local_admin_password.txt` (nicht im Git).
+- API-Dokumentation: http://localhost:8000/docs
+- Ohne ElevenLabs- und Brevo-Schlüssel läuft alles im Demo-Modus: E-Mails werden nur simuliert.
+
+### 2. Frontend
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Öffnet http://localhost:3000. Das Backend wird unter http://localhost:8000 erwartet
+(anders: `NEXT_PUBLIC_API_URL` in `frontend/.env.local`, Vorlage `frontend/.env.example`).
+
+---
+
+## Tests und Prüfungen
+
+| Befehl (im jeweiligen Ordner) | Was geprüft wird |
+|---|---|
+| `.\.venv\Scripts\python -m pytest` (backend) | Unit-, Komponenten- und Akzeptanztests des Backends |
+| `.\.venv\Scripts\ruff check .` (backend) | Coding-Standard Python |
+| `npm test` (frontend) | Unit- und Komponententests (Vitest) |
+| `npm run lint`, `npm run typecheck` (frontend) | ESLint und TypeScript |
+| `npm run e2e` (frontend) | Browser-Tests mit eigenem Backend und frischer Testdatenbank (Ports 8100/3100) |
+
+Die Tests verschicken keine echten E-Mails und rufen keine kostenpflichtigen Dienste auf.
+Bei jedem Push laufen Lint und Tests automatisch über GitHub Actions (`.github/workflows/ci.yml`).
+
+---
+
+## Online-Bereitstellung
+
+Siehe [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Kurz:
+
+1. Bei Änderungen am Datenmodell zuerst die Online-Datenbank migrieren:
+   `powershell -ExecutionPolicy Bypass -File scripts\migrate_remote_db.ps1`
+2. Danach Backend, dann Frontend deployen (`npx vercel deploy --prod` im jeweiligen Ordner).
+
+Die Reihenfolge ist wichtig: Neuer Backend-Code erwartet die neuen Tabellen.
+
+---
+
+## Dokumentation
+
+| Dokument | Inhalt |
+|---|---|
+| [docs/requirements/PROFESSOR_REQUIREMENTS.md](docs/requirements/PROFESSOR_REQUIREMENTS.md) | Anforderungen aus der Aufgabenstellung |
+| [docs/CODING_GUIDELINES.md](docs/CODING_GUIDELINES.md) | Coding-Standards und ihre Begründung |
+| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Online-Bereitstellung (Vercel + Neon) |
+| [docs/testing/MANUAL_TEST_LOG.md](docs/testing/MANUAL_TEST_LOG.md) | Manuelle Tests mit Ergebnis |
+| [docs/testing/DEFECT_LOG.md](docs/testing/DEFECT_LOG.md) | Gefundene Fehler, Ursache und Behebung |
+
+## Team
+
+Tom, Mohammad, Akram – Hochschule Flensburg, WS 2026/27.

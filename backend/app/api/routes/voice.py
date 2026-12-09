@@ -31,11 +31,15 @@ session_limiter = RateLimiter(max_calls=10, window_seconds=3600)
 
 
 class VoiceStatus(BaseModel):
+    """Ob eine Sprach-KI eingerichtet ist und welche."""
+
     provider: str
     configured: bool
 
 
 class VoiceSessionResponse(BaseModel):
+    """Start eines Sprachgesprächs: Gesprächs-ID, Token für die Bot-Tools und Zugang für den Browser."""
+
     conversation_id: int
     voice_token: str
     provider: str
@@ -60,6 +64,7 @@ def client_ip(request: Request) -> str:
 
 @router.post("/session", response_model=VoiceSessionResponse, status_code=status.HTTP_201_CREATED)
 def start_session(request: Request, db: DbSession) -> VoiceSessionResponse:
+    """Startet ein Sprachgespräch im Browser. Begrenzt pro IP-Adresse; ohne eingerichtete KI HTTP 503."""
     if not session_limiter.allow(client_ip(request)):
         raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "Zu viele Gespräche. Bitte später erneut versuchen.")
 
@@ -81,6 +86,8 @@ def start_session(request: Request, db: DbSession) -> VoiceSessionResponse:
 
 
 class EndSessionRequest(BaseModel):
+    """Gesprächsende, optional mit dem Gesprächsverlauf aus dem Browser."""
+
     transcript: str | None = Field(default=None, max_length=50_000)
 
 

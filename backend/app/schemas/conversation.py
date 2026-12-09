@@ -1,3 +1,5 @@
+"""Ein- und Ausgabeformate für Gespräche."""
+
 from datetime import datetime
 
 from pydantic import BaseModel, Field
@@ -21,6 +23,8 @@ class ConversationCreate(BaseModel):
 
 
 class ConversationUpdate(BaseModel):
+    """Änderbare Angaben eines Gesprächs (nur gesetzte Felder werden übernommen)."""
+
     status: ConversationStatus | None = None
     category: ConversationCategory | None = None
     caller_name: str | None = Field(default=None, max_length=120)
@@ -31,6 +35,8 @@ class ConversationUpdate(BaseModel):
 
 
 class ConversationListItem(ORMModel):
+    """Gespräch in der Liste (ohne Verlauf)."""
+
     id: int
     channel: ConversationChannel
     status: ConversationStatus
@@ -44,6 +50,8 @@ class ConversationListItem(ORMModel):
 
 
 class ConversationRead(ConversationListItem):
+    """Gespräch mit Verlauf und daraus entstandenen Terminanfragen und Rückrufwünschen."""
+
     next_steps: str | None
     transcript: str | None
     appointment_requests: list[AppointmentRead]

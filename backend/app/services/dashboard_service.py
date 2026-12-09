@@ -24,6 +24,7 @@ def _count(db: Session, stmt) -> int:
 
 
 def get_stats(db: Session, now: datetime | None = None, activity_limit: int = 10) -> DashboardStats:
+    """Kennzahlen der Übersicht und die letzten ``activity_limit`` Aktivitäten."""
     now = now or now_local()
     close_stale_conversations(db, now)
     today_start = datetime.combine(now.date(), time.min)

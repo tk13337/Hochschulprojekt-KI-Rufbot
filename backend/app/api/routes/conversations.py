@@ -1,3 +1,5 @@
+"""Gespräche (Sprach-KI und manuell erfasste Telefonate) anzeigen, erfassen, bearbeiten, löschen."""
+
 from fastapi import APIRouter, status
 
 from app.api.deps import CurrentUser, DbSession
@@ -21,24 +23,29 @@ def list_conversations(
     status: ConversationStatus | None = None,
     q: str | None = None,
 ):
+    """Gesprächsliste mit Filter nach Kategorie, Status und Suchbegriff."""
     return conversation_service.list_conversations(db, category=category, status=status, q=q)
 
 
 @router.post("", response_model=ConversationRead, status_code=status.HTTP_201_CREATED)
 def create_conversation(data: ConversationCreate, db: DbSession, _: CurrentUser):
+    """Erfasst ein Gespräch manuell (Kanal „manuell“)."""
     return conversation_service.create_conversation(db, data)
 
 
 @router.get("/{conversation_id}", response_model=ConversationRead)
 def get_conversation(conversation_id: int, db: DbSession, _: CurrentUser):
+    """Ein Gespräch mit Zusammenfassung, Verlauf und daraus entstandenen Anfragen."""
     return conversation_service.get_conversation(db, conversation_id)
 
 
 @router.patch("/{conversation_id}", response_model=ConversationRead)
 def update_conversation(conversation_id: int, data: ConversationUpdate, db: DbSession, _: CurrentUser):
+    """Ändert Status, Kategorie, Anrufer oder Zusammenfassung."""
     return conversation_service.update_conversation(db, conversation_id, data)
 
 
 @router.delete("/{conversation_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_conversation(conversation_id: int, db: DbSession, _: CurrentUser) -> None:
+    """Löscht ein Gespräch."""
     conversation_service.delete_conversation(db, conversation_id)

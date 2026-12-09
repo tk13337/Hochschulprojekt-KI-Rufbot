@@ -248,12 +248,22 @@ function VoiceDemoInner({ compact = false, onActiveChange }: VoiceDemoProps) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         {!compact && <h2 className="text-lg font-semibold text-navy-900">Sprachgespräch</h2>}
         <div className="flex flex-wrap gap-2" aria-live="polite">
-          <Badge tone={connected ? "success" : conversation.status === "connecting" || phase === "preparing" ? "info" : "neutral"}>
+          <Badge
+            tone={
+              connected ? "success" : conversation.status === "connecting" || phase === "preparing" ? "info" : "neutral"
+            }
+          >
             Verbindung:{" "}
-            {connected ? "verbunden" : conversation.status === "connecting" || phase === "preparing" ? "wird aufgebaut …" : "getrennt"}
+            {connected
+              ? "verbunden"
+              : conversation.status === "connecting" || phase === "preparing"
+                ? "wird aufgebaut …"
+                : "getrennt"}
           </Badge>
           {connected && (
-            <Badge tone={conversation.isSpeaking ? "accent" : "info"}>{conversation.isSpeaking ? "Bot spricht" : "Bot hört zu"}</Badge>
+            <Badge tone={conversation.isSpeaking ? "accent" : "info"}>
+              {conversation.isSpeaking ? "Bot spricht" : "Bot hört zu"}
+            </Badge>
           )}
           {connected && conversation.isMuted && <Badge tone="warning">Mikrofon stumm</Badge>}
         </div>
@@ -266,8 +276,8 @@ function VoiceDemoInner({ compact = false, onActiveChange }: VoiceDemoProps) {
               "Unser KI-Assistent ist gerade nicht erreichbar. Bitte versuchen Sie es später erneut."
             ) : (
               <>
-                Für dieses System sind noch keine ElevenLabs-Zugangsdaten hinterlegt (Anbieter: {voiceStatus?.provider}).
-                Das Dashboard ist trotzdem voll nutzbar. Einrichtung: docs/SETUP_VOICE_AGENT.md
+                Für dieses System sind noch keine ElevenLabs-Zugangsdaten hinterlegt (Anbieter: {voiceStatus?.provider}
+                ). Das Dashboard ist trotzdem voll nutzbar. Einrichtung: docs/SETUP_VOICE_AGENT.md
               </>
             )}
           </Alert>

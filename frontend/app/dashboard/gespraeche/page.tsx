@@ -1,5 +1,10 @@
 "use client";
 
+/**
+ * Gespräche: Liste mit Filtern und Suche, Detailansicht mit Zusammenfassung und Verlauf,
+ * manuelles Erfassen von Telefonaten und CSV-Export. `?open=<id>` öffnet ein Gespräch direkt.
+ */
+
 import { type FormEvent, useState } from "react";
 
 import {
@@ -30,7 +35,9 @@ export default function ConversationsPage() {
   const [category, setCategory] = useState("");
   const [status, setStatus] = useState("");
   const [search, setSearch] = useState("");
-  const list = useApi<ConversationListItem[]>(`/api/conversations${query({ category, status, q: search })}`, { refreshMs: LIVE_REFRESH_MS });
+  const list = useApi<ConversationListItem[]>(`/api/conversations${query({ category, status, q: search })}`, {
+    refreshMs: LIVE_REFRESH_MS,
+  });
   const [openId, setOpenId] = useState<number | null>(null);
   const [creating, setCreating] = useState(false);
 
@@ -55,7 +62,12 @@ export default function ConversationsPage() {
             onChange={(e) => setSearch(e.target.value)}
             aria-label="Gespräche durchsuchen"
           />
-          <select className={inputClass} value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Kategorie">
+          <select
+            className={inputClass}
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+            aria-label="Kategorie"
+          >
             <option value="">Alle Kategorien</option>
             {Object.entries(CATEGORY_LABELS).map(([value, label]) => (
               <option key={value} value={value}>
@@ -100,9 +112,7 @@ export default function ConversationsPage() {
       </Card>
 
       <OpenFromUrl onOpen={setOpenId} />
-      {openId !== null && (
-        <ConversationDetail id={openId} onClose={() => setOpenId(null)} onChanged={list.reload} />
-      )}
+      {openId !== null && <ConversationDetail id={openId} onClose={() => setOpenId(null)} onChanged={list.reload} />}
       {creating && (
         <CreateConversation
           onClose={() => setCreating(false)}
@@ -243,7 +253,8 @@ function CreateConversation({ onClose, onCreated }: { onClose: () => void; onCre
     }
   }
 
-  const set = (key: keyof typeof form) => (e: { target: { value: string } }) => setForm({ ...form, [key]: e.target.value });
+  const set = (key: keyof typeof form) => (e: { target: { value: string } }) =>
+    setForm({ ...form, [key]: e.target.value });
 
   return (
     <Modal

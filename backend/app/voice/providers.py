@@ -25,6 +25,8 @@ class VoiceProviderError(DomainError):
 
 
 class VoiceProvider(Protocol):
+    """Schnittstelle zur Sprach-KI; so lässt sich der Anbieter austauschen."""
+
     name: str
 
     def is_configured(self) -> bool: ...
@@ -86,6 +88,8 @@ class OpenAIRealtimeProvider:
 
 
 class DisabledProvider:
+    """Platzhalter ohne Sprach-KI (Demo-Modus): Gespräche können nicht gestartet werden."""
+
     name = "demo"
 
     def is_configured(self) -> bool:
@@ -96,6 +100,7 @@ class DisabledProvider:
 
 
 def get_voice_provider(settings: Settings) -> VoiceProvider:
+    """Wählt den Anbieter aus der Konfiguration (``VOICE_PROVIDER``)."""
     if settings.voice_provider == "elevenlabs":
         return ElevenLabsProvider(settings.elevenlabs_api_key, settings.elevenlabs_agent_id)
     if settings.voice_provider == "openai":

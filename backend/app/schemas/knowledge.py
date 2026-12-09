@@ -1,3 +1,5 @@
+"""Ein- und Ausgabeformate für die Wissensbasis."""
+
 from datetime import datetime
 
 from pydantic import BaseModel, Field
@@ -7,6 +9,8 @@ from app.schemas.common import ORMModel
 
 
 class KnowledgeEntryBase(BaseModel):
+    """Gemeinsame Felder eines Wissenseintrags."""
+
     category: KnowledgeCategory
     title: str = Field(min_length=2, max_length=200)
     content: str = Field(min_length=2, max_length=5000)
@@ -15,10 +19,14 @@ class KnowledgeEntryBase(BaseModel):
 
 
 class KnowledgeEntryCreate(KnowledgeEntryBase):
+    """Neuer Wissenseintrag."""
+
     pass
 
 
 class KnowledgeEntryUpdate(BaseModel):
+    """Änderbare Felder (nur gesetzte Felder werden übernommen)."""
+
     category: KnowledgeCategory | None = None
     title: str | None = Field(default=None, min_length=2, max_length=200)
     content: str | None = Field(default=None, min_length=2, max_length=5000)
@@ -27,6 +35,8 @@ class KnowledgeEntryUpdate(BaseModel):
 
 
 class KnowledgeEntryRead(ORMModel, KnowledgeEntryBase):
+    """Gespeicherter Wissenseintrag."""
+
     id: int
     created_at: datetime
     updated_at: datetime
@@ -42,5 +52,7 @@ class PublicKnowledgeEntry(ORMModel):
 
 
 class KnowledgeSearchHit(BaseModel):
+    """Suchtreffer mit Relevanzwert."""
+
     entry: KnowledgeEntryRead
     score: float

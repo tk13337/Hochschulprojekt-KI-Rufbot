@@ -1,3 +1,8 @@
+"""Terminanfragen im Dashboard: anlegen, bearbeiten, Zeitfenster vorschlagen, Status ändern, löschen.
+
+Jede Änderung wird im Verlauf festgehalten (``activity_service``), Kundenmails über ``notification_service``.
+"""
+
 from fastapi import APIRouter, HTTPException, status
 
 from app.api.deps import CurrentUser, DbSession
@@ -42,11 +47,13 @@ def _log_mail(db, appt, mail, user) -> None:
 
 @router.get("", response_model=list[AppointmentRead])
 def list_appointments(db: DbSession, _: CurrentUser, status: AppointmentStatus | None = None):
+    """Alle Terminanfragen, neueste zuerst; optional nach Status gefiltert."""
     return appointment_service.list_appointments(db, status)
 
 
 @router.post("", response_model=AppointmentRead, status_code=status.HTTP_201_CREATED)
 def create_appointment(data: AppointmentCreate, db: DbSession, user: CurrentUser):
+    """Legt eine Terminanfrage an (mit ``requested_start`` wird das Zeitfenster direkt reserviert)."""
     appt = appointment_service.create_appointment(db, data)
     _log(db, appt.id, "Terminanfrage im Dashboard angelegt", user)
     return appt
@@ -54,11 +61,13 @@ def create_appointment(data: AppointmentCreate, db: DbSession, user: CurrentUser
 
 @router.get("/{appointment_id}", response_model=AppointmentRead)
 def get_appointment(appointment_id: int, db: DbSession, _: CurrentUser):
+    """Eine Terminanfrage mit Kalendereintrag und Benachrichtigungen. 404, wenn es sie nicht gibt."""
     return appointment_service.get_appointment(db, appointment_id)
 
 
 @router.patch("/{appointment_id}", response_model=AppointmentRead)
 def update_appointment(appointment_id: int, data: AppointmentUpdate, db: DbSession, user: CurrentUser):
+    """Ändert Kundendaten, Leistung oder Notizen und hält die geänderten Felder im Verlauf fest."""
     appt = appointment_service.update_appointment(db, appointment_id, data)
     changed = data.model_dump(exclude_unset=True)
     if changed:
@@ -106,4 +115,5 @@ def notification_preview(appointment_id: int, status: AppointmentStatus, db: DbS
 
 @router.delete("/{appointment_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_appointment(appointment_id: int, db: DbSession, _: CurrentUser) -> None:
+    """Löscht die Terminanfrage samt Kalendereintrag, Benachrichtigungen und Verlauf."""
     appointment_service.delete_appointment(db, appointment_id)

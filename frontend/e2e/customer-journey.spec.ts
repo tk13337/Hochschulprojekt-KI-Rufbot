@@ -74,7 +74,10 @@ test("E2E-02: Mitarbeiter schlägt Zeitfenster vor und bestätigt den Termin", a
   await api.dispose();
 
   await login(page);
-  await page.getByRole("link", { name: /Terminanfragen/ }).first().click();
+  await page
+    .getByRole("link", { name: /Terminanfragen/ })
+    .first()
+    .click();
   await page.getByRole("row", { name: new RegExp(CUSTOMER.name) }).click();
 
   const detail = page.getByRole("dialog", { name: /Terminanfrage #/ });
@@ -86,7 +89,10 @@ test("E2E-02: Mitarbeiter schlägt Zeitfenster vor und bestätigt den Termin", a
 
   await detail.getByRole("button", { name: "Termin bestätigen" }).click();
   const confirm = page.getByRole("dialog").last();
-  await confirm.getByRole("button", { name: /^Termin bestätigen/ }).last().click();
+  await confirm
+    .getByRole("button", { name: /^Termin bestätigen/ })
+    .last()
+    .click();
   await expect(detail.getByText("Bestätigt").first()).toBeVisible();
 });
 
@@ -118,7 +124,9 @@ test("E2E-04: Kunde sagt den Termin ab – Dashboard zeigt die Absage", async ({
 
   await login(page);
   await page.goto("/dashboard/termine");
-  await expect(page.getByRole("row", { name: new RegExp(CUSTOMER.name) }).getByText("Vom Kunden abgesagt")).toBeVisible();
+  await expect(
+    page.getByRole("row", { name: new RegExp(CUSTOMER.name) }).getByText("Vom Kunden abgesagt"),
+  ).toBeVisible();
 });
 
 test("E2E-05: Statistik zeigt die Auswertung des Zeitraums", async ({ page }) => {
@@ -264,7 +272,9 @@ test("E2E-09: Dashboard auf dem Handy – Menü, Seiten und Tab-Zähler", async 
   // Eine offene Anfrage, damit der Zähler im Tab-Titel erscheint
   const api = await apiAsStaff();
   expect(
-    (await api.post("/api/callbacks", { data: { name: "Handy Test", phone: "0461 555", reason: "Rückfrage" } })).status(),
+    (
+      await api.post("/api/callbacks", { data: { name: "Handy Test", phone: "0461 555", reason: "Rückfrage" } })
+    ).status(),
   ).toBe(201);
   await api.dispose();
 
@@ -321,7 +331,10 @@ test("E2E-10: Suche findet den Kunden, Kundenhistorie öffnet den Vorgang", asyn
 
   // Eintrag aus der Zeitleiste öffnet die Terminanfrage direkt
   const timeline = page.locator("section").filter({ has: page.getByRole("heading", { name: "Verlauf" }) });
-  await timeline.getByRole("link", { name: /Terminanfrage/ }).first().click();
+  await timeline
+    .getByRole("link", { name: /Terminanfrage/ })
+    .first()
+    .click();
   await expect(page).toHaveURL(/\/dashboard\/termine\?open=\d+/);
   await expect(page.getByRole("dialog")).toContainText(CUSTOMER.name);
 });
@@ -340,7 +353,10 @@ test("E2E-11: Live-Hinweis bei neuem Rückrufwunsch, Verlauf zeigt wer was wann"
   await api.dispose();
 
   // Seitenwechsel löst die nächste Abfrage aus (sonst alle 30 s)
-  await page.getByRole("link", { name: /Gespräche/ }).first().click();
+  await page
+    .getByRole("link", { name: /Gespräche/ })
+    .first()
+    .click();
   const toast = page.getByRole("status").filter({ hasText: "Neuer Rückrufwunsch" });
   await expect(toast).toBeVisible();
   await expect(toast).toContainText("Live Hinweis");
@@ -379,7 +395,10 @@ test("E2E-12: Tagesplan zeigt Termine des Tages und offene Rückrufe", async ({ 
   await api.dispose();
 
   await login(page);
-  await page.getByRole("link", { name: /Tagesplan/ }).first().click();
+  await page
+    .getByRole("link", { name: /Tagesplan/ })
+    .first()
+    .click();
   await expect(page.getByRole("heading", { name: "Tagesplan", level: 1 })).toBeVisible();
   await page.getByLabel("Datum").fill(iso);
   const plan = page.locator("article");

@@ -1,5 +1,9 @@
 "use client";
 
+/**
+ * Anmeldung für Mitarbeitende; leitet nach Erfolg ins Dashboard weiter.
+ */
+
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";

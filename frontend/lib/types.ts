@@ -23,14 +23,7 @@ export type ConversationChannel = "web" | "telefon" | "manuell";
 export type AppointmentStatus = "offen" | "vorgeschlagen" | "bestaetigt" | "abgelehnt" | "erledigt" | "storniert";
 export type CallbackStatus = "offen" | "in_bearbeitung" | "erledigt";
 export type KnowledgeCategory =
-  | "allgemein"
-  | "oeffnungszeiten"
-  | "leistungen"
-  | "leistungsdetails"
-  | "preise"
-  | "faq"
-  | "kontakt"
-  | "sonstiges";
+  "allgemein" | "oeffnungszeiten" | "leistungen" | "leistungsdetails" | "preise" | "faq" | "kontakt" | "sonstiges";
 
 export interface CalendarEventBrief {
   id: number;
@@ -41,11 +34,7 @@ export interface CalendarEventBrief {
 
 export type NotificationStatus = "gesendet" | "simuliert" | "fehlgeschlagen";
 export type NotificationEvent =
-  | "termin_bestaetigt"
-  | "termin_abgelehnt"
-  | "termin_geaendert"
-  | "termin_storniert"
-  | "termin_erinnerung";
+  "termin_bestaetigt" | "termin_abgelehnt" | "termin_geaendert" | "termin_storniert" | "termin_erinnerung";
 
 export interface AppointmentNotification {
   id: number;

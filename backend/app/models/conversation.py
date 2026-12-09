@@ -1,3 +1,5 @@
+"""Datenbankmodell für Gespräche."""
+
 from datetime import datetime
 from typing import TYPE_CHECKING
 

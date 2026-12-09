@@ -79,7 +79,9 @@ export function PageHero({
             </nav>
           )}
           <Eyebrow light>{eyebrow}</Eyebrow>
-          <h1 className="mt-3 font-display text-4xl font-extrabold leading-[1.1] tracking-tight sm:text-5xl">{title}</h1>
+          <h1 className="mt-3 font-display text-4xl font-extrabold leading-[1.1] tracking-tight sm:text-5xl">
+            {title}
+          </h1>
           {intro && <div className="mt-5 max-w-xl text-lg leading-relaxed text-navy-100">{intro}</div>}
         </div>
         {aside && <div className="animate-rise [animation-delay:120ms] lg:col-span-2">{aside}</div>}

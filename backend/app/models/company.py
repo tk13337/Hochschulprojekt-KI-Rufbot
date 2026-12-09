@@ -1,3 +1,5 @@
+"""Datenbankmodell für die Firmendaten (genau ein Datensatz)."""
+
 from sqlalchemy import JSON, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 

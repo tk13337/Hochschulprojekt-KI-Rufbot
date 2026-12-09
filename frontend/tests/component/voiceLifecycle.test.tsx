@@ -78,11 +78,18 @@ function jsonResponse(body: unknown, status = 200) {
 
 function stubBackend() {
   const fetchMock = vi.fn((url: string) => {
-    if (url.endsWith("/api/voice/status")) return Promise.resolve(jsonResponse({ provider: "elevenlabs", configured: true }));
+    if (url.endsWith("/api/voice/status"))
+      return Promise.resolve(jsonResponse({ provider: "elevenlabs", configured: true }));
     if (url.endsWith("/api/voice/session"))
       return Promise.resolve(
         jsonResponse(
-          { conversation_id: 9, voice_token: "vt", provider: "elevenlabs", credentials: { conversation_token: "ct" }, context: "Heute ist Dienstag." },
+          {
+            conversation_id: 9,
+            voice_token: "vt",
+            provider: "elevenlabs",
+            credentials: { conversation_token: "ct" },
+            context: "Heute ist Dienstag.",
+          },
           201,
         ),
       );

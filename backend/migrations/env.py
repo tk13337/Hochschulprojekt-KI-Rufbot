@@ -18,6 +18,7 @@ DATABASE_URL = get_settings().database_url
 
 
 def run_migrations_offline() -> None:
+    """Erzeugt die Migrationen als SQL-Skript, ohne Datenbankverbindung (``alembic upgrade --sql``)."""
     context.configure(
         url=DATABASE_URL,
         target_metadata=target_metadata,
@@ -30,6 +31,7 @@ def run_migrations_offline() -> None:
 
 
 def run_migrations_online() -> None:
+    """Führt die Migrationen direkt auf der Datenbank aus ``DATABASE_URL`` aus."""
     engine = make_engine(DATABASE_URL)
     with engine.connect() as connection:
         # render_as_batch: nötig, damit ALTER TABLE auch unter SQLite funktioniert

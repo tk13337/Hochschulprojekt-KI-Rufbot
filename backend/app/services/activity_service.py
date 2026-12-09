@@ -17,6 +17,7 @@ SYSTEM = "System"
 
 
 def actor_of(user: User) -> str:
+    """Anzeigename einer angemeldeten Person für den Verlauf."""
     return user.full_name
 
 
@@ -45,9 +46,11 @@ def remove_for(db: Session, entity_type: EntityType, entity_ids: Iterable[int]) 
 
 
 def remove_older_than(db: Session, cutoff: datetime) -> None:
+    """Löscht Verlaufseinträge vor ``cutoff`` (Löschfrist, ohne Commit)."""
     db.execute(delete(ActivityLog).where(ActivityLog.created_at < cutoff))
 
 
 def field_list(fields: Iterable[str], labels: dict[str, str]) -> str:
+    """Feldnamen als lesbare Liste, z. B. „Name, Telefon“."""
     names = [labels.get(f, f) for f in fields]
     return ", ".join(names)

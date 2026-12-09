@@ -92,7 +92,10 @@ export function StatusCheck() {
 
   return (
     <section id="terminstatus" aria-label="Terminstatus prüfen" className="scroll-mt-24">
-      <form onSubmit={submit} className="grid gap-4 rounded-2xl border border-navy-100 bg-white p-6 shadow-sm sm:grid-cols-2">
+      <form
+        onSubmit={submit}
+        className="grid gap-4 rounded-2xl border border-navy-100 bg-white p-6 shadow-sm sm:grid-cols-2"
+      >
         <Field label="Vorgangsnummer" htmlFor="status-ref">
           <input
             id="status-ref"
@@ -177,8 +180,8 @@ export function StatusCheck() {
                 ) : (
                   <>
                     <p className="text-sm text-navy-800">
-                      Nennen Sie uns Ihren Wunschzeitraum. Wir schlagen Ihnen daraufhin einen neuen Termin vor. Bis dahin
-                      bleibt Ihr bisheriger Termin bestehen.
+                      Nennen Sie uns Ihren Wunschzeitraum. Wir schlagen Ihnen daraufhin einen neuen Termin vor. Bis
+                      dahin bleibt Ihr bisheriger Termin bestehen.
                     </p>
                     <Field label="Wunschzeitraum" htmlFor="status-text">
                       <textarea

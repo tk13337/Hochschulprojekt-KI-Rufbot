@@ -8,7 +8,10 @@ import { APPOINTMENT_STATUS, APPOINTMENT_TRANSITIONS } from "@/lib/labels";
 
 describe("Terminstatus", () => {
   it("FE-UT-LBL-01: erlaubte Statuswechsel sind identisch mit backend/app/services/appointment_service.py", () => {
-    const source = readFileSync(path.resolve(__dirname, "../../../backend/app/services/appointment_service.py"), "utf-8");
+    const source = readFileSync(
+      path.resolve(__dirname, "../../../backend/app/services/appointment_service.py"),
+      "utf-8",
+    );
     const backend: Record<string, string[]> = {};
     for (const match of source.matchAll(/S\.(\w+): frozenset\(\{?([^)]*?)\}?\)/g)) {
       const targets = [...match[2].matchAll(/S\.(\w+)/g)].map((m) => m[1].toLowerCase());

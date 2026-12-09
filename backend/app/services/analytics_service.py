@@ -19,6 +19,10 @@ TOP_SERVICES = 5
 
 
 def get_analytics(db: Session, days: int = 30, now: datetime | None = None) -> DashboardAnalytics:
+    """Statistik der letzten ``days`` Tage.
+
+    Enthält Gespräche je Tag, Kategorien, Stoßzeiten, Terminquote und den Vergleich zum Zeitraum davor.
+    """
     now = now or now_local()
     first_day = now.date() - timedelta(days=days - 1)
     start = datetime.combine(first_day, time.min)

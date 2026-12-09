@@ -1,3 +1,5 @@
+"""Ein- und Ausgabeformate für die Firmendaten."""
+
 import re
 from datetime import datetime
 
@@ -27,6 +29,8 @@ def validate_opening_hours(value: OpeningHours) -> OpeningHours:
 
 
 class CompanySettingsBase(BaseModel):
+    """Gemeinsame Felder der Firmendaten, inklusive geprüfter Öffnungszeiten."""
+
     name: str = Field(min_length=2, max_length=200)
     industry: str = Field(default="", max_length=120)
     address: str = Field(default="", max_length=300)
@@ -47,10 +51,14 @@ class CompanySettingsBase(BaseModel):
 
 
 class CompanySettingsUpdate(CompanySettingsBase):
+    """Firmendaten speichern."""
+
     pass
 
 
 class CompanySettingsRead(ORMModel, CompanySettingsBase):
+    """Gespeicherte Firmendaten."""
+
     id: int
     updated_at: datetime
 

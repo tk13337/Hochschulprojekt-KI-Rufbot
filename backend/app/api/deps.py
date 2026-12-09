@@ -40,6 +40,7 @@ CurrentUser = Annotated[User, Depends(get_current_user)]
 
 
 def require_admin(user: CurrentUser) -> User:
+    """Abhängigkeit für Admin-Endpunkte: lässt nur aktive Administratoren durch, sonst HTTP 403."""
     if user.role != UserRole.ADMIN:
         raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Nur für Administratoren.")
     return user

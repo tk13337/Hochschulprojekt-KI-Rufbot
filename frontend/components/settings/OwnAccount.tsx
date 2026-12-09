@@ -7,11 +7,7 @@
 
 import { type FormEvent, useState } from "react";
 
-import {
-  checkPassword,
-  message,
-  PasswordFields,
-} from "@/components/settings/UserManagement";
+import { checkPassword, message, PasswordFields } from "@/components/settings/UserManagement";
 import { Alert, Button, Card, Field, inputClass } from "@/components/ui";
 import { api } from "@/lib/api";
 import type { User } from "@/lib/types";
@@ -53,15 +49,9 @@ export function OwnAccount({ user }: { user: User }) {
         <dt className="text-navy-700">Anmeldename</dt>
         <dd className="text-navy-900">{user.email}</dd>
         <dt className="text-navy-700">Rolle</dt>
-        <dd className="text-navy-900">
-          {user.role === "admin" ? "Administrator" : "Mitarbeiter"}
-        </dd>
+        <dd className="text-navy-900">{user.role === "admin" ? "Administrator" : "Mitarbeiter"}</dd>
       </dl>
-      <form
-        onSubmit={submit}
-        autoComplete="off"
-        className="space-y-4 border-t border-navy-100 pt-4"
-      >
+      <form onSubmit={submit} autoComplete="off" className="space-y-4 border-t border-navy-100 pt-4">
         <p className="text-sm font-medium text-navy-900">Passwort ändern</p>
         <Field label="Aktuelles Passwort" htmlFor="own-current-password">
           <input
@@ -79,16 +69,11 @@ export function OwnAccount({ user }: { user: User }) {
           idPrefix="own"
           password={form.password}
           repeat={form.repeat}
-          onChange={(password, repeat) =>
-            setForm({ ...form, password, repeat })
-          }
+          onChange={(password, repeat) => setForm({ ...form, password, repeat })}
         />
         {error && <Alert>{error}</Alert>}
         {done && (
-          <Alert tone="success">
-            Ihr Passwort wurde geändert. Beim nächsten Anmelden gilt das neue
-            Passwort.
-          </Alert>
+          <Alert tone="success">Ihr Passwort wurde geändert. Beim nächsten Anmelden gilt das neue Passwort.</Alert>
         )}
         <Button type="submit" disabled={busy}>
           {busy ? "Wird gespeichert …" : "Passwort ändern"}

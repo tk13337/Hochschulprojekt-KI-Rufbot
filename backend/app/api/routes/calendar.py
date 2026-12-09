@@ -1,3 +1,5 @@
+"""Kalender: Termine und Sperrzeiten anzeigen, freie Zeitfenster berechnen, Sperrzeiten setzen."""
+
 from datetime import date, datetime, timedelta
 
 from fastapi import APIRouter, Query, status
@@ -13,6 +15,7 @@ router = APIRouter(prefix="/calendar", tags=["Kalender"])
 
 @router.get("/events", response_model=list[CalendarEventRead])
 def list_events(db: DbSession, _: CurrentUser, start: datetime | None = None, end: datetime | None = None):
+    """Kalendereinträge im Zeitraum (Standard: ab heute 14 Tage)."""
     start = start or datetime.combine(now_local().date(), datetime.min.time())
     end = end or start + timedelta(days=14)
     return calendar_service.list_events(db, start, end)
@@ -26,6 +29,7 @@ def availability(
     days: int = Query(7, ge=1, le=31),
     limit: int = Query(50, ge=1, le=500),
 ):
+    """Freie Zeitfenster innerhalb der Öffnungszeiten, ohne Überschneidung mit bestehenden Einträgen."""
     company = get_company(db)
     slots = calendar_service.free_slots(db, company, date_from or now_local().date(), days=days, limit=limit)
     return [TimeSlot(start=s, end=e, label=calendar_service.format_slot(s, e)) for s, e in slots]
@@ -33,9 +37,11 @@ def availability(
 
 @router.post("/blockers", response_model=CalendarEventRead, status_code=status.HTTP_201_CREATED)
 def create_blocker(data: BlockerCreate, db: DbSession, _: CurrentUser):
+    """Legt eine Sperrzeit an (z. B. Betriebsurlaub). 409 bei Überschneidung."""
     return calendar_service.create_blocker(db, data)
 
 
 @router.delete("/blockers/{event_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_blocker(event_id: int, db: DbSession, _: CurrentUser) -> None:
+    """Entfernt eine Sperrzeit. Termine lassen sich hier nicht löschen."""
     calendar_service.delete_blocker(db, event_id)

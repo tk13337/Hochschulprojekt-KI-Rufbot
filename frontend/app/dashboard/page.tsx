@@ -69,7 +69,9 @@ function StatCard({
           <Icon className="h-5 w-5" />
         </span>
       </div>
-      <p className={`mt-3 font-display text-4xl font-extrabold tracking-tight ${highlight && value > 0 ? "text-bordeaux-700" : "text-navy-900"}`}>
+      <p
+        className={`mt-3 font-display text-4xl font-extrabold tracking-tight ${highlight && value > 0 ? "text-bordeaux-700" : "text-navy-900"}`}
+      >
         {value}
       </p>
       <p className="mt-1 text-xs text-navy-700">{hint}</p>
@@ -96,8 +98,14 @@ export default function DashboardHome() {
     <>
       <div className="mb-8 overflow-hidden rounded-3xl bg-navy-900 text-white shadow-xl shadow-navy-900/20">
         <div className="relative px-6 py-8 sm:px-10">
-          <div aria-hidden="true" className="absolute -right-20 -top-24 h-72 w-72 rounded-full bg-bordeaux-700/40 blur-3xl" />
-          <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(to_right,rgb(255_255_255/0.04)_1px,transparent_1px),linear-gradient(to_bottom,rgb(255_255_255/0.04)_1px,transparent_1px)] bg-[size:40px_40px]" />
+          <div
+            aria-hidden="true"
+            className="absolute -right-20 -top-24 h-72 w-72 rounded-full bg-bordeaux-700/40 blur-3xl"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-[linear-gradient(to_right,rgb(255_255_255/0.04)_1px,transparent_1px),linear-gradient(to_bottom,rgb(255_255_255/0.04)_1px,transparent_1px)] bg-[size:40px_40px]"
+          />
           <div className="relative flex flex-wrap items-end justify-between gap-6">
             <div>
               <p className="text-sm text-navy-100">Willkommen zurück{firstName ? `, ${firstName}` : ""}</p>
@@ -149,15 +157,34 @@ export default function DashboardHome() {
               icon={IconPhoneBack}
               highlight
             />
-            <StatCard label="Gespräche heute" value={stats.data.conversations_today} hint="mit dem KI-Assistenten" href="/dashboard/gespraeche" icon={IconChat} />
-            <StatCard label="Gespräche gesamt" value={stats.data.conversations_total} hint="seit Inbetriebnahme" href="/dashboard/gespraeche" icon={IconTrend} />
-            <StatCard label="Erledigte Anliegen" value={stats.data.resolved_total} hint="Gespräche, Termine, Rückrufe" icon={IconCheck} />
+            <StatCard
+              label="Gespräche heute"
+              value={stats.data.conversations_today}
+              hint="mit dem KI-Assistenten"
+              href="/dashboard/gespraeche"
+              icon={IconChat}
+            />
+            <StatCard
+              label="Gespräche gesamt"
+              value={stats.data.conversations_total}
+              hint="seit Inbetriebnahme"
+              href="/dashboard/gespraeche"
+              icon={IconTrend}
+            />
+            <StatCard
+              label="Erledigte Anliegen"
+              value={stats.data.resolved_total}
+              hint="Gespräche, Termine, Rückrufe"
+              icon={IconCheck}
+            />
           </div>
 
           <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-3">
             <Card title="Aktuelle Aktivitäten" className="xl:col-span-2">
               {stats.data.recent_activity.length === 0 ? (
-                <EmptyState>Noch keine Aktivitäten. Starten Sie ein Gespräch über den Hörer-Button auf der Webseite.</EmptyState>
+                <EmptyState>
+                  Noch keine Aktivitäten. Starten Sie ein Gespräch über den Hörer-Button auf der Webseite.
+                </EmptyState>
               ) : (
                 <ul className="-my-2 divide-y divide-navy-100">
                   {stats.data.recent_activity.map((item) => {
@@ -166,7 +193,10 @@ export default function DashboardHome() {
                     const Icon = kind.icon;
                     return (
                       <li key={`${item.kind}-${item.id}`}>
-                        <Link href={kind.href} className="-mx-3 flex items-center gap-4 rounded-xl px-3 py-3 transition-colors hover:bg-navy-50">
+                        <Link
+                          href={kind.href}
+                          className="-mx-3 flex items-center gap-4 rounded-xl px-3 py-3 transition-colors hover:bg-navy-50"
+                        >
                           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-navy-50 text-navy-800">
                             <Icon className="h-5 w-5" />
                           </span>
@@ -210,7 +240,9 @@ export default function DashboardHome() {
                     <StatusRow
                       label="Kalender"
                       ok
-                      okText={integrations.data.calendar_provider === "local" ? "lokal" : integrations.data.calendar_provider}
+                      okText={
+                        integrations.data.calendar_provider === "local" ? "lokal" : integrations.data.calendar_provider
+                      }
                       badText=""
                     />
                     <StatusRow
@@ -232,7 +264,10 @@ export default function DashboardHome() {
                     { href: "/dashboard/wissensbasis", label: "Wissensbasis pflegen", icon: IconBook },
                   ].map(({ href, label, icon: Icon }) => (
                     <li key={href}>
-                      <Link href={href} className="-mx-2 flex items-center gap-3 rounded-lg px-2 py-2 font-medium text-navy-900 hover:bg-navy-50">
+                      <Link
+                        href={href}
+                        className="-mx-2 flex items-center gap-3 rounded-lg px-2 py-2 font-medium text-navy-900 hover:bg-navy-50"
+                      >
                         <Icon className="h-5 w-5 text-navy-700" />
                         <span className="flex-1">{label}</span>
                         <IconArrowRight className="h-4 w-4 text-navy-700" />
@@ -266,7 +301,10 @@ function StatusRow({
   return (
     <li className="flex items-center justify-between gap-3">
       <span className="flex items-center gap-2.5 text-navy-900">
-        <span aria-hidden="true" className={`h-2.5 w-2.5 rounded-full ${dot} ${ok ? "shadow-[0_0_0_3px_rgb(16_185_129/0.15)]" : ""}`} />
+        <span
+          aria-hidden="true"
+          className={`h-2.5 w-2.5 rounded-full ${dot} ${ok ? "shadow-[0_0_0_3px_rgb(16_185_129/0.15)]" : ""}`}
+        />
         {label}
       </span>
       <Badge tone={ok ? "success" : neutral ? "neutral" : "warning"}>{ok ? okText : badText}</Badge>

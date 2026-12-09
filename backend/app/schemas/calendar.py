@@ -1,3 +1,5 @@
+"""Ein- und Ausgabeformate für den Kalender."""
+
 from datetime import datetime
 
 from pydantic import BaseModel, Field, model_validator
@@ -7,6 +9,8 @@ from app.schemas.common import ORMModel
 
 
 class CalendarEventRead(ORMModel):
+    """Kalendereintrag (Termin oder Sperrzeit)."""
+
     id: int
     title: str
     start: datetime
@@ -33,6 +37,8 @@ class BlockerCreate(BaseModel):
 
 
 class TimeSlot(BaseModel):
+    """Freies Zeitfenster mit lesbarer Beschriftung."""
+
     start: datetime
     end: datetime
     label: str

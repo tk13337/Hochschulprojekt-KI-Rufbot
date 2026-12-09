@@ -20,6 +20,8 @@ NAMING_CONVENTION = {
 
 
 class Base(DeclarativeBase):
+    """Basisklasse aller Datenbankmodelle; einheitliche Namen für Indizes und Fremdschlüssel."""
+
     metadata = MetaData(naming_convention=NAMING_CONVENTION)
 
 

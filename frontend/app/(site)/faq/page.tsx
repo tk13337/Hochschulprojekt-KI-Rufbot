@@ -1,3 +1,7 @@
+/**
+ * Häufige Fragen der Kundinnen und Kunden.
+ */
+
 import type { Metadata } from "next";
 
 import { FaqPage } from "@/components/site/InfoPages";

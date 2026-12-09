@@ -11,21 +11,9 @@
  */
 
 import Link from "next/link";
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
-import {
-  IconBell,
-  IconChat,
-  IconClose,
-  IconInbox,
-  IconPhoneBack,
-} from "@/components/ui/icons";
+import { IconBell, IconChat, IconClose, IconInbox, IconPhoneBack } from "@/components/ui/icons";
 import {
   type AlertSettings,
   getAlertSettings,
@@ -64,21 +52,14 @@ interface Toast {
 }
 
 function useSettings(): AlertSettings {
-  return useSyncExternalStore(
-    subscribeAlertSettings,
-    getAlertSettings,
-    getServerAlertSettings,
-  );
+  return useSyncExternalStore(subscribeAlertSettings, getAlertSettings, getServerAlertSettings);
 }
 
 export function useLiveAlerts() {
   const seen = useRef<Set<string> | null>(null);
   const [toasts, setToasts] = useState<Toast[]>([]);
 
-  const dismiss = useCallback(
-    (key: string) => setToasts((t) => t.filter((x) => x.key !== key)),
-    [],
-  );
+  const dismiss = useCallback((key: string) => setToasts((t) => t.filter((x) => x.key !== key)), []);
 
   const handle = useCallback(
     (activity: ActivityItem[]) => {
@@ -92,23 +73,12 @@ export function useLiveAlerts() {
       keys.forEach((k) => known.add(k));
       if (fresh.length === 0) return;
 
-      setToasts((t) =>
-        [
-          ...fresh.map((item) => ({ key: `${item.kind}-${item.id}`, item })),
-          ...t,
-        ].slice(0, MAX_TOASTS),
-      );
-      fresh.forEach((item) =>
-        window.setTimeout(() => dismiss(`${item.kind}-${item.id}`), TOAST_MS),
-      );
+      setToasts((t) => [...fresh.map((item) => ({ key: `${item.kind}-${item.id}`, item })), ...t].slice(0, MAX_TOASTS));
+      fresh.forEach((item) => window.setTimeout(() => dismiss(`${item.kind}-${item.id}`), TOAST_MS));
 
       const settings = getAlertSettings();
       if (settings.sound) playChime();
-      if (
-        settings.desktop &&
-        "Notification" in window &&
-        Notification.permission === "granted"
-      ) {
+      if (settings.desktop && "Notification" in window && Notification.permission === "granted") {
         for (const item of fresh) {
           const n = new Notification(`${KIND[item.kind].label} – KI-Rufbot`, {
             body: item.title,
@@ -128,13 +98,7 @@ export function useLiveAlerts() {
 }
 
 /** Hinweis-Kästen unten rechts. */
-export function LiveToasts({
-  toasts,
-  onDismiss,
-}: {
-  toasts: Toast[];
-  onDismiss: (key: string) => void;
-}) {
+export function LiveToasts({ toasts, onDismiss }: { toasts: Toast[]; onDismiss: (key: string) => void }) {
   return (
     <div
       aria-live="polite"
@@ -149,15 +113,11 @@ export function LiveToasts({
             role="status"
             className="pointer-events-auto flex items-start gap-3 rounded-2xl border border-navy-100 bg-white p-4 shadow-2xl shadow-navy-900/20 motion-safe:animate-rise"
           >
-            <span
-              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${kind.tone}`}
-            >
+            <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${kind.tone}`}>
               <Icon className="h-5 w-5" />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold text-navy-950">
-                {kind.label}
-              </p>
+              <p className="text-sm font-semibold text-navy-950">{kind.label}</p>
               <p className="truncate text-sm text-navy-700">{item.title}</p>
               <Link
                 href={hitHref(item.kind, item.id)}
@@ -192,8 +152,7 @@ export function AlertBell() {
   useEffect(() => {
     if (!open) return;
     const close = (e: MouseEvent) => {
-      if (box.current && !box.current.contains(e.target as Node))
-        setOpen(false);
+      if (box.current && !box.current.contains(e.target as Node)) setOpen(false);
     };
     document.addEventListener("mousedown", close);
     return () => document.removeEventListener("mousedown", close);
@@ -202,18 +161,11 @@ export function AlertBell() {
   async function toggleDesktop(on: boolean) {
     setHint(null);
     if (!on) return setAlertSettings({ ...settings, desktop: false });
-    if (!("Notification" in window))
-      return setHint(
-        "Dieser Browser unterstützt keine Desktop-Benachrichtigungen.",
-      );
+    if (!("Notification" in window)) return setHint("Dieser Browser unterstützt keine Desktop-Benachrichtigungen.");
     const permission =
-      Notification.permission === "default"
-        ? await Notification.requestPermission()
-        : Notification.permission;
+      Notification.permission === "default" ? await Notification.requestPermission() : Notification.permission;
     if (permission !== "granted") {
-      return setHint(
-        "Benachrichtigungen sind im Browser blockiert. Bitte in den Website-Einstellungen erlauben.",
-      );
+      return setHint("Benachrichtigungen sind im Browser blockiert. Bitte in den Website-Einstellungen erlauben.");
     }
     setAlertSettings({ ...settings, desktop: true });
   }
@@ -230,18 +182,13 @@ export function AlertBell() {
         className="relative rounded-xl p-2.5 text-navy-800 hover:bg-navy-50"
       >
         <IconBell className="h-5 w-5" />
-        {active && (
-          <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-bordeaux-600 ring-2 ring-white" />
-        )}
+        {active && <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-bordeaux-600 ring-2 ring-white" />}
       </button>
       {open && (
         <div className="absolute right-0 top-full z-40 mt-2 w-80 rounded-2xl border border-navy-100 bg-white p-4 shadow-2xl shadow-navy-900/15">
-          <p className="text-sm font-semibold text-navy-950">
-            Hinweise bei neuen Anfragen
-          </p>
+          <p className="text-sm font-semibold text-navy-950">Hinweise bei neuen Anfragen</p>
           <p className="mt-1 text-xs text-navy-700">
-            Neue Gespräche, Terminanfragen und Rückrufwünsche erscheinen unten
-            rechts. Zusätzlich möglich:
+            Neue Gespräche, Terminanfragen und Rückrufwünsche erscheinen unten rechts. Zusätzlich möglich:
           </p>
           <label className="mt-3 flex items-center gap-3 text-sm text-navy-900">
             <input
@@ -255,17 +202,11 @@ export function AlertBell() {
             Ton abspielen
           </label>
           <label className="mt-2 flex items-center gap-3 text-sm text-navy-900">
-            <input
-              type="checkbox"
-              checked={settings.desktop}
-              onChange={(e) => void toggleDesktop(e.target.checked)}
-            />
+            <input type="checkbox" checked={settings.desktop} onChange={(e) => void toggleDesktop(e.target.checked)} />
             Desktop-Benachrichtigung (auch bei anderem Tab)
           </label>
           {hint && <p className="mt-2 text-xs text-amber-800">{hint}</p>}
-          <p className="mt-3 text-[11px] text-navy-700/80">
-            Gilt nur für diesen Browser.
-          </p>
+          <p className="mt-3 text-[11px] text-navy-700/80">Gilt nur für diesen Browser.</p>
         </div>
       )}
     </div>

@@ -11,6 +11,8 @@ from app.services.calendar_service import format_slot
 
 @dataclass(frozen=True)
 class Message:
+    """Betreff und Text einer E-Mail."""
+
     subject: str
     body: str
 
@@ -31,6 +33,7 @@ def status_link(appt: AppointmentRequest) -> str | None:
 
 
 def build_message(event: NotificationEvent, appt: AppointmentRequest, company: CompanySettings) -> Message:
+    """Baut die Kunden-E-Mail zum Ereignis (Bestätigung, Absage, Vorschlag, Erinnerung …) mit Statuslink."""
     name = _company_name(company)
     slot = (
         format_slot(appt.requested_start, appt.requested_end) if appt.requested_start and appt.requested_end else None

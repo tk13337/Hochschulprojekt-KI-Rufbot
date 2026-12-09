@@ -1,3 +1,5 @@
+"""Anmeldung, eigenes Konto und Benutzerverwaltung (Anlegen, Ändern, Löschen nur für Admins)."""
+
 from fastapi import APIRouter, HTTPException, Request, status
 
 from app.api.deps import AdminUser, CurrentUser, DbSession
@@ -30,6 +32,7 @@ def login(data: LoginRequest, request: Request, db: DbSession) -> TokenResponse:
 
 @router.get("/auth/me", response_model=UserRead)
 def me(user: CurrentUser):
+    """Das Konto der angemeldeten Person."""
     return user
 
 
@@ -47,19 +50,23 @@ def change_password(data: PasswordChange, db: DbSession, user: CurrentUser) -> N
 
 @router.get("/users", response_model=list[UserRead])
 def list_users(db: DbSession, _: AdminUser):
+    """Alle Benutzerkonten (nur Admin)."""
     return user_service.list_users(db)
 
 
 @router.post("/users", response_model=UserRead, status_code=status.HTTP_201_CREATED)
 def create_user(data: UserCreate, db: DbSession, _: AdminUser):
+    """Legt ein Konto für Mitarbeitende oder Admins an (nur Admin). 409, wenn die E-Mail vergeben ist."""
     return user_service.create_user(db, data)
 
 
 @router.patch("/users/{user_id}", response_model=UserRead)
 def update_user(user_id: int, data: UserUpdate, db: DbSession, admin: AdminUser):
+    """Ändert Name, Rolle, Passwort oder Aktiv-Status (nur Admin). Der letzte aktive Admin bleibt geschützt."""
     return user_service.update_user(db, user_id, data, acting_user_id=admin.id)
 
 
 @router.delete("/users/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_user(user_id: int, db: DbSession, admin: AdminUser) -> None:
+    """Löscht ein Konto (nur Admin). Das eigene Konto und der letzte Admin können nicht gelöscht werden."""
     user_service.delete_user(db, user_id, acting_user_id=admin.id)

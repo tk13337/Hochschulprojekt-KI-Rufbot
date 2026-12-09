@@ -10,6 +10,8 @@ from threading import Lock
 
 
 class RateLimiter:
+    """Einfache Bremse im Arbeitsspeicher: höchstens ``max_calls`` Aufrufe je Schlüssel im Zeitfenster."""
+
     def __init__(self, max_calls: int, window_seconds: int):
         self.max_calls = max_calls
         self.window = window_seconds
