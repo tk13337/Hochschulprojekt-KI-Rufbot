@@ -279,3 +279,14 @@ Testlauf: 02.12.2026, `pytest` im Ordner `backend` (Python 3.15.2, Windows 11).
 | Ursache | Im regulären Ausdruck fehlte ein Backslash vor `?`. Dadurch bedeutete `?` „vorheriges Zeichen optional“ statt eines echten Fragezeichens. |
 | Verbesserung | Fragezeichen korrekt maskiert (`\?open=`), Adresse mit `$` am Ende verankert. |
 | Erneuter Test | Bestanden: 12/12 Browser-Tests. |
+
+## DEF-023 – Tests hingen von der Zeitzone des Rechners ab (erste GitHub-Actions-Prüfung)
+
+| Feld | Inhalt |
+|---|---|
+| Gefunden durch | Erster Lauf der automatischen Prüfung auf GitHub (09.12.2026): AT-10 fehlgeschlagen, TypeScript-Prüfung fehlgeschlagen; lokal war alles grün |
+| Schweregrad | Mittel – Fehler im Testaufbau, nicht in der Software; hätte aber jede Prüfung auf fremden Rechnern rot gemacht |
+| Ursache 1 (Backend) | AT-10 erzeugte Testgespräche mit `datetime.now()` (Uhrzeit des Rechners). Die Software rechnet in Firmenzeit (`Europe/Berlin`). Der GitHub-Rechner läuft auf UTC, also eine Stunde zurück – das „frische“ Gespräch galt deshalb als seit 60 Minuten verwaist. Lokal (deutsche Zeit) nicht sichtbar. |
+| Ursache 2 (Frontend) | Die Typen `PageProps`/`LayoutProps` erzeugt Next.js erst bei `next dev`/`next build`. Auf einem frischen Rechner fehlten sie bei `tsc`. |
+| Verbesserung | Tests nutzen `now_local()` (Firmenzeit), auch `next_weekday` in `conftest.py`. Die Typprüfung erzeugt die Typen vorher: `next typegen && tsc --noEmit`. |
+| Erneuter Test | Lokal bestanden (204 Backend-Tests, Typprüfung); auf GitHub: siehe nächster Lauf der Prüfung. |

@@ -29,6 +29,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app.core.security import ACCESS_SCOPE, VOICE_SCOPE, create_token, hash_password
+from app.core.time import now_local
 from app.database.base import Base
 from app.database.session import get_db, make_engine
 from app.main import app
@@ -122,7 +123,7 @@ def voice_session(db: Session) -> tuple[int, dict[str, str]]:
 
 def next_weekday(min_days_ahead: int = 2, weekday: int | None = None) -> date:
     """Nächster Werktag (Mo–Fr) mindestens ``min_days_ahead`` Tage in der Zukunft."""
-    day = date.today() + timedelta(days=min_days_ahead)
+    day = now_local().date() + timedelta(days=min_days_ahead)  # Firmenzeit, nicht Rechnerzeit (CI läuft in UTC)
     while day.weekday() >= 5 or (weekday is not None and day.weekday() != weekday):
         day += timedelta(days=1)
     return day

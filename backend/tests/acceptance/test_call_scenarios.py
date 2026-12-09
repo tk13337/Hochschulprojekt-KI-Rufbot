@@ -188,17 +188,18 @@ def test_at09_open_follow_up_keeps_conversation_open(client, voice_session, staf
 
 def test_at10_stale_running_conversation_is_closed(client, db, staff_headers) -> None:
     """AT-10 (DEF-010): Gespräch ohne gemeldetes Ende wird nach 15 Minuten automatisch abgeschlossen."""
-    from datetime import datetime, timedelta
+    from datetime import timedelta
 
+    from app.core.time import now_local
     from app.models import Conversation
     from app.models.enums import ConversationChannel, ConversationStatus
 
     old = Conversation(
         channel=ConversationChannel.WEB,
         status=ConversationStatus.LAUFEND,
-        started_at=datetime.now() - timedelta(minutes=20),
+        started_at=now_local() - timedelta(minutes=20),
     )
-    fresh = Conversation(channel=ConversationChannel.WEB, status=ConversationStatus.LAUFEND, started_at=datetime.now())
+    fresh = Conversation(channel=ConversationChannel.WEB, status=ConversationStatus.LAUFEND, started_at=now_local())
     db.add_all([old, fresh])
     db.commit()
 
