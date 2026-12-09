@@ -7,8 +7,8 @@ import "./globals.css";
 const display = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "KI-Rufbot – NordWerk Kfz-Service (Demo)",
-  description: "KI-Telefonassistent für mittelständische Unternehmen – Hochschulprojekt",
+  title: "KI-Rufbot – NordWerk Kfz-Service",
+  description: "KI-Telefonassistent für mittelständische Unternehmen",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

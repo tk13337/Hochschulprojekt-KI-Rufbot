@@ -25,14 +25,14 @@ const PREVIEW = {
 };
 
 describe("NotifyDialog", () => {
-  it("FE-CT-NOTIF-01: zeigt Vorschau, Empfänger und Demo-Hinweis; Bestätigen sendet notify=true", async () => {
+  it("FE-CT-NOTIF-01: zeigt Vorschau, Empfänger und Simulations-Hinweis; Bestätigen sendet notify=true", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse(PREVIEW)));
     const onConfirm = vi.fn().mockResolvedValue(undefined);
     render(<NotifyDialog appointmentId={1} target="bestaetigt" onCancel={vi.fn()} onConfirm={onConfirm} />);
 
     expect(await screen.findByText("Terminbestätigung NW-48213: Inspektion")).toBeInTheDocument();
     expect(screen.getByText("kunde@beispiel.test")).toBeInTheDocument();
-    expect(screen.getByText(/Demo-Modus/)).toBeInTheDocument();
+    expect(screen.getByText(/Simulationsmodus/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Termin bestätigen und Kunden benachrichtigen" }));
     expect(onConfirm).toHaveBeenCalledWith(true);
   });

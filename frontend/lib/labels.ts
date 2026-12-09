@@ -19,7 +19,7 @@ export const CATEGORY_LABELS: Record<ConversationCategory, string> = {
 };
 
 export const CHANNEL_LABELS: Record<ConversationChannel, string> = {
-  web: "Web-Sprachdemo",
+  web: "Web-Anruf",
   telefon: "Telefon",
   manuell: "Manuell erfasst",
 };

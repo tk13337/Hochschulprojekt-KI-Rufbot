@@ -9,7 +9,7 @@ import type { AppointmentNotification, NotificationEvent, NotificationStatus } f
 
 const STATUS: Record<NotificationStatus, { label: string; tone: Tone }> = {
   gesendet: { label: "gesendet", tone: "success" },
-  simuliert: { label: "simuliert (Demo)", tone: "info" },
+  simuliert: { label: "simuliert", tone: "info" },
   fehlgeschlagen: { label: "fehlgeschlagen", tone: "danger" },
 };
 

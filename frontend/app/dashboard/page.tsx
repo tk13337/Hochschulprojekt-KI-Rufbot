@@ -121,7 +121,7 @@ export default function DashboardHome() {
                 href="/"
                 className="inline-flex items-center gap-2 rounded-xl border border-white/20 px-4 py-2.5 text-sm font-semibold text-white hover:bg-white/10"
               >
-                <IconExternal className="h-4 w-4" /> Webseite & Anruf-Demo
+                <IconExternal className="h-4 w-4" /> Zur Webseite
               </Link>
             </div>
           </div>
@@ -199,7 +199,7 @@ export default function DashboardHome() {
                       label="E-Mail-Benachrichtigung"
                       ok={integrations.data.email_configured}
                       okText="aktiv (Brevo)"
-                      badText="Demo-Modus"
+                      badText="nur simuliert"
                     />
                     <StatusRow
                       label="Kalender"

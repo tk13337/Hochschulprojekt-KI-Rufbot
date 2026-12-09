@@ -53,7 +53,7 @@ export default function SettingsPage() {
                 <div className="flex items-center justify-between">
                   <span className="font-medium">E-Mail-Benachrichtigung</span>
                   <Badge tone={integrations.data.email_configured ? "success" : "warning"}>
-                    {integrations.data.email_configured ? "aktiv (Brevo)" : "Demo-Modus"}
+                    {integrations.data.email_configured ? "aktiv (Brevo)" : "nur simuliert"}
                   </Badge>
                 </div>
                 <p className="mt-1 text-xs text-navy-700">
@@ -135,10 +135,6 @@ function CompanyForm({ initial, readOnly, onSaved }: { initial: CompanySettings;
             <Field label="Beschreibung">
               <textarea className={inputClass} rows={3} value={form.description} onChange={setField("description")} />
             </Field>
-            <label className="flex items-center gap-2 text-sm">
-              <input type="checkbox" checked={form.is_demo_data} onChange={(e) => setForm({ ...form, is_demo_data: e.target.checked })} />
-              Fiktive Testdaten (wird auf der Demo-Seite angezeigt)
-            </label>
           </div>
         </Card>
         <Card title="Öffnungszeiten & KI-Konfiguration">

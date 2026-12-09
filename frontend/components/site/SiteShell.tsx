@@ -13,7 +13,7 @@ import { usePathname } from "next/navigation";
 import { type ReactNode, createContext, useContext, useMemo, useState } from "react";
 
 import { CallWidget, PhoneIcon, openCallWidget } from "@/components/site/CallWidget";
-import { IconClose, IconMenu } from "@/components/site/illustrations";
+import { IconClose, IconMenu, IconUser } from "@/components/site/illustrations";
 import { Alert } from "@/components/ui";
 import { useApi } from "@/hooks/useApi";
 import { WEEKDAYS } from "@/lib/labels";
@@ -29,7 +29,7 @@ export const NAV = [
   { href: "/termin", label: "Terminstatus" },
 ];
 
-/** "NordWerk Kfz-Service (fiktives Testunternehmen)" -> "NordWerk Kfz-Service" */
+/** Entfernt einen Klammerzusatz am Ende, z. B. "NordWerk Kfz-Service (Zusatz)" -> "NordWerk Kfz-Service" */
 export function displayName(name: string): string {
   return name.replace(/\s*\(.*?\)\s*$/, "");
 }
@@ -68,7 +68,6 @@ export function SiteShell({ children }: { children: ReactNode }) {
   return (
     <SiteContext.Provider value={site}>
       <div className="flex min-h-screen flex-col bg-white">
-        {site?.company.is_demo_data !== false && <DemoBanner />}
         <SiteHeader name={name} />
         <main className="flex-1">
           {error ? (
@@ -86,14 +85,6 @@ export function SiteShell({ children }: { children: ReactNode }) {
   );
 }
 
-export function DemoBanner() {
-  return (
-    <div className="bg-bordeaux-700 px-4 py-1.5 text-center text-xs text-white">
-      Fiktives Testunternehmen eines Hochschulprojekts – keine echte Werkstatt, alle Angaben sind erfunden.
-    </div>
-  );
-}
-
 export function Logo({ name, light = false }: { name: string; light?: boolean }) {
   return (
     <span className="flex items-center gap-2.5">
@@ -108,7 +99,7 @@ export function Logo({ name, light = false }: { name: string; light?: boolean })
         <span className={`block font-display text-base font-bold ${light ? "text-white" : "text-navy-900"}`}>
           {name.replace(/ Kfz-Service$/, "")}
         </span>
-        <span className={`block text-[11px] uppercase tracking-[0.14em] ${light ? "text-navy-100" : "text-navy-700"}`}>
+        <span className={`block whitespace-nowrap text-[11px] uppercase tracking-[0.14em] ${light ? "text-navy-100" : "text-navy-700"}`}>
           Kfz-Service · Flensburg
         </span>
       </span>
@@ -136,7 +127,7 @@ export function SiteHeader({ name }: { name: string }) {
               key={n.href}
               href={n.href}
               aria-current={isActive(pathname, n.href) ? "page" : undefined}
-              className={`rounded-lg px-3 py-2 font-medium transition-colors ${
+              className={`whitespace-nowrap rounded-lg px-3 py-2 font-medium transition-colors ${
                 isActive(pathname, n.href) ? "bg-navy-50 text-bordeaux-700" : "text-navy-800 hover:bg-navy-50 hover:text-navy-900"
               }`}
             >
@@ -145,10 +136,19 @@ export function SiteHeader({ name }: { name: string }) {
           ))}
         </nav>
         <div className="flex items-center gap-2">
+          <Link
+            href="/login"
+            aria-label="Mitarbeiter-Login"
+            title="Mitarbeiter-Login"
+            className="hidden items-center gap-2 whitespace-nowrap rounded-full border border-navy-100 px-3 py-2.5 text-sm font-semibold text-navy-900 transition-colors hover:bg-navy-50 sm:flex xl:px-4"
+          >
+            <IconUser className="h-4 w-4" />
+            <span className="sm:inline lg:hidden xl:inline">Mitarbeiter-Login</span>
+          </Link>
           <button
             type="button"
             onClick={openCallWidget}
-            className="hidden items-center gap-2 rounded-full bg-bordeaux-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-bordeaux-600 sm:flex"
+            className="hidden items-center gap-2 whitespace-nowrap rounded-full bg-bordeaux-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-bordeaux-600 sm:flex"
           >
             <PhoneIcon className="h-4 w-4" /> Termin anfragen
           </button>
@@ -188,6 +188,13 @@ export function SiteHeader({ name }: { name: string }) {
           >
             <PhoneIcon className="h-4 w-4" /> Jetzt anrufen
           </button>
+          <Link
+            href="/login"
+            onClick={() => setMenuOpen(false)}
+            className="mt-2 block rounded-full border border-navy-100 px-5 py-3 text-center font-semibold text-navy-900"
+          >
+            Mitarbeiter-Login
+          </Link>
         </nav>
       )}
     </header>
@@ -252,7 +259,7 @@ function SiteFooter({ site }: { site: SiteData }) {
       <div className="border-t border-navy-800">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 pb-28 pt-6 text-xs sm:px-8">
           <p>
-            {company.name} · Software-Projekt, Hochschule Flensburg, WS 2026/27 – Demonstration des KI-Rufbots.
+            © {company.name} · Freie Kfz-Meisterwerkstatt in Flensburg
           </p>
           <div className="flex flex-wrap items-center gap-4">
             <Link href="/impressum" className="hover:text-white">

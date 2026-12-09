@@ -282,7 +282,7 @@ export function HeroIllustration({ className }: { className?: string }) {
 /** Stilisierte Karte – bewusst keine echte Karte, da die Adresse fiktiv ist. */
 export function MapIllustration({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 320 200" role="img" aria-label="Stilisierte Karte mit Standort der Werkstatt (fiktive Adresse)" className={className}>
+    <svg viewBox="0 0 320 200" role="img" aria-label="Stilisierte Karte mit Standort der Werkstatt" className={className}>
       <rect width="320" height="200" rx="14" fill={C.n1} />
       <rect x="20" y="96" width="62" height="40" rx="8" fill={C.n2} />
       <rect x="250" y="20" width="52" height="56" rx="8" fill={C.n2} />

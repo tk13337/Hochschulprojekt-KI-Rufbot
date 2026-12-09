@@ -29,7 +29,7 @@ def create_app() -> FastAPI:
     app = FastAPI(
         title="KI-Rufbot API",
         version="1.0.0",
-        description="Backend des KI-Telefonassistenten (Hochschulprojekt, Demo-Unternehmen: NordWerk Kfz-Service).",
+        description="Backend des KI-Telefonassistenten von NordWerk Kfz-Service.",
     )
 
     app.add_middleware(

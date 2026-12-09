@@ -59,10 +59,10 @@ OPENING_HOURS = {
 }
 
 COMPANY = {
-    "name": "NordWerk Kfz-Service (fiktives Testunternehmen)",
+    "name": "NordWerk Kfz-Service",
     "industry": "Kfz-Werkstatt",
-    "address": "Musterweg 12, 24937 Flensburg (fiktive Adresse)",
-    "phone": "0461 000000 (Testnummer)",
+    "address": "Musterweg 12, 24937 Flensburg",
+    "phone": "0461 000000",
     "email": "info@nordwerk-demo.test",
     "website": "https://nordwerk-demo.test",
     "description": (
@@ -75,7 +75,7 @@ COMPANY = {
         "Guten Tag, Sie sprechen mit dem KI-Assistenten von NordWerk Kfz-Service. "
         "Ich bin eine künstliche Intelligenz. Wie kann ich Ihnen helfen?"
     ),
-    "is_demo_data": True,
+    "is_demo_data": False,
     "store_transcripts": False,
 }
 
@@ -90,13 +90,13 @@ KNOWLEDGE: list[tuple[KnowledgeCategory, str, str, str]] = [
     (
         K.KONTAKT,
         "Adresse und Anfahrt",
-        "Musterweg 12, 24937 Flensburg (fiktive Adresse). Kundenparkplätze direkt vor der Werkstatt.",
+        "Musterweg 12, 24937 Flensburg. Kundenparkplätze direkt vor der Werkstatt.",
         "adresse, anfahrt, standort, seid, sitzt, befindet, liegt, parkplatz, parken, finden",
     ),
     (
         K.KONTAKT,
         "Kontakt",
-        "Telefon 0461 000000 (Testnummer), E-Mail info@nordwerk-demo.test.",
+        "Telefon 0461 000000, E-Mail info@nordwerk-demo.test.",
         "telefon, nummer, email, mail, erreichen, kontakt",
     ),
     (
@@ -185,7 +185,7 @@ KNOWLEDGE: list[tuple[KnowledgeCategory, str, str, str]] = [
     (
         K.ALLGEMEIN,
         "Über NordWerk",
-        "NordWerk Kfz-Service ist eine freie Meisterwerkstatt für alle Marken mit 8 Mitarbeitenden (fiktives Testunternehmen).",
+        "NordWerk Kfz-Service ist eine freie Meisterwerkstatt für alle Marken mit 8 Mitarbeitenden.",
         "werkstatt, firma, unternehmen, marken, meisterbetrieb, wer",
     ),
     (

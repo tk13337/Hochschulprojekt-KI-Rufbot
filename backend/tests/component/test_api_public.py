@@ -6,7 +6,7 @@ def test_public_company_has_website_fields(client) -> None:
     res = client.get("/api/public/company")
     assert res.status_code == 200
     body = res.json()
-    assert body["is_demo_data"] is True
+    assert body["is_demo_data"] is False
     assert body["description"] and body["email"].endswith(".test")
     assert "store_transcripts" not in body  # interne Einstellungen bleiben intern
 
