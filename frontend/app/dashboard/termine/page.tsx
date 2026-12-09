@@ -18,7 +18,8 @@ import {
 import { NotificationLog } from "@/components/appointments/NotificationLog";
 import { NotifyDialog } from "@/components/appointments/NotifyDialog";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import { useApi } from "@/hooks/useApi";
+import { ExportButton } from "@/components/ExportButton";
+import { LIVE_REFRESH_MS, useApi } from "@/hooks/useApi";
 import { ApiError, api, query } from "@/lib/api";
 import { formatDateTime, formatSlot, isoDate, toLocalInput, truncate } from "@/lib/format";
 import { APPOINTMENT_STATUS, APPOINTMENT_TRANSITIONS } from "@/lib/labels";
@@ -34,7 +35,7 @@ const TRANSITION_LABELS: Partial<Record<AppointmentStatus, string>> = {
 
 export default function AppointmentsPage() {
   const [status, setStatus] = useState("");
-  const list = useApi<Appointment[]>(`/api/appointments${query({ status })}`);
+  const list = useApi<Appointment[]>(`/api/appointments${query({ status })}`, { refreshMs: LIVE_REFRESH_MS });
   const [openId, setOpenId] = useState<number | null>(null);
   const [creating, setCreating] = useState(false);
 
@@ -43,7 +44,12 @@ export default function AppointmentsPage() {
       <PageHeader
         title="Terminanfragen"
         description="Anfragen sind unverbindlich, bis ein Mitarbeiter sie bestätigt. Belegte Zeitfenster können nicht doppelt vergeben werden."
-        actions={<Button onClick={() => setCreating(true)}>Neue Terminanfrage</Button>}
+        actions={
+          <>
+            <ExportButton kind="terminanfragen" />
+            <Button onClick={() => setCreating(true)}>Neue Terminanfrage</Button>
+          </>
+        }
       />
       <Card>
         <div className="mb-4 flex flex-wrap gap-2" role="tablist" aria-label="Nach Status filtern">

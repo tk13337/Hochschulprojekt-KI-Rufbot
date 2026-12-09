@@ -2,7 +2,9 @@
 
 import { type FormEvent, useState } from "react";
 
-import { Alert, Badge, Button, Card, Field, Loading, PageHeader, Table, inputClass } from "@/components/ui";
+import { Alert, Badge, Button, Card, Field, Loading, PageHeader, inputClass } from "@/components/ui";
+import { OwnAccount } from "@/components/settings/OwnAccount";
+import { UserManagement } from "@/components/settings/UserManagement";
 import { useApi } from "@/hooks/useApi";
 import { ApiError, api } from "@/lib/api";
 import { WEEKDAYS } from "@/lib/labels";
@@ -16,7 +18,7 @@ export default function SettingsPage() {
 
   return (
     <>
-      <PageHeader title="Einstellungen" description="Unternehmensdaten, Öffnungszeiten, Integrationen und Benutzer." />
+      <PageHeader title="Einstellungen" description="Unternehmensdaten, Öffnungszeiten, Integrationen, Ihr Konto und Benutzer." />
       {!isAdmin && me.data && (
         <div className="mb-4">
           <Alert tone="info">Nur Administratoren können Einstellungen ändern. Sie sehen die Werte schreibgeschützt.</Alert>
@@ -26,7 +28,7 @@ export default function SettingsPage() {
       {company.loading && <Loading />}
       {company.data && <CompanyForm key={company.data.updated_at} initial={company.data} readOnly={!isAdmin} onSaved={company.reload} />}
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-2">
+      <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-2">
         <Card title="Integrationen">
           {integrations.data ? (
             <ul className="space-y-4 text-sm">
@@ -73,8 +75,13 @@ export default function SettingsPage() {
             <Loading />
           )}
         </Card>
-        {isAdmin && <UserManagement currentUserId={me.data!.id} />}
+        {me.data && <OwnAccount user={me.data} />}
       </div>
+      {isAdmin && (
+        <div className="mt-6">
+          <UserManagement currentUserId={me.data!.id} />
+        </div>
+      )}
     </>
   );
 }
@@ -109,7 +116,7 @@ function CompanyForm({ initial, readOnly, onSaved }: { initial: CompanySettings;
 
   return (
     <form onSubmit={submit}>
-      <fieldset disabled={readOnly} className="grid gap-6 xl:grid-cols-2">
+      <fieldset disabled={readOnly} className="grid grid-cols-1 gap-6 xl:grid-cols-2">
         <Card title="Unternehmensinformationen">
           <div className="space-y-3">
             <Field label="Name">
@@ -186,74 +193,5 @@ function CompanyForm({ initial, readOnly, onSaved }: { initial: CompanySettings;
         </div>
       )}
     </form>
-  );
-}
-
-function UserManagement({ currentUserId }: { currentUserId: number }) {
-  const users = useApi<User[]>("/api/users");
-  const [form, setForm] = useState({ email: "", full_name: "", password: "", role: "staff" });
-  const [error, setError] = useState<string | null>(null);
-
-  async function create(e: FormEvent) {
-    e.preventDefault();
-    setError(null);
-    try {
-      await api.post("/api/users", form);
-      setForm({ email: "", full_name: "", password: "", role: "staff" });
-      await users.reload();
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Fehler");
-    }
-  }
-
-  async function toggleActive(u: User) {
-    try {
-      await api.patch(`/api/users/${u.id}`, { is_active: !u.is_active });
-      await users.reload();
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Fehler");
-    }
-  }
-
-  return (
-    <Card title="Benutzer">
-      {users.data && (
-        <Table head={["Name", "Rolle", "Status", ""]}>
-          {users.data.map((u) => (
-            <tr key={u.id}>
-              <td className="px-3 py-2">
-                {u.full_name}
-                <div className="text-xs text-navy-700">{u.email}</div>
-              </td>
-              <td className="px-3 py-2">{u.role === "admin" ? "Admin" : "Mitarbeiter"}</td>
-              <td className="px-3 py-2">
-                <Badge tone={u.is_active ? "success" : "neutral"}>{u.is_active ? "aktiv" : "deaktiviert"}</Badge>
-              </td>
-              <td className="px-3 py-2">
-                {u.id !== currentUserId && (
-                  <Button size="sm" variant="ghost" onClick={() => toggleActive(u)}>
-                    {u.is_active ? "Deaktivieren" : "Aktivieren"}
-                  </Button>
-                )}
-              </td>
-            </tr>
-          ))}
-        </Table>
-      )}
-      <form onSubmit={create} className="mt-4 space-y-3 border-t border-navy-100 pt-4">
-        <p className="text-sm font-medium">Neuen Benutzer anlegen</p>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <input required placeholder="Name" className={inputClass} value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} />
-          <input required type="email" placeholder="E-Mail" className={inputClass} value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
-          <input required type="password" minLength={10} placeholder="Passwort (mind. 10 Zeichen)" className={inputClass} value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
-          <select className={inputClass} value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}>
-            <option value="staff">Mitarbeiter</option>
-            <option value="admin">Administrator</option>
-          </select>
-        </div>
-        {error && <Alert>{error}</Alert>}
-        <Button type="submit">Anlegen</Button>
-      </form>
-    </Card>
   );
 }

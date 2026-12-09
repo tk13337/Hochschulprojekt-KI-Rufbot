@@ -4,7 +4,8 @@ import { type FormEvent, useState } from "react";
 
 import { Alert, Button, Card, EmptyState, Field, Loading, Modal, PageHeader, Table, inputClass } from "@/components/ui";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import { useApi } from "@/hooks/useApi";
+import { ExportButton } from "@/components/ExportButton";
+import { LIVE_REFRESH_MS, useApi } from "@/hooks/useApi";
 import { ApiError, api, query } from "@/lib/api";
 import { formatDateTime } from "@/lib/format";
 import { CALLBACK_STATUS } from "@/lib/labels";
@@ -12,7 +13,7 @@ import type { Callback, CallbackStatus } from "@/lib/types";
 
 export default function CallbacksPage() {
   const [status, setStatus] = useState("");
-  const list = useApi<Callback[]>(`/api/callbacks${query({ status })}`);
+  const list = useApi<Callback[]>(`/api/callbacks${query({ status })}`, { refreshMs: LIVE_REFRESH_MS });
   const [editing, setEditing] = useState<Callback | "new" | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -31,7 +32,12 @@ export default function CallbacksPage() {
       <PageHeader
         title="Rückrufwünsche"
         description="Vom Bot aufgenommene oder manuell erfasste Rückrufbitten."
-        actions={<Button onClick={() => setEditing("new")}>Rückruf erfassen</Button>}
+        actions={
+          <>
+            <ExportButton kind="rueckrufe" />
+            <Button onClick={() => setEditing("new")}>Rückruf erfassen</Button>
+          </>
+        }
       />
       <Card>
         <div className="mb-4 flex flex-wrap gap-2">

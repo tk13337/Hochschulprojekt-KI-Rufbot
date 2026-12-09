@@ -7,10 +7,13 @@
 """
 
 from dataclasses import dataclass
+from datetime import datetime, time, timedelta
 
+from sqlalchemy import exists, select
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
+from app.core.time import now_local
 from app.models import AppointmentRequest, Notification
 from app.models.enums import AppointmentStatus, NotificationChannel, NotificationEvent, NotificationStatus
 from app.notifications.providers import EmailProvider, NotificationSendError, get_email_provider
@@ -90,3 +93,27 @@ def notify(
     db.add(record)
     db.commit()
     return record
+
+
+def send_reminders(db: Session, now: datetime | None = None, provider: EmailProvider | None = None) -> int:
+    """Erinnert Kunden per E-Mail an bestätigte Termine am Folgetag. Gibt die Anzahl der Versuche zurück.
+
+    Läuft einmal täglich (Vercel Cron). Jeder Termin wird höchstens einmal erinnert – auch wenn die
+    Aufgabe mehrfach ausgelöst wird; Termine ohne E-Mail-Adresse werden übersprungen.
+    """
+    provider = provider or get_email_provider(get_settings())
+    tomorrow = datetime.combine((now or now_local()).date() + timedelta(days=1), time.min)
+    already_reminded = exists().where(
+        Notification.appointment_request_id == AppointmentRequest.id,
+        Notification.event == NotificationEvent.TERMIN_ERINNERUNG,
+    )
+    due = db.scalars(
+        select(AppointmentRequest).where(
+            AppointmentRequest.status == AppointmentStatus.BESTAETIGT,
+            AppointmentRequest.requested_start >= tomorrow,
+            AppointmentRequest.requested_start < tomorrow + timedelta(days=1),
+            AppointmentRequest.customer_email.is_not(None),
+            ~already_reminded,
+        )
+    ).all()
+    return sum(1 for appt in due if notify(db, appt, NotificationEvent.TERMIN_ERINNERUNG, provider) is not None)

@@ -15,7 +15,7 @@ import {
   IconPhoneBack,
   IconTrend,
 } from "@/components/ui/icons";
-import { useApi } from "@/hooks/useApi";
+import { LIVE_REFRESH_MS, useApi } from "@/hooks/useApi";
 import { formatDateTime } from "@/lib/format";
 import { APPOINTMENT_STATUS, CALLBACK_STATUS, CONVERSATION_STATUS, type Tone } from "@/lib/labels";
 import type { ActivityItem, DashboardStats, IntegrationStatus, User } from "@/lib/types";
@@ -85,7 +85,7 @@ function StatCard({
 }
 
 export default function DashboardHome() {
-  const stats = useApi<DashboardStats>("/api/dashboard/stats");
+  const stats = useApi<DashboardStats>("/api/dashboard/stats", { refreshMs: LIVE_REFRESH_MS });
   const integrations = useApi<IntegrationStatus>("/api/settings/integrations");
   const me = useApi<User>("/api/auth/me");
 
@@ -154,7 +154,7 @@ export default function DashboardHome() {
             <StatCard label="Erledigte Anliegen" value={stats.data.resolved_total} hint="Gespräche, Termine, Rückrufe" icon={IconCheck} />
           </div>
 
-          <div className="mt-6 grid gap-6 xl:grid-cols-3">
+          <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-3">
             <Card title="Aktuelle Aktivitäten" className="xl:col-span-2">
               {stats.data.recent_activity.length === 0 ? (
                 <EmptyState>Noch keine Aktivitäten. Starten Sie ein Gespräch über den Hörer-Button auf der Webseite.</EmptyState>
@@ -175,8 +175,14 @@ export default function DashboardHome() {
                             <span className="block text-xs text-navy-700">
                               {kind.label} · {formatDateTime(item.timestamp)}
                             </span>
+                            {/* auf dem Handy steht der Status unter dem Titel, damit der Titel Platz hat */}
+                            <span className="mt-1.5 block sm:hidden">
+                              <Badge tone={status.tone}>{status.label}</Badge>
+                            </span>
                           </span>
-                          <Badge tone={status.tone}>{status.label}</Badge>
+                          <span className="hidden shrink-0 sm:block">
+                            <Badge tone={status.tone}>{status.label}</Badge>
+                          </span>
                         </Link>
                       </li>
                     );

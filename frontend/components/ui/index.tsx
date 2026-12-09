@@ -57,8 +57,13 @@ export function Card({ children, className, title, actions }: {
   return (
     <section className={cx("rounded-2xl border border-navy-100 bg-white shadow-sm shadow-navy-900/[0.03]", className)}>
       {(title || actions) && (
-        <header className="flex items-center justify-between gap-3 border-b border-navy-100 px-6 py-4">
-          {title && <h2 className="font-display text-base font-bold text-navy-900">{title}</h2>}
+        <header className="flex items-center justify-between gap-3 border-b border-navy-100 px-6 py-5">
+          {title && (
+            <h2 className="flex items-center gap-2.5 font-display text-xl font-bold tracking-tight text-navy-900">
+              <span aria-hidden="true" className="h-5 w-1 rounded-full bg-bordeaux-600/80" />
+              {title}
+            </h2>
+          )}
           {actions}
         </header>
       )}
@@ -73,10 +78,13 @@ export function PageHeader({ title, description, actions }: {
   actions?: ReactNode;
 }) {
   return (
-    <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-      <div className="max-w-3xl">
-        <h1 className="font-display text-3xl font-extrabold tracking-tight text-navy-900">{title}</h1>
-        {description && <p className="mt-2 text-navy-700">{description}</p>}
+    <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+      <div className="max-w-3xl motion-safe:animate-rise">
+        <h1 className="bg-gradient-to-r from-navy-950 via-navy-800 to-navy-700 bg-clip-text pb-1 font-display text-4xl font-extrabold tracking-tight text-transparent sm:text-[2.75rem] sm:leading-tight">
+          {title}
+        </h1>
+        <span aria-hidden="true" className="mt-3 block h-1 w-14 rounded-full bg-gradient-to-r from-bordeaux-600 to-bordeaux-800" />
+        {description && <p className="mt-4 text-lg leading-relaxed text-navy-700">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>
@@ -228,7 +236,7 @@ export function Table({ head, children }: { head: string[]; children: ReactNode 
         <thead>
           <tr className="border-y border-navy-100 bg-navy-50/70">
             {head.map((h) => (
-              <th key={h} scope="col" className="whitespace-nowrap px-3 py-3 text-left text-[11px] font-bold uppercase tracking-[0.08em] text-navy-700 first:pl-6 last:pr-6">
+              <th key={h} scope="col" className="whitespace-nowrap px-3 py-3 text-left text-xs font-bold uppercase tracking-[0.08em] text-navy-700 first:pl-6 last:pr-6">
                 {h}
               </th>
             ))}

@@ -17,7 +17,8 @@ import {
   inputClass,
 } from "@/components/ui";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import { useApi } from "@/hooks/useApi";
+import { ExportButton } from "@/components/ExportButton";
+import { LIVE_REFRESH_MS, useApi } from "@/hooks/useApi";
 import { ApiError, api, query } from "@/lib/api";
 import { formatDate, formatDateTime, formatSlot, formatTime, truncate } from "@/lib/format";
 import { CATEGORY_LABELS, CHANNEL_LABELS, CONVERSATION_STATUS } from "@/lib/labels";
@@ -27,7 +28,7 @@ export default function ConversationsPage() {
   const [category, setCategory] = useState("");
   const [status, setStatus] = useState("");
   const [search, setSearch] = useState("");
-  const list = useApi<ConversationListItem[]>(`/api/conversations${query({ category, status, q: search })}`);
+  const list = useApi<ConversationListItem[]>(`/api/conversations${query({ category, status, q: search })}`, { refreshMs: LIVE_REFRESH_MS });
   const [openId, setOpenId] = useState<number | null>(null);
   const [creating, setCreating] = useState(false);
 
@@ -36,7 +37,12 @@ export default function ConversationsPage() {
       <PageHeader
         title="Gespräche"
         description="Dokumentation aller Anrufe und Sprachgespräche mit Zusammenfassung."
-        actions={<Button onClick={() => setCreating(true)}>Gespräch manuell erfassen</Button>}
+        actions={
+          <>
+            <ExportButton kind="gespraeche" />
+            <Button onClick={() => setCreating(true)}>Gespräch manuell erfassen</Button>
+          </>
+        }
       />
       <Card>
         <div className="mb-4 grid gap-3 sm:grid-cols-3">

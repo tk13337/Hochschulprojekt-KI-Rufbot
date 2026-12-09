@@ -4,13 +4,13 @@ from app.api.deps import AdminUser, CurrentUser, DbSession
 from app.core.config import get_settings
 from app.core.rate_limit import RateLimiter, client_ip
 from app.core.security import ACCESS_SCOPE, create_token
-from app.schemas.auth import LoginRequest, TokenResponse, UserCreate, UserRead, UserUpdate
+from app.schemas.auth import LoginRequest, PasswordChange, TokenResponse, UserCreate, UserRead, UserUpdate
 from app.services import user_service
 
 router = APIRouter(tags=["Anmeldung & Benutzer"])
 
 # Schutz gegen Durchprobieren von Passwörtern: höchstens 10 Anmeldeversuche je IP in 10 Minuten
-login_limiter = RateLimiter(max_calls=10, window_seconds=600)
+login_limiter = RateLimiter(max_calls=get_settings().login_rate_limit, window_seconds=600)
 
 
 @router.post("/auth/login", response_model=TokenResponse)
@@ -33,6 +33,18 @@ def me(user: CurrentUser):
     return user
 
 
+@router.post("/auth/password", status_code=status.HTTP_204_NO_CONTENT)
+def change_password(data: PasswordChange, db: DbSession, user: CurrentUser) -> None:
+    """Angemeldete Person ändert ihr eigenes Passwort (aktuelles Passwort zur Bestätigung)."""
+    # Gleiche Bremse wie beim Login, damit ein offener Browser nicht zum Raten des Passworts dient
+    if not login_limiter.allow(f"password:{user.id}"):
+        raise HTTPException(
+            status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Zu viele Versuche. Bitte in einigen Minuten erneut versuchen.",
+        )
+    user_service.change_own_password(db, user, data.current_password, data.new_password)
+
+
 @router.get("/users", response_model=list[UserRead])
 def list_users(db: DbSession, _: AdminUser):
     return user_service.list_users(db)
@@ -44,8 +56,8 @@ def create_user(data: UserCreate, db: DbSession, _: AdminUser):
 
 
 @router.patch("/users/{user_id}", response_model=UserRead)
-def update_user(user_id: int, data: UserUpdate, db: DbSession, _: AdminUser):
-    return user_service.update_user(db, user_id, data)
+def update_user(user_id: int, data: UserUpdate, db: DbSession, admin: AdminUser):
+    return user_service.update_user(db, user_id, data, acting_user_id=admin.id)
 
 
 @router.delete("/users/{user_id}", status_code=status.HTTP_204_NO_CONTENT)

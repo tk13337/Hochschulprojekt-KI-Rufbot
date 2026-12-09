@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from app.core.errors import ConflictError, DomainError, NotFoundError
 from app.core.security import hash_password, verify_password
 from app.models import User
+from app.models.enums import UserRole
 from app.schemas.auth import UserCreate, UserUpdate
 
 
@@ -32,11 +33,28 @@ def create_user(db: Session, data: UserCreate) -> User:
     return user
 
 
-def update_user(db: Session, user_id: int, data: UserUpdate) -> User:
+def _other_active_admins(db: Session, user_id: int) -> int:
+    return len(
+        db.scalars(
+            select(User.id).where(User.role == UserRole.ADMIN, User.is_active.is_(True), User.id != user_id)
+        ).all()
+    )
+
+
+def update_user(db: Session, user_id: int, data: UserUpdate, acting_user_id: int | None = None) -> User:
+    """Ändert einen Benutzer. Schutzregeln: Niemand sperrt sich selbst aus, und es bleibt
+    immer mindestens ein aktiver Administrator übrig."""
     user = db.get(User, user_id)
     if user is None:
         raise NotFoundError("Benutzer nicht gefunden.")
     values = data.model_dump(exclude_unset=True)
+    loses_admin = user.role == UserRole.ADMIN and user.is_active and (
+        values.get("role", UserRole.ADMIN) != UserRole.ADMIN or values.get("is_active", True) is False
+    )
+    if loses_admin and user_id == acting_user_id:
+        raise DomainError("Sie können Ihre eigene Administratorrolle nicht entziehen oder sich selbst deaktivieren.")
+    if loses_admin and _other_active_admins(db, user_id) == 0:
+        raise DomainError("Es muss mindestens ein aktiver Administrator bestehen bleiben.")
     if "password" in values:
         user.hashed_password = hash_password(values.pop("password"))
     for field, value in values.items():
@@ -52,5 +70,17 @@ def delete_user(db: Session, user_id: int, acting_user_id: int) -> None:
     user = db.get(User, user_id)
     if user is None:
         raise NotFoundError("Benutzer nicht gefunden.")
+    if user.role == UserRole.ADMIN and user.is_active and _other_active_admins(db, user_id) == 0:
+        raise DomainError("Es muss mindestens ein aktiver Administrator bestehen bleiben.")
     db.delete(user)
+    db.commit()
+
+
+def change_own_password(db: Session, user: User, current_password: str, new_password: str) -> None:
+    """Setzt ein neues Passwort, wenn das aktuelle stimmt und sich das neue davon unterscheidet."""
+    if not verify_password(current_password, user.hashed_password):
+        raise DomainError("Das aktuelle Passwort ist falsch.")
+    if new_password == current_password:
+        raise DomainError("Das neue Passwort muss sich vom aktuellen unterscheiden.")
+    user.hashed_password = hash_password(new_password)
     db.commit()

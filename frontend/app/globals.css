@@ -14,6 +14,15 @@
   --color-bordeaux-100: #f6e3e6;
   --color-bordeaux-50: #fbf1f2;
 
+  /* Diagramme (Statistik): ein Blauton für Mengen, Statusfarben nur mit Beschriftung */
+  --color-chart-100: #cce3fd;
+  --color-chart-500: #2370cd;
+  --color-chart-700: #0f4a96;
+  --color-status-good: #0aac23;
+  --color-status-warning: #fbb315;
+  --color-status-critical: #dc3c3d;
+  --color-status-neutral: #8a94a6;
+
   --font-sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
 
   --animate-rise: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
@@ -32,6 +41,8 @@
 /* Überschriften-Schrift der Firmen-Webseite (next/font setzt --font-jakarta am <html>) */
 @theme inline {
   --font-display: var(--font-jakarta), "Segoe UI", system-ui, sans-serif;
+  /* Mitarbeiterbereich (Dashboard, Login) */
+  --font-ui: var(--font-inter), "Segoe UI", system-ui, sans-serif;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -50,4 +61,22 @@ body {
 :focus-visible {
   outline: 2px solid var(--color-bordeaux-600);
   outline-offset: 2px;
+}
+
+/*
+ * Inhaltsbereich des Dashboards: etwas größere Schrift für angenehmes Lesen.
+ * Tailwind liest die Größen aus diesen Variablen, deshalb wirkt die Anhebung auf
+ * alle text-xs/sm/base/lg-Angaben innerhalb von .dash-type – Webseite und Seitenleiste bleiben unverändert.
+ */
+.dash-type {
+  --text-xs: 0.875rem; /* 14 px statt 12 */
+  --text-xs--line-height: 1.45;
+  --text-sm: 1rem; /* 16 px statt 14 */
+  --text-sm--line-height: 1.55;
+  --text-base: 1.125rem; /* 18 px statt 16 */
+  --text-base--line-height: 1.6;
+  --text-lg: 1.3125rem; /* 21 px statt 18 */
+  /* Inter-Varianten: einstöckiges a, offene Ziffern – wirkt ruhiger und moderner */
+  font-feature-settings: "cv11", "ss01", "ss03";
+  letter-spacing: -0.005em;
 }

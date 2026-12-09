@@ -72,6 +72,18 @@ def build_message(event: NotificationEvent, appt: AppointmentRequest, company: C
                 "Gern finden wir gemeinsam einen anderen Termin – rufen Sie uns einfach an." + footer
             ),
         )
+    if event == NotificationEvent.TERMIN_ERINNERUNG:
+        return Message(
+            subject=f"Erinnerung an Ihren Termin morgen {ref}: {appt.service_type}",
+            body=(
+                f"{greeting}\n\nwir möchten Sie an Ihren Termin morgen erinnern:\n\n"
+                f"  Leistung:       {appt.service_type}\n"
+                f"  Termin:         {slot or 'nach Absprache'}\n"
+                f"  Vorgangsnummer: {ref}\n\n"
+                "Bitte bringen Sie, falls vorhanden, Ihr Serviceheft und den Fahrzeugschein mit. "
+                "Wir freuen uns auf Ihren Besuch." + manage + footer
+            ),
+        )
     if event == NotificationEvent.TERMIN_STORNIERT:
         return Message(
             subject=f"Absage bestätigt {ref}: {appt.service_type}",

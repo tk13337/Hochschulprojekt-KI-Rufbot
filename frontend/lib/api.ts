@@ -129,3 +129,30 @@ export function query(params: Record<string, string | number | undefined | null>
   const text = search.toString();
   return text ? `?${text}` : "";
 }
+
+/**
+ * Lädt eine Datei (z. B. CSV-Export) mit dem Mitarbeiter-Token und startet den Download im Browser.
+ * Ein normaler Link ginge nicht, weil das Token im Header mitgeschickt werden muss.
+ */
+export async function downloadFile(path: string, fallbackName: string): Promise<void> {
+  const bearer = getToken();
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE}${path}`, { headers: bearer ? { Authorization: `Bearer ${bearer}` } : {} });
+  } catch {
+    throw new ApiError(0, errorMessage(null, 0));
+  }
+  if (!response.ok) {
+    const data: unknown = await response.json().catch(() => null);
+    throw new ApiError(response.status, errorMessage(data, response.status));
+  }
+  const name = /filename="([^"]+)"/.exec(response.headers.get("Content-Disposition") ?? "")?.[1] ?? fallbackName;
+  const url = URL.createObjectURL(await response.blob());
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = name;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
