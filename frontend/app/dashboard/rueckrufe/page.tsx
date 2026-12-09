@@ -1,10 +1,13 @@
 "use client";
 
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useCallback, useState } from "react";
 
 import { Alert, Button, Card, EmptyState, Field, Loading, Modal, PageHeader, Table, inputClass } from "@/components/ui";
 import { StatusBadge } from "@/components/ui/StatusBadge";
+import { ActivityTimeline } from "@/components/activity/ActivityTimeline";
 import { ExportButton } from "@/components/ExportButton";
+import { OpenFromUrl } from "@/components/search/OpenFromUrl";
+import { CustomerLink } from "@/components/search/CustomerLink";
 import { LIVE_REFRESH_MS, useApi } from "@/hooks/useApi";
 import { ApiError, api, query } from "@/lib/api";
 import { formatDateTime } from "@/lib/format";
@@ -16,6 +19,13 @@ export default function CallbacksPage() {
   const list = useApi<Callback[]>(`/api/callbacks${query({ status })}`, { refreshMs: LIVE_REFRESH_MS });
   const [editing, setEditing] = useState<Callback | "new" | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Link aus Suche/Kundenhistorie: Rückruf laden und direkt öffnen
+  const openById = useCallback((id: number) => {
+    api
+      .get<Callback>(`/api/callbacks/${id}`)
+      .then(setEditing)
+      .catch(() => setError("Der Rückrufwunsch wurde nicht gefunden."));
+  }, []);
 
   async function changeStatus(cb: Callback, next: CallbackStatus) {
     setError(null);
@@ -60,6 +70,7 @@ export default function CallbacksPage() {
                   <a href={`tel:${cb.phone}`} className="text-xs text-bordeaux-700 hover:underline">
                     {cb.phone}
                   </a>
+                  <CustomerLink phone={cb.phone} />
                 </td>
                 <td className="max-w-sm px-3 py-2">
                   {cb.reason}
@@ -93,6 +104,7 @@ export default function CallbacksPage() {
           </Table>
         )}
       </Card>
+      <OpenFromUrl onOpen={openById} />
       {editing && (
         <CallbackForm
           existing={editing === "new" ? undefined : editing}
@@ -186,6 +198,11 @@ function CallbackForm({ existing, onClose, onSaved }: { existing?: Callback; onC
         )}
         {error && <Alert>{error}</Alert>}
       </form>
+      {existing && (
+        <div className="mt-5">
+          <ActivityTimeline kind="callback" id={existing.id} refreshKey={existing.updated_at} />
+        </div>
+      )}
     </Modal>
   );
 }

@@ -5,9 +5,12 @@ import { usePathname, useRouter } from "next/navigation";
 import { type ComponentType, type ReactNode, type SVGProps, useEffect, useState, useSyncExternalStore } from "react";
 
 import { Brand } from "@/components/layout/Brand";
+import { AlertBell, LiveToasts, useLiveAlerts } from "@/components/live/LiveAlerts";
+import { GlobalSearch } from "@/components/search/GlobalSearch";
 import {
   IconBook,
   IconCalendar,
+  IconPrinter,
   IconChat,
   IconClose,
   IconCog,
@@ -20,6 +23,7 @@ import {
   IconTrend,
 } from "@/components/ui/icons";
 import { LIVE_REFRESH_MS } from "@/hooks/useApi";
+import { getAlertSettings } from "@/lib/alertSettings";
 import { LOGOUT_EVENT, apiFetch, clearToken, getToken } from "@/lib/api";
 import type { DashboardStats, User } from "@/lib/types";
 
@@ -39,6 +43,7 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
       { href: "/dashboard/termine", label: "Terminanfragen", icon: IconInbox, count: (s) => s.appointments_open },
       { href: "/dashboard/rueckrufe", label: "Rückrufwünsche", icon: IconPhoneBack, count: (s) => s.callbacks_open },
       { href: "/dashboard/kalender", label: "Kalender", icon: IconCalendar },
+      { href: "/dashboard/tagesplan", label: "Tagesplan", icon: IconPrinter },
       { href: "/dashboard/statistik", label: "Statistik", icon: IconTrend },
     ],
   },
@@ -91,6 +96,8 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const live = useLiveAlerts();
+  const handleActivity = live.handle;
 
   useEffect(() => {
     const toLogin = () => router.replace("/login");
@@ -105,12 +112,17 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
     return () => window.removeEventListener(LOGOUT_EVENT, toLogin);
   }, [router]);
 
-  // Zähler „offen“ in der Navigation – bei jedem Seitenwechsel und alle 30 s (nur bei sichtbarem Tab)
+  // Zähler „offen“ und Live-Hinweise – bei jedem Seitenwechsel und alle 30 s. Bei verstecktem Tab nur,
+  // wenn Desktop-Benachrichtigungen eingeschaltet sind (sonst unnötige Anfragen).
   useEffect(() => {
     const load = () => {
-      if (!getToken() || document.visibilityState !== "visible") return;
+      if (!getToken()) return;
+      if (document.visibilityState !== "visible" && !getAlertSettings().desktop) return;
       apiFetch<DashboardStats>("/api/dashboard/stats")
-        .then(setStats)
+        .then((s) => {
+          setStats(s);
+          handleActivity(s.recent_activity);
+        })
         .catch(() => setStats(null));
     };
     load();
@@ -120,7 +132,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", load);
     };
-  }, [pathname]);
+  }, [pathname, handleActivity]);
 
   // Offene Vorgänge im Browser-Tab anzeigen, z. B. „(3) KI-Rufbot …“ – sichtbar auch in einem anderen Tab
   const openCount = stats ? stats.appointments_open + stats.callbacks_open : 0;
@@ -248,8 +260,8 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   );
 
   return (
-    <div className="flex min-h-screen bg-navy-50 font-ui">
-      <aside className={`hidden lg:sticky lg:top-0 lg:block lg:h-screen lg:w-80 lg:shrink-0 ${SIDEBAR_BG}`}>{sidebar}</aside>
+    <div className="flex min-h-screen bg-navy-50 font-ui print:block print:bg-white">
+      <aside className={`hidden print:hidden lg:sticky lg:top-0 lg:block lg:h-screen lg:w-80 lg:shrink-0 ${SIDEBAR_BG}`}>{sidebar}</aside>
 
       {menuOpen && (
         <div className="fixed inset-0 z-50 lg:hidden">
@@ -264,7 +276,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-navy-100 bg-white/85 px-4 py-3 backdrop-blur-md sm:px-8">
+        <header className="sticky top-0 z-30 flex print:hidden items-center gap-3 border-b border-navy-100 bg-white/85 px-4 py-3 backdrop-blur-md sm:px-8">
           <button
             type="button"
             className="rounded-lg p-2 text-navy-900 hover:bg-navy-50 lg:hidden"
@@ -274,16 +286,21 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
           >
             <IconMenu className="h-5 w-5" />
           </button>
-          <p className="text-sm text-navy-700">
-            <span className="hidden sm:inline">Mitarbeiterbereich / </span>
-            <span className="font-semibold text-navy-900">{current?.label ?? "Dashboard"}</span>
+          <p className="hidden shrink-0 text-sm text-navy-700 lg:block">
+            <span className="hidden xl:inline">Mitarbeiterbereich / </span>
+            <span className="font-semibold text-navy-900">{current?.label ?? (pathname.startsWith("/dashboard/kunde") ? "Kundenhistorie" : "Dashboard")}</span>
           </p>
-          <p className="ml-auto hidden text-sm text-navy-700 md:block">{today}</p>
+          <div className="flex flex-1 justify-center">
+            <GlobalSearch />
+          </div>
+          <AlertBell />
+          <p className="hidden shrink-0 text-sm text-navy-700 2xl:block">{today}</p>
         </header>
-        <main className="dash-type flex-1 px-4 py-6 sm:px-8 lg:py-10">
+        <main className="dash-type flex-1 px-4 py-6 sm:px-8 lg:py-10 print:p-0">
           <div className="mx-auto max-w-6xl">{children}</div>
         </main>
       </div>
+      <LiveToasts toasts={live.toasts} onDismiss={live.dismiss} />
     </div>
   );
 }

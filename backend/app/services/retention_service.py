@@ -24,6 +24,7 @@ from app.models.appointment import AppointmentRequest
 from app.models.callback import CallbackRequest
 from app.models.conversation import Conversation
 from app.models.enums import AppointmentStatus, CallbackStatus
+from app.services import activity_service
 
 FINAL_APPOINTMENT_STATES = (
     AppointmentStatus.ERLEDIGT,
@@ -66,5 +67,6 @@ def purge_expired(db: Session, now: datetime | None = None, days: int | None = N
     for conv in conversations:
         db.delete(conv)
 
+    activity_service.remove_older_than(db, cutoff)  # Verlauf unterliegt derselben Löschfrist
     db.commit()
     return {"appointments": len(appointments), "callbacks": len(callbacks), "conversations": len(conversations)}

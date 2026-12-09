@@ -29,9 +29,7 @@ def get_analytics(db: Session, days: int = 30, now: datetime | None = None) -> D
             Conversation.started_at >= start - timedelta(days=days), Conversation.started_at < start
         )
     )
-    appts = db.scalars(
-        select(AppointmentRequest).where(AppointmentRequest.created_at >= start)
-    ).all()
+    appts = db.scalars(select(AppointmentRequest).where(AppointmentRequest.created_at >= start)).all()
     callbacks = db.scalars(select(CallbackRequest).where(CallbackRequest.created_at >= start)).all()
 
     per_day = Counter(c.started_at.date() for c in convs)
@@ -61,14 +59,9 @@ def get_analytics(db: Session, days: int = 30, now: datetime | None = None) -> D
             for i in range(days)
         ],
         calls_per_hour=[per_hour.get(h, 0) for h in range(24)],
-        categories=[
-            CountItem(key=str(cat), count=categories.get(str(cat), 0))
-            for cat in ConversationCategory
-        ],
+        categories=[CountItem(key=str(cat), count=categories.get(str(cat), 0)) for cat in ConversationCategory],
         avg_duration_seconds=round(sum(durations) / len(durations)) if durations else None,
-        without_callback_rate=(sum(1 for c in convs if c.id not in with_callback) / len(convs))
-        if convs
-        else None,
+        without_callback_rate=(sum(1 for c in convs if c.id not in with_callback) / len(convs)) if convs else None,
         appointments=AppointmentFunnel(
             requested=len(appts),
             confirmed=status[AppointmentStatus.BESTAETIGT] + status[AppointmentStatus.ERLEDIGT],

@@ -271,3 +271,48 @@ export interface DashboardAnalytics {
   top_services: CountItem[];
   callbacks: number;
 }
+
+// --- Suche & Kundenhistorie -------------------------------------------------------
+
+export type SearchHitKind = "appointment" | "callback" | "conversation";
+
+export interface SearchHit {
+  kind: SearchHitKind;
+  id: number;
+  title: string;
+  subtitle: string;
+  status: string;
+  phone: string | null;
+  timestamp: string;
+}
+
+export interface CustomerHit {
+  phone: string;
+  name: string;
+  contacts: number;
+}
+
+export interface SearchResult {
+  query: string;
+  customers: CustomerHit[];
+  hits: SearchHit[];
+}
+
+export interface CustomerHistory {
+  phone: string;
+  name: string;
+  email: string | null;
+  first_contact: string | null;
+  appointments: number;
+  callbacks: number;
+  conversations: number;
+  timeline: SearchHit[];
+}
+
+/** Eintrag im Verlauf „wer hat was wann“. */
+export interface ActivityEntry {
+  id: number;
+  message: string;
+  actor: string;
+  created_at: string;
+}

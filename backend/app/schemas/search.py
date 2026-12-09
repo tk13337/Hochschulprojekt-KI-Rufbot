@@ -1,0 +1,40 @@
+"""Schemas für die Suche im Dashboard und die Kundenhistorie."""
+
+from datetime import datetime
+
+from pydantic import BaseModel
+
+
+class SearchHit(BaseModel):
+    kind: str  # appointment | callback | conversation
+    id: int
+    title: str  # z. B. Kundenname oder Anliegen
+    subtitle: str  # z. B. Leistung, Vorgangsnummer, Grund
+    status: str
+    phone: str | None
+    timestamp: datetime
+
+
+class CustomerHit(BaseModel):
+    """Ein Kunde, erkannt an seiner (normalisierten) Telefonnummer."""
+
+    phone: str
+    name: str
+    contacts: int  # Anzahl Gespräche + Terminanfragen + Rückrufe
+
+
+class SearchResult(BaseModel):
+    query: str
+    customers: list[CustomerHit]
+    hits: list[SearchHit]
+
+
+class CustomerHistory(BaseModel):
+    phone: str
+    name: str
+    email: str | None
+    first_contact: datetime | None
+    appointments: int
+    callbacks: int
+    conversations: int
+    timeline: list[SearchHit]  # neueste zuerst

@@ -48,8 +48,10 @@ def update_user(db: Session, user_id: int, data: UserUpdate, acting_user_id: int
     if user is None:
         raise NotFoundError("Benutzer nicht gefunden.")
     values = data.model_dump(exclude_unset=True)
-    loses_admin = user.role == UserRole.ADMIN and user.is_active and (
-        values.get("role", UserRole.ADMIN) != UserRole.ADMIN or values.get("is_active", True) is False
+    loses_admin = (
+        user.role == UserRole.ADMIN
+        and user.is_active
+        and (values.get("role", UserRole.ADMIN) != UserRole.ADMIN or values.get("is_active", True) is False)
     )
     if loses_admin and user_id == acting_user_id:
         raise DomainError("Sie können Ihre eigene Administratorrolle nicht entziehen oder sich selbst deaktivieren.")

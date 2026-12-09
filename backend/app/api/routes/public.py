@@ -17,7 +17,7 @@ from app.models import AppointmentRequest, KnowledgeBaseEntry
 from app.models.enums import AppointmentStatus, NotificationEvent, NotificationStatus
 from app.schemas.company import PublicCompanyInfo
 from app.schemas.knowledge import PublicKnowledgeEntry
-from app.services import appointment_service, company_service, notification_service
+from app.services import activity_service, appointment_service, company_service, notification_service
 from app.services.calendar_service import format_slot
 from app.services.phone import InvalidPhoneNumberError, normalize_phone
 
@@ -154,6 +154,7 @@ def appointment_cancel(data: AppointmentCancel, request: Request, db: DbSession)
         note += f" Grund: {data.reason.strip()}"
     appt.notes = f"{appt.notes}\n{note}" if appt.notes else note
     appt = appointment_service.change_status(db, appt.id, AppointmentStatus.STORNIERT)
+    activity_service.log(db, "appointment", appt.id, note, activity_service.CUSTOMER)
     mail = notification_service.notify(db, appt, NotificationEvent.TERMIN_STORNIERT)
     message = "Ihr Termin wurde abgesagt."
     if mail is not None and mail.status != NotificationStatus.FEHLGESCHLAGEN:
@@ -169,6 +170,9 @@ def appointment_change_request(data: AppointmentChangeRequest, request: Request,
     appt = _verified_appointment(data, request, db)
     _ensure_changeable(appt)
     appt = appointment_service.record_change_request(db, appt, data.wish.strip())
+    activity_service.log(
+        db, "appointment", appt.id, f"Anderer Termin gewünscht: {data.wish.strip()}", activity_service.CUSTOMER
+    )
     return PublicActionResult(
         message=(
             "Ihr Änderungswunsch ist eingegangen. Wir schlagen Ihnen einen neuen Termin vor"

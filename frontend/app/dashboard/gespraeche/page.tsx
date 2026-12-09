@@ -18,6 +18,8 @@ import {
 } from "@/components/ui";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { ExportButton } from "@/components/ExportButton";
+import { OpenFromUrl } from "@/components/search/OpenFromUrl";
+import { CustomerLink } from "@/components/search/CustomerLink";
 import { LIVE_REFRESH_MS, useApi } from "@/hooks/useApi";
 import { ApiError, api, query } from "@/lib/api";
 import { formatDate, formatDateTime, formatSlot, formatTime, truncate } from "@/lib/format";
@@ -97,6 +99,7 @@ export default function ConversationsPage() {
         )}
       </Card>
 
+      <OpenFromUrl onOpen={setOpenId} />
       {openId !== null && (
         <ConversationDetail id={openId} onClose={() => setOpenId(null)} onChanged={list.reload} />
       )}
@@ -173,7 +176,10 @@ function ConversationDetail({ id, onClose, onChanged }: { id: number; onClose: (
           </DetailRow>
           <DetailRow label="Kategorie">{CATEGORY_LABELS[c.category]}</DetailRow>
           <DetailRow label="Anrufer">{c.caller_name ?? "–"}</DetailRow>
-          <DetailRow label="Telefon">{c.caller_phone ?? "–"}</DetailRow>
+          <DetailRow label="Telefon">
+            {c.caller_phone ?? "–"}
+            <CustomerLink phone={c.caller_phone} />
+          </DetailRow>
           <DetailRow label="Anliegen">{c.concern ?? "–"}</DetailRow>
           <DetailRow label="Zusammenfassung">
             <span className="whitespace-pre-line">{c.summary ?? "Keine Zusammenfassung gespeichert."}</span>
