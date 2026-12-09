@@ -93,4 +93,4 @@ def test_public_company_info_without_login(client) -> None:
     """CT-SET-05"""
     res = client.get("/api/public/company")
     assert res.status_code == 200
-    assert res.json()["is_demo_data"] is True
+    assert res.json()["is_demo_data"] is False

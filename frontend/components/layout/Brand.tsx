@@ -8,7 +8,7 @@ export function Brand({ light = false }: { light?: boolean }) {
       <span className={light ? "text-white" : "text-navy-900"}>
         <span className="block font-display text-[15px] font-bold leading-tight">KI-Rufbot</span>
         <span className={`block text-[11px] leading-tight ${light ? "text-navy-100/80" : "text-navy-700"}`}>
-          NordWerk Kfz-Service · Demo
+          NordWerk Kfz-Service
         </span>
       </span>
     </span>

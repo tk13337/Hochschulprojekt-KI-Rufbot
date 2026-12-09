@@ -89,8 +89,8 @@ export function CallWidget({ companyName }: { companyName: string }) {
               <>
                 <VoiceDemo compact onActiveChange={setCallActive} />
                 <p className="mt-3 text-[11px] leading-snug text-slate-500">
-                  Sie sprechen mit einer künstlichen Intelligenz. Bitte nennen Sie keine sensiblen Daten. Fiktives
-                  Testunternehmen eines Hochschulprojekts.
+                  Sie sprechen mit einer künstlichen Intelligenz. Bitte nennen Sie keine sensiblen Daten wie
+                  Bank- oder Gesundheitsdaten.
                 </p>
               </>
             ) : (
@@ -105,7 +105,7 @@ export function CallWidget({ companyName }: { companyName: string }) {
                     • Der Gesprächsverlauf wird als Text gespeichert und nach {RETENTION_DAYS} Tagen gelöscht. Eine
                     Audioaufnahme speichern wir nicht.
                   </li>
-                  <li>• Fiktives Testunternehmen – bitte keine sensiblen Daten nennen.</li>
+                  <li>• Bitte nennen Sie keine sensiblen Daten wie Bank- oder Gesundheitsdaten.</li>
                 </ul>
                 <p className="mt-3 text-xs text-navy-700">
                   Details in der{" "}

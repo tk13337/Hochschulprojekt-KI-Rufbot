@@ -36,7 +36,7 @@ export function CalendarView() {
     <>
       <PageHeader
         title="Kalender"
-        description="Lokaler Demo-Kalender. Reservierte und bestätigte Termine sowie Sperrzeiten blockieren ihr Zeitfenster."
+        description="Werkstattkalender. Reservierte und bestätigte Termine sowie Sperrzeiten blockieren ihr Zeitfenster."
         actions={
           <>
             <Button variant="secondary" onClick={() => setStart(addDays(start, -7))}>

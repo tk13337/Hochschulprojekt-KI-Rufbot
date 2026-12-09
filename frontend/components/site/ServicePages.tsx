@@ -110,7 +110,7 @@ function PriceOverview() {
             </li>
           ))}
         </ul>
-        <p className="mt-3 text-xs text-navy-700">Beispielpreise eines fiktiven Unternehmens.</p>
+        <p className="mt-3 text-xs text-navy-700">Richtpreise – den genauen Preis erhalten Sie vorab im kostenlosen Kostenvoranschlag.</p>
       </Container>
     </section>
   );

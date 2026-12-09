@@ -1,5 +1,5 @@
 /**
- * Impressum und Datenschutzhinweise der Demo-Webseite.
+ * Impressum und Datenschutzhinweise der Webseite.
  *
  * Die Werkstatt „NordWerk Kfz-Service“ ist fiktiv. Verantwortlich für die
  * Webseite ist das studentische Projektteam – die Kontaktangaben dafür stehen
@@ -53,7 +53,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-function DemoNotice() {
+function ProjectNotice() {
   return (
     <div className="mb-10 rounded-2xl border border-bordeaux-100 bg-bordeaux-50 px-6 py-4 text-sm text-bordeaux-800">
       <strong>Hinweis:</strong> „NordWerk Kfz-Service“ ist ein fiktives
@@ -70,11 +70,11 @@ export function ImprintPage() {
       <PageHero
         eyebrow="Rechtliches"
         title="Impressum"
-        intro="Angaben zum Betreiber dieser Demo-Webseite."
+        intro="Angaben zum Betreiber dieser Webseite."
       />
       <Container className="py-16">
         <div className="mx-auto max-w-3xl">
-          <DemoNotice />
+          <ProjectNotice />
           <Section title="Betreiber">
             <p>
               {PROJECT_CONTACT.team}
@@ -118,7 +118,6 @@ export function PrivacyPage() {
       />
       <Container className="py-16">
         <div className="mx-auto max-w-3xl">
-          <DemoNotice />
           <Section title="1. Verantwortlich">
             <p>
               {PROJECT_CONTACT.team}, {PROJECT_CONTACT.context}.

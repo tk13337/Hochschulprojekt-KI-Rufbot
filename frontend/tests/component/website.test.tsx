@@ -31,15 +31,15 @@ function CompanyWebsite({ page = <HomePage /> }: { page?: React.ReactElement }) 
 }
 
 const COMPANY = {
-  name: "NordWerk Kfz-Service (fiktives Testunternehmen)",
+  name: "NordWerk Kfz-Service",
   industry: "Kfz-Werkstatt",
-  address: "Musterweg 12, 24937 Flensburg (fiktive Adresse)",
-  phone: "0461 000000 (Testnummer)",
+  address: "Musterweg 12, 24937 Flensburg",
+  phone: "0461 000000",
   email: "info@nordwerk-demo.test",
   website: "https://nordwerk-demo.test",
   description: "Freie Kfz-Meisterwerkstatt für alle Marken.",
   opening_hours: { mon: [["07:30", "17:30"]], sat: [["08:00", "12:00"]], sun: [] },
-  is_demo_data: true,
+  is_demo_data: false,
 };
 const KNOWLEDGE = [
   { id: 1, category: "leistungen", title: "Reifenwechsel und Einlagerung", content: "Räderwechsel mit Termin garantiert." },
@@ -84,19 +84,20 @@ describe("Firmen-Webseite", () => {
     expect(within(card).getByText("Räderwechsel mit Termin garantiert.")).toBeInTheDocument();
     expect(screen.getAllByText("08:00–12:00 Uhr").length).toBeGreaterThan(0);
     expect(screen.getAllByText("geschlossen").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("Musterweg 12, 24937 Flensburg (fiktive Adresse)").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Musterweg 12, 24937 Flensburg").length).toBeGreaterThan(0);
   });
 
-  it("FE-CT-WEB-02: fiktives Unternehmen ist deutlich gekennzeichnet, Mitarbeiter-Login nur in der Fußzeile", async () => {
+  it("FE-CT-WEB-02: kein Demo-Banner, Mitarbeiter-Login in Kopf- und Fußzeile", async () => {
     stubApi();
     render(<CompanyWebsite />);
-    expect(await screen.findByText(/Fiktives Testunternehmen eines Hochschulprojekts – keine echte Werkstatt/)).toBeInTheDocument();
+    expect(await screen.findByRole("contentinfo")).toBeInTheDocument();
+    expect(screen.queryByText(/Fiktives Testunternehmen|Hochschulprojekt|\(Demo\)/)).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "NordWerk Kfz-Service – Startseite" })).toHaveAttribute("href", "/");
     expect(within(await screen.findByRole("contentinfo")).getByRole("link", { name: "Mitarbeiter-Login" })).toHaveAttribute(
       "href",
       "/login",
     );
-    expect(within(screen.getByRole("banner")).queryByRole("link", { name: "Mitarbeiter-Login" })).not.toBeInTheDocument();
+    expect(within(screen.getByRole("banner")).getByRole("link", { name: "Mitarbeiter-Login" })).toHaveAttribute("href", "/login");
   });
 
   it("FE-CT-WEB-07: Hauptnavigation führt auf die Unterseiten; Handy-Menü lässt sich öffnen", async () => {
@@ -153,7 +154,7 @@ describe("Leistungsseiten", () => {
     stubApi();
     render(<CompanyWebsite page={<ContactPage />} />);
     expect(await screen.findByText(/Kundenparkplätze vor der Werkstatt/)).toBeInTheDocument();
-    expect(screen.getAllByText("0461 000000 (Testnummer)").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("0461 000000").length).toBeGreaterThan(0);
   });
 });
 

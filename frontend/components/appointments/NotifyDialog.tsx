@@ -74,7 +74,7 @@ export function NotifyDialog({
                 Kunden per E-Mail benachrichtigen an <strong>{preview.data.recipient}</strong>
                 {preview.data.mode === "demo" && (
                   <span className="block text-xs text-amber-700">
-                    Demo-Modus: Es ist noch kein E-Mail-Dienst eingerichtet. Der Versand wird nur simuliert und protokolliert.
+                    Simulationsmodus: Es ist noch kein E-Mail-Dienst eingerichtet. Der Versand wird nur simuliert und protokolliert.
                   </span>
                 )}
               </span>
