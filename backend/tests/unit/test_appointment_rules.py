@@ -13,6 +13,10 @@ ALLOWED = [
     (S.VORGESCHLAGEN, S.OFFEN),
     (S.BESTAETIGT, S.ERLEDIGT),
     (S.BESTAETIGT, S.ABGELEHNT),
+    # Absage durch den Kunden, solange der Termin noch bevorsteht
+    (S.OFFEN, S.STORNIERT),
+    (S.VORGESCHLAGEN, S.STORNIERT),
+    (S.BESTAETIGT, S.STORNIERT),
 ]
 
 

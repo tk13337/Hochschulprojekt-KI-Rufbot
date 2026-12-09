@@ -29,6 +29,7 @@ describe("Terminstatus", () => {
       "Bestätigt",
       "Abgelehnt",
       "Erledigt",
+      "Vom Kunden abgesagt",
     ]);
   });
 });

@@ -11,3 +11,4 @@ ignore = ["B008"]  # FastAPI-Depends in Default-Argumenten ist gewollt
 [lint.per-file-ignores]
 "tests/conftest.py" = ["E402"]  # Umgebungsvariablen müssen vor dem App-Import gesetzt werden
 "app/seed.py" = ["E501"]  # Testdaten enthalten lange Fließtexte; Umbruch würde Lesbarkeit verschlechtern
+"app/seed_knowledge_details.py" = ["E501"]  # ebenfalls Testdaten mit langen Fließtexten

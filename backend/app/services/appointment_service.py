@@ -30,11 +30,12 @@ from app.services.company_service import get_company
 S = AppointmentStatus
 
 ALLOWED_TRANSITIONS: dict[AppointmentStatus, frozenset[AppointmentStatus]] = {
-    S.OFFEN: frozenset({S.VORGESCHLAGEN, S.ABGELEHNT}),
-    S.VORGESCHLAGEN: frozenset({S.BESTAETIGT, S.ABGELEHNT, S.OFFEN}),
-    S.BESTAETIGT: frozenset({S.ERLEDIGT, S.ABGELEHNT}),
+    S.OFFEN: frozenset({S.VORGESCHLAGEN, S.ABGELEHNT, S.STORNIERT}),
+    S.VORGESCHLAGEN: frozenset({S.BESTAETIGT, S.ABGELEHNT, S.OFFEN, S.STORNIERT}),
+    S.BESTAETIGT: frozenset({S.ERLEDIGT, S.ABGELEHNT, S.STORNIERT}),
     S.ABGELEHNT: frozenset(),
     S.ERLEDIGT: frozenset(),
+    S.STORNIERT: frozenset(),
 }
 
 STATUS_LABELS = {
@@ -43,6 +44,7 @@ STATUS_LABELS = {
     S.BESTAETIGT: "Bestätigt",
     S.ABGELEHNT: "Abgelehnt",
     S.ERLEDIGT: "Erledigt",
+    S.STORNIERT: "Vom Kunden abgesagt",
 }
 
 
@@ -90,6 +92,8 @@ def update_appointment(db: Session, appointment_id: int, data: AppointmentUpdate
     appt = get_appointment(db, appointment_id)
     for field, value in data.model_dump(exclude_unset=True).items():
         setattr(appt, field, value)
+    if appt.change_request is None:
+        appt.change_requested_at = None
     if appt.calendar_event is not None:
         appt.calendar_event.title = _event_title(appt)
     db.commit()
@@ -98,13 +102,36 @@ def update_appointment(db: Session, appointment_id: int, data: AppointmentUpdate
 
 
 def propose_slot(db: Session, appointment_id: int, start: datetime, end: datetime | None = None) -> AppointmentRequest:
-    """Setzt oder ändert das Zeitfenster einer Anfrage (Status -> ``vorgeschlagen``)."""
+    """Setzt oder ändert das Zeitfenster einer Anfrage (Status -> ``vorgeschlagen``).
+
+    Ein bereits bestätigter Termin kann nur verschoben werden, wenn der Kunde einen Änderungswunsch
+    hinterlassen hat. Er wird dann wieder zum Vorschlag und muss erneut bestätigt werden.
+    """
     appt = get_appointment(db, appointment_id)
-    if appt.status not in (S.OFFEN, S.VORGESCHLAGEN):
+    if not can_reschedule(appt):
         raise InvalidStatusTransitionError(
             f"Ein Zeitfenster kann im Status „{STATUS_LABELS[appt.status]}“ nicht mehr geändert werden."
         )
     _reserve_slot(db, appt, start, end)
+    clear_change_request(appt)  # Wunsch ist mit dem neuen Vorschlag beantwortet
+    db.commit()
+    db.refresh(appt)
+    return appt
+
+
+def can_reschedule(appt: AppointmentRequest) -> bool:
+    return appt.status in (S.OFFEN, S.VORGESCHLAGEN) or (appt.status == S.BESTAETIGT and bool(appt.change_request))
+
+
+def clear_change_request(appt: AppointmentRequest) -> None:
+    appt.change_request = None
+    appt.change_requested_at = None
+
+
+def record_change_request(db: Session, appt: AppointmentRequest, wish: str) -> AppointmentRequest:
+    """Kunde wünscht einen anderen Termin: Wunsch vormerken, bisheriger Termin bleibt bis zur Klärung bestehen."""
+    appt.change_request = wish
+    appt.change_requested_at = now_local()
     db.commit()
     db.refresh(appt)
     return appt
@@ -127,10 +154,12 @@ def change_status(
         if appt.calendar_event is None:
             raise DomainError("Ohne Zeitfenster kann ein Termin nicht bestätigt werden.")
         appt.calendar_event.status = CalendarEventStatus.BESTAETIGT
-    if target in (S.ABGELEHNT, S.OFFEN):
+    if target in (S.ABGELEHNT, S.OFFEN, S.STORNIERT):
         _release_slot(db, appt, clear_times=target == S.OFFEN)
 
     appt.status = target
+    if target in (S.ABGELEHNT, S.STORNIERT, S.ERLEDIGT):
+        clear_change_request(appt)  # Termin ist abgeschlossen, Wunsch damit gegenstandslos
     if staff_note is not None:
         appt.staff_note = staff_note
     db.commit()

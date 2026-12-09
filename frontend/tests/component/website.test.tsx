@@ -17,7 +17,18 @@ vi.mock("@elevenlabs/react", () => ({
   }),
 }));
 
-import CompanyWebsite from "@/app/page";
+// App-Router-Hooks im Test ersetzen
+const router = vi.hoisted(() => ({ replace: vi.fn(), push: vi.fn(), prefetch: vi.fn() }));
+vi.mock("next/navigation", () => ({ usePathname: () => "/", useRouter: () => router }));
+
+import { HomePage } from "@/components/site/HomePage";
+import { ContactPage, FaqPage } from "@/components/site/InfoPages";
+import { ServiceDetail, ServicesOverview } from "@/components/site/ServicePages";
+import { SiteShell } from "@/components/site/SiteShell";
+
+function CompanyWebsite({ page = <HomePage /> }: { page?: React.ReactElement }) {
+  return <SiteShell>{page}</SiteShell>;
+}
 
 const COMPANY = {
   name: "NordWerk Kfz-Service (fiktives Testunternehmen)",
@@ -35,6 +46,9 @@ const KNOWLEDGE = [
   { id: 2, category: "preise", title: "Preis Ölwechsel", content: "Ölwechsel ab 79 Euro." },
   { id: 3, category: "faq", title: "Ersatzwagen", content: "Ersatzwagen für 29 Euro pro Tag." },
   { id: 4, category: "kontakt", title: "Adresse und Anfahrt", content: "Kundenparkplätze vor der Werkstatt." },
+  { id: 5, category: "leistungsdetails", title: "Reifenwechsel: Ablauf und Dauer", content: "Etwa 30 bis 45 Minuten." },
+  { id: 6, category: "preise", title: "Preis Reifenwechsel", content: "Räderwechsel 39 Euro, Einlagerung 30 Euro." },
+  { id: 7, category: "leistungsdetails", title: "Gewährleistung auf Reparaturen", content: "Es gilt die gesetzliche Gewährleistung." },
 ];
 
 function jsonResponse(body: unknown, status = 200) {
@@ -54,31 +68,92 @@ function stubApi(voiceConfigured = true) {
   );
 }
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  router.replace.mockClear();
+});
 
 describe("Firmen-Webseite", () => {
-  it("FE-CT-WEB-01: zeigt Leistungen, Preise, Öffnungszeiten, FAQ und Kontakt aus der Wissensbasis", async () => {
+  it("FE-CT-WEB-01: Startseite zeigt Leistungen mit Preis, Öffnungszeiten und Kontakt aus Firmendaten/Wissensbasis", async () => {
     stubApi();
     render(<CompanyWebsite />);
 
-    expect(await screen.findByRole("heading", { name: "Reifenwechsel und Einlagerung" })).toBeInTheDocument();
-    expect(screen.getByText("Ölwechsel")).toBeInTheDocument(); // "Preis " wird entfernt
-    expect(screen.getByText("Ölwechsel ab 79 Euro.")).toBeInTheDocument();
-    expect(screen.getByText("Ersatzwagen")).toBeInTheDocument();
-    expect(screen.getByText("Kundenparkplätze vor der Werkstatt.")).toBeInTheDocument();
+    const card = await screen.findByRole("link", { name: /Reifenwechsel & Einlagerung/ });
+    expect(card).toHaveAttribute("href", "/leistungen/reifen");
+    expect(within(card).getByText("39 €")).toBeInTheDocument(); // Preis aus „Preis Reifenwechsel“
+    expect(within(card).getByText("Räderwechsel mit Termin garantiert.")).toBeInTheDocument();
     expect(screen.getAllByText("08:00–12:00 Uhr").length).toBeGreaterThan(0);
     expect(screen.getAllByText("geschlossen").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Musterweg 12, 24937 Flensburg (fiktive Adresse)").length).toBeGreaterThan(0);
   });
 
   it("FE-CT-WEB-02: fiktives Unternehmen ist deutlich gekennzeichnet, Mitarbeiter-Login nur in der Fußzeile", async () => {
     stubApi();
     render(<CompanyWebsite />);
     expect(await screen.findByText(/Fiktives Testunternehmen eines Hochschulprojekts – keine echte Werkstatt/)).toBeInTheDocument();
-    expect(screen.getAllByText("NordWerk Kfz-Service").length).toBeGreaterThan(0); // Name ohne Klammerzusatz im Kopf
-    expect(within(screen.getByRole("contentinfo")).getByRole("link", { name: "Mitarbeiter-Login" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "NordWerk Kfz-Service – Startseite" })).toHaveAttribute("href", "/");
+    expect(within(await screen.findByRole("contentinfo")).getByRole("link", { name: "Mitarbeiter-Login" })).toHaveAttribute(
       "href",
       "/login",
     );
+    expect(within(screen.getByRole("banner")).queryByRole("link", { name: "Mitarbeiter-Login" })).not.toBeInTheDocument();
+  });
+
+  it("FE-CT-WEB-07: Hauptnavigation führt auf die Unterseiten; Handy-Menü lässt sich öffnen", async () => {
+    stubApi();
+    render(<CompanyWebsite />);
+    const nav = screen.getByRole("navigation", { name: "Hauptnavigation" });
+    expect(within(nav).getByRole("link", { name: "Leistungen" })).toHaveAttribute("href", "/leistungen");
+    expect(within(nav).getByRole("link", { name: "Terminstatus" })).toHaveAttribute("href", "/termin");
+    await userEvent.click(screen.getByRole("button", { name: "Menü öffnen" }));
+    expect(within(screen.getByRole("navigation", { name: "Mobile Navigation" })).getByRole("link", { name: "Kontakt & Anfahrt" })).toBeInTheDocument();
+  });
+
+  it("FE-CT-WEB-08: alter E-Mail-Link (/?vorgang=…) leitet auf die Terminstatus-Seite weiter", async () => {
+    stubApi();
+    window.history.pushState({}, "", "/?vorgang=NW-48213");
+    render(<CompanyWebsite />);
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/termin?vorgang=NW-48213"));
+    window.history.pushState({}, "", "/");
+  });
+});
+
+describe("Leistungsseiten", () => {
+  it("FE-CT-WEB-06: Detailseite bündelt Beschreibung, Ablauf und Preis einer Leistung", async () => {
+    stubApi();
+    render(<CompanyWebsite page={<ServiceDetail slug="reifen" />} />);
+    expect(await screen.findByRole("heading", { level: 1, name: "Reifenwechsel & Einlagerung" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Ablauf und Dauer" })).toBeInTheDocument(); // ohne „Reifenwechsel:“
+    expect(screen.getByText("Etwa 30 bis 45 Minuten.")).toBeInTheDocument();
+    expect(screen.getByText("Räderwechsel 39 Euro, Einlagerung 30 Euro.")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Leistungsumfang" })).toBeInTheDocument();
+  });
+
+  it("FE-CT-WEB-09: Leistungsübersicht mit Preistabelle; unbekannte Leistung zeigt Hinweis statt leerer Seite", async () => {
+    stubApi();
+    const { unmount } = render(<CompanyWebsite page={<ServicesOverview />} />);
+    expect(await screen.findByRole("heading", { name: "Transparente Preise" })).toBeInTheDocument();
+    expect(screen.getByText("Ölwechsel ab 79 Euro.")).toBeInTheDocument();
+    unmount();
+
+    stubApi();
+    render(<CompanyWebsite page={<ServiceDetail slug="klimaservice" />} />);
+    expect(await screen.findByText("Diese Leistung bieten wir derzeit nicht an.")).toBeInTheDocument();
+  });
+
+  it("FE-CT-WEB-10: FAQ zeigt allgemeine Einträge, aber keine Details, die schon bei einer Leistung stehen", async () => {
+    stubApi();
+    render(<CompanyWebsite page={<FaqPage />} />);
+    expect(await screen.findByText("Ersatzwagen")).toBeInTheDocument();
+    expect(screen.getByText("Gewährleistung auf Reparaturen")).toBeInTheDocument();
+    expect(screen.queryByText("Reifenwechsel: Ablauf und Dauer")).not.toBeInTheDocument();
+  });
+
+  it("FE-CT-WEB-11: Kontaktseite zeigt Adresse, Anfahrtshinweise und Öffnungszeiten", async () => {
+    stubApi();
+    render(<CompanyWebsite page={<ContactPage />} />);
+    expect(await screen.findByText(/Kundenparkplätze vor der Werkstatt/)).toBeInTheDocument();
+    expect(screen.getAllByText("0461 000000 (Testnummer)").length).toBeGreaterThan(0);
   });
 });
 

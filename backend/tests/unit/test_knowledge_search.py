@@ -42,3 +42,64 @@ def test_search_ignores_inactive_entries(db) -> None:
 def test_search_with_only_stopwords_returns_nothing(db) -> None:
     """UT-KB-09"""
     assert search(db, "was ist denn das") == []
+
+
+@pytest.mark.parametrize(
+    ("question", "expected_title"),
+    [
+        ("Was muss ich zur Inspektion mitbringen?", "Inspektion: Was bitte mitbringen?"),  # UT-KB-10
+        ("Wie lange dauert ein Reifenwechsel?", "Reifenwechsel: Ablauf und Dauer"),  # UT-KB-11
+        ("Wie lange dauert die Inspektion?", "Inspektion: Ablauf und Dauer"),  # UT-KB-12
+        ("Meine Bremse quietscht", "Bremsenservice"),  # UT-KB-13
+        ("Was kostet ein Bremsbelagwechsel?", "Preis Bremsenservice"),  # UT-KB-14
+        ("Mein Auto springt nicht an", "Batterie-Check und Batteriewechsel"),  # UT-KB-15
+        ("Ich hatte einen Unfall, wie läuft das ab?", "Unfallschaden: Ablauf"),  # UT-KB-17
+        ("Die Klimaanlage riecht muffig", "Klimaservice: Was wird gemacht?"),  # UT-KB-18
+    ],
+)
+def test_detail_questions_find_detail_entries(db, question: str, expected_title: str) -> None:
+    """Leistungsdetails: typische Detailfragen von Anrufern landen beim passenden Eintrag."""
+    hits = search(db, question)
+    assert hits, f"Keine Treffer für: {question}"
+    assert hits[0][0].title == expected_title, [h[0].title for h in hits]
+
+
+def test_price_question_still_prefers_price_entry(db) -> None:
+    """UT-KB-19: Mit den Detail-Einträgen bleibt bei Preisfragen der Preis-Eintrag vorn."""
+    titles = [e.title for e, _ in search(db, "Was kostet ein Ölwechsel?")]
+    assert titles[0] == "Preis Ölwechsel"
+    assert "Ölwechsel: Ablauf und Dauer" in titles  # Details als Zusatzinformation
+
+
+def test_seeding_adds_missing_entries_without_overwriting(db) -> None:
+    """UT-KB-20: Einspielen ergänzt nur Fehlendes; Änderungen der Mitarbeiter bleiben erhalten."""
+    from sqlalchemy import select
+
+    from app.models import KnowledgeBaseEntry
+    from app.seed import seed_knowledge
+
+    edited = db.scalars(select(KnowledgeBaseEntry).where(KnowledgeBaseEntry.title == "Bremsenservice")).one()
+    edited.content = "Vom Mitarbeiter angepasst."
+    removed = db.scalars(select(KnowledgeBaseEntry).where(KnowledgeBaseEntry.title == "Preis Batterie")).one()
+    db.delete(removed)
+    db.commit()
+
+    assert seed_knowledge(db) == 1  # nur der fehlende Eintrag
+    db.commit()
+    assert db.get(KnowledgeBaseEntry, edited.id).content == "Vom Mitarbeiter angepasst."
+    assert seed_knowledge(db) == 0
+
+
+@pytest.mark.parametrize(
+    ("question", "expected_title"),
+    [
+        ("Könnt ihr mein Auto abholen?", "Hol- und Bringservice"),  # UT-KB-16
+        ("Wann kann ich mein Auto abholen?", "Fahrzeugabgabe und Abholung"),  # UT-KB-21
+    ],
+)
+def test_ambiguous_question_returns_both_meanings(db, question: str, expected_title: str) -> None:
+    """Bekannte Grenze der Wortsuche: „ihr holt ab“ und „ich hole ab“ unterscheiden sich nur in
+    Füllwörtern. Beide passenden Einträge müssen unter den 3 Treffern sein, die der Bot erhält –
+    das Sprachmodell wählt anhand des ganzen Satzes."""
+    titles = [e.title for e, _ in search(db, question)]
+    assert expected_title in titles, titles

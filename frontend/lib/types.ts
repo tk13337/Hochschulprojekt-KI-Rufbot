@@ -20,12 +20,13 @@ export interface TokenResponse {
 export type ConversationCategory = "allgemeine_frage" | "terminwunsch" | "rueckrufwunsch" | "sonstiges";
 export type ConversationStatus = "laufend" | "offen" | "erledigt";
 export type ConversationChannel = "web" | "telefon" | "manuell";
-export type AppointmentStatus = "offen" | "vorgeschlagen" | "bestaetigt" | "abgelehnt" | "erledigt";
+export type AppointmentStatus = "offen" | "vorgeschlagen" | "bestaetigt" | "abgelehnt" | "erledigt" | "storniert";
 export type CallbackStatus = "offen" | "in_bearbeitung" | "erledigt";
 export type KnowledgeCategory =
   | "allgemein"
   | "oeffnungszeiten"
   | "leistungen"
+  | "leistungsdetails"
   | "preise"
   | "faq"
   | "kontakt"
@@ -39,7 +40,7 @@ export interface CalendarEventBrief {
 }
 
 export type NotificationStatus = "gesendet" | "simuliert" | "fehlgeschlagen";
-export type NotificationEvent = "termin_bestaetigt" | "termin_abgelehnt" | "termin_geaendert";
+export type NotificationEvent = "termin_bestaetigt" | "termin_abgelehnt" | "termin_geaendert" | "termin_storniert";
 
 export interface AppointmentNotification {
   id: number;
@@ -70,6 +71,13 @@ export interface AppointmentStatusInfo {
   status: AppointmentStatus;
   status_text: string;
   slot: string | null;
+  can_change: boolean;
+  change_request: string | null;
+}
+
+export interface PublicActionResult {
+  message: string;
+  appointment: AppointmentStatusInfo;
 }
 
 export interface Appointment {
@@ -85,6 +93,8 @@ export interface Appointment {
   requested_end: string | null;
   notes: string | null;
   staff_note: string | null;
+  change_request: string | null;
+  change_requested_at: string | null;
   status: AppointmentStatus;
   calendar_event: CalendarEventBrief | null;
   notifications: AppointmentNotification[];
