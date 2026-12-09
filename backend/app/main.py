@@ -14,7 +14,9 @@ from app.api.routes import (
     calendar,
     callbacks,
     conversations,
+    cron,
     dashboard,
+    export,
     knowledge,
     public,
     settings,
@@ -38,6 +40,7 @@ def create_app() -> FastAPI:
         allow_credentials=False,
         allow_methods=["*"],
         allow_headers=["Authorization", "Content-Type"],
+        expose_headers=["Content-Disposition"],  # Dateiname beim CSV-Export
     )
 
     @app.middleware("http")
@@ -56,7 +59,20 @@ def create_app() -> FastAPI:
     def health() -> dict[str, str]:
         return {"status": "ok"}
 
-    routers = (auth, knowledge, appointments, callbacks, conversations, calendar, dashboard, settings, public, voice)
+    routers = (
+        auth,
+        knowledge,
+        appointments,
+        callbacks,
+        conversations,
+        calendar,
+        cron,
+        dashboard,
+        export,
+        settings,
+        public,
+        voice,
+    )
     for module in routers:
         app.include_router(module.router, prefix="/api")
 

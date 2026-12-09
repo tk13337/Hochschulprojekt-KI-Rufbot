@@ -17,7 +17,9 @@ import {
   IconLogout,
   IconMenu,
   IconPhoneBack,
+  IconTrend,
 } from "@/components/ui/icons";
+import { LIVE_REFRESH_MS } from "@/hooks/useApi";
 import { LOGOUT_EVENT, apiFetch, clearToken, getToken } from "@/lib/api";
 import type { DashboardStats, User } from "@/lib/types";
 
@@ -37,6 +39,7 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
       { href: "/dashboard/termine", label: "Terminanfragen", icon: IconInbox, count: (s) => s.appointments_open },
       { href: "/dashboard/rueckrufe", label: "Rückrufwünsche", icon: IconPhoneBack, count: (s) => s.callbacks_open },
       { href: "/dashboard/kalender", label: "Kalender", icon: IconCalendar },
+      { href: "/dashboard/statistik", label: "Statistik", icon: IconTrend },
     ],
   },
   {
@@ -49,6 +52,10 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
 ];
 
 const ALL_ITEMS = NAV_GROUPS.flatMap((g) => g.items);
+
+// Dunkler Verlauf mit dezentem Bordeaux-Schein oben links
+const SIDEBAR_BG =
+  "bg-navy-950 bg-[radial-gradient(120%_60%_at_0%_0%,rgba(142,42,55,0.28),transparent_60%),linear-gradient(180deg,#06111f_0%,#0b1f3a_100%)]";
 
 // Heutiges Datum erst im Browser (beim Vorrendern gibt es keine „aktuelle“ Zeit – vgl. DEF-007)
 const noSubscribe = () => () => {};
@@ -98,13 +105,29 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
     return () => window.removeEventListener(LOGOUT_EVENT, toLogin);
   }, [router]);
 
-  // Zähler „offen“ in der Navigation – bei jedem Seitenwechsel aktualisiert
+  // Zähler „offen“ in der Navigation – bei jedem Seitenwechsel und alle 30 s (nur bei sichtbarem Tab)
   useEffect(() => {
-    if (!getToken()) return;
-    apiFetch<DashboardStats>("/api/dashboard/stats")
-      .then(setStats)
-      .catch(() => setStats(null));
+    const load = () => {
+      if (!getToken() || document.visibilityState !== "visible") return;
+      apiFetch<DashboardStats>("/api/dashboard/stats")
+        .then(setStats)
+        .catch(() => setStats(null));
+    };
+    load();
+    const timer = window.setInterval(load, LIVE_REFRESH_MS);
+    document.addEventListener("visibilitychange", load);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", load);
+    };
   }, [pathname]);
+
+  // Offene Vorgänge im Browser-Tab anzeigen, z. B. „(3) KI-Rufbot …“ – sichtbar auch in einem anderen Tab
+  const openCount = stats ? stats.appointments_open + stats.callbacks_open : 0;
+  useEffect(() => {
+    const base = document.title.replace(/^\(\d+\) /, "");
+    document.title = openCount > 0 ? `(${openCount}) ${base}` : base;
+  }, [openCount, pathname]);
 
   function logout() {
     clearToken();
@@ -116,7 +139,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
 
   const sidebar = (
     <div className="flex h-full flex-col">
-      <div className="flex items-center justify-between px-5 py-5">
+      <div className="flex items-center justify-between border-b border-white/10 px-6 py-5">
         <Link href="/dashboard" onClick={() => setMenuOpen(false)}>
           <Brand light />
         </Link>
@@ -129,11 +152,15 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
           <IconClose className="h-5 w-5" />
         </button>
       </div>
-      <nav aria-label="Dashboard-Navigation" className="flex-1 overflow-y-auto px-3">
-        {NAV_GROUPS.map((group) => (
-          <div key={group.title} className="mb-6">
-            <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-navy-100/50">{group.title}</p>
-            <ul className="space-y-1">
+      <nav aria-label="Dashboard-Navigation" className="flex flex-1 flex-col gap-8 overflow-y-auto px-4 py-6">
+        {NAV_GROUPS.map((group, gi) => (
+          // letzte Gruppe („Verwaltung“) rückt nach unten, wenn Platz ist
+          <div key={group.title} className={gi === NAV_GROUPS.length - 1 ? "mt-auto" : ""}>
+            <h2 className="mb-4 flex items-center gap-3 px-3 font-display text-2xl font-extrabold tracking-tight text-white">
+              <span aria-hidden="true" className="h-6 w-1 rounded-full bg-gradient-to-b from-bordeaux-600 to-bordeaux-800" />
+              {group.title}
+            </h2>
+            <ul className="space-y-1.5">
               {group.items.map((item) => {
                 const active = isActive(pathname, item.href);
                 const count = stats && item.count ? item.count(stats) : 0;
@@ -144,17 +171,32 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                       href={item.href}
                       onClick={() => setMenuOpen(false)}
                       aria-current={active ? "page" : undefined}
-                      className={`group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors ${
-                        active ? "bg-white text-navy-900 shadow-sm" : "text-navy-100 hover:bg-white/10 hover:text-white"
+                      className={`group relative flex items-center gap-4 rounded-2xl px-3 py-2.5 text-base transition-all duration-200 ${
+                        active
+                          ? "bg-white text-navy-900 shadow-lg shadow-black/30"
+                          : "text-navy-100/85 hover:bg-white/[0.08] hover:text-white motion-safe:hover:translate-x-1"
                       }`}
                     >
-                      <Icon className={`h-5 w-5 ${active ? "text-bordeaux-700" : "text-navy-100/70 group-hover:text-white"}`} />
-                      <span className="flex-1 font-medium">{item.label}</span>
+                      {/* Leuchtmarke links am aktiven Punkt */}
+                      {active && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute -left-4 top-1/2 h-8 w-1.5 -translate-y-1/2 rounded-r-full bg-bordeaux-600 shadow-[0_0_12px_2px] shadow-bordeaux-600/70"
+                        />
+                      )}
+                      <span
+                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-all duration-200 ${
+                          active
+                            ? "bg-bordeaux-50 text-bordeaux-700"
+                            : "bg-white/[0.06] text-navy-100/70 group-hover:bg-white/[0.12] group-hover:text-white motion-safe:group-hover:scale-110"
+                        }`}
+                      >
+                        <Icon className="h-5 w-5" />
+                      </span>
+                      <span className={`flex-1 ${active ? "font-semibold" : "font-medium"}`}>{item.label}</span>
                       {count > 0 && (
                         <span
-                          className={`min-w-6 rounded-full px-2 py-0.5 text-center text-xs font-semibold ${
-                            active ? "bg-bordeaux-700 text-white" : "bg-bordeaux-600 text-white"
-                          }`}
+                          className="min-w-6 rounded-full bg-bordeaux-600 px-2 py-0.5 text-center text-xs font-semibold text-white shadow-[0_0_10px] shadow-bordeaux-600/60"
                           aria-label={`${count} offen`}
                         >
                           {count}
@@ -168,32 +210,33 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
           </div>
         ))}
       </nav>
-      <div className="border-t border-white/10 p-4">
+      <div className="space-y-2 border-t border-white/10 px-4 py-4">
         <Link
           href="/"
-          className="mb-3 flex items-center gap-2 rounded-lg px-2 py-1.5 text-xs text-navy-100 hover:bg-white/10 hover:text-white"
+          className="flex items-center gap-3.5 rounded-xl px-3.5 py-2 text-[13px] text-navy-100/70 hover:bg-white/[0.07] hover:text-white"
         >
           <IconExternal className="h-4 w-4" /> Zur Webseite
         </Link>
-        <div className="flex items-center gap-3 rounded-xl bg-white/5 p-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-navy-700 text-xs font-bold text-white">
+        <div className="flex items-center gap-3 rounded-xl bg-white/[0.06] px-3 py-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-navy-700 text-sm font-semibold text-white">
             {user ? initials(user.full_name) : "…"}
           </span>
-          <div className="min-w-0 flex-1 text-xs">
+          <div className="min-w-0 flex-1 leading-tight" title={user?.email}>
             {user ? (
               <>
-                <p className="truncate font-semibold text-white">{user.full_name}</p>
-                <p className="truncate text-navy-100/80">{user.email}</p>
-                <p className="text-navy-100/60">{user.role === "admin" ? "Administrator" : "Mitarbeiter"}</p>
+                <p className="truncate text-sm font-semibold text-white">{user.full_name}</p>
+                <p className="mt-1 truncate text-xs text-navy-100/60">
+                  {user.role === "admin" ? "Administrator" : "Mitarbeiter"}
+                </p>
               </>
             ) : (
-              <p className="text-navy-100">Anmeldung wird geprüft …</p>
+              <p className="text-xs text-navy-100">Anmeldung wird geprüft …</p>
             )}
           </div>
           <button
             type="button"
             onClick={logout}
-            className="rounded-lg p-2 text-navy-100 hover:bg-white/10 hover:text-white"
+            className="rounded-lg p-2 text-navy-100/70 hover:bg-white/10 hover:text-white"
             aria-label="Abmelden"
             title="Abmelden"
           >
@@ -205,8 +248,8 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   );
 
   return (
-    <div className="flex min-h-screen bg-navy-50">
-      <aside className="hidden bg-navy-950 lg:sticky lg:top-0 lg:block lg:h-screen lg:w-72 lg:shrink-0">{sidebar}</aside>
+    <div className="flex min-h-screen bg-navy-50 font-ui">
+      <aside className={`hidden lg:sticky lg:top-0 lg:block lg:h-screen lg:w-80 lg:shrink-0 ${SIDEBAR_BG}`}>{sidebar}</aside>
 
       {menuOpen && (
         <div className="fixed inset-0 z-50 lg:hidden">
@@ -216,7 +259,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
             aria-label="Menü schließen"
             onClick={() => setMenuOpen(false)}
           />
-          <aside className="absolute inset-y-0 left-0 w-72 bg-navy-950 shadow-2xl">{sidebar}</aside>
+          <aside className={`absolute inset-y-0 left-0 w-80 max-w-[85vw] shadow-2xl ${SIDEBAR_BG}`}>{sidebar}</aside>
         </div>
       )}
 
@@ -237,7 +280,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
           </p>
           <p className="ml-auto hidden text-sm text-navy-700 md:block">{today}</p>
         </header>
-        <main className="flex-1 px-4 py-6 sm:px-8 lg:py-8">
+        <main className="dash-type flex-1 px-4 py-6 sm:px-8 lg:py-10">
           <div className="mx-auto max-w-6xl">{children}</div>
         </main>
       </div>

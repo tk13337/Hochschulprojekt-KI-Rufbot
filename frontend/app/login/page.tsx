@@ -35,7 +35,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-navy-900 px-4">
+    <div className="flex min-h-screen items-center justify-center bg-navy-900 px-4 font-ui">
       <div className="w-full max-w-sm rounded-2xl bg-white p-8 shadow-xl">
         <Brand />
         <h1 className="mt-6 text-xl font-semibold text-navy-900">Mitarbeiter-Anmeldung</h1>

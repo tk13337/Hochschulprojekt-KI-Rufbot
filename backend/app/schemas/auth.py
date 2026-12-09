@@ -38,3 +38,10 @@ class UserUpdate(BaseModel):
     password: str | None = Field(default=None, min_length=10, max_length=72)
     role: UserRole | None = None
     is_active: bool | None = None
+
+
+class PasswordChange(BaseModel):
+    """Eigenes Passwort ändern: das aktuelle Passwort muss zur Bestätigung angegeben werden."""
+
+    current_password: str = Field(min_length=1, max_length=72)
+    new_password: str = Field(min_length=10, max_length=72)

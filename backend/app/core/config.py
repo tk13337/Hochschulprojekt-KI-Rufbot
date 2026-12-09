@@ -44,6 +44,10 @@ class Settings(BaseSettings):
     # Datenschutz: Löschfrist für abgeschlossene Vorgänge und Gespräche (Tage);
     # muss zu RETENTION_DAYS im Frontend (lib/privacy.ts) passen
     retention_days: int = 90
+    # Anmeldeversuche je IP in 10 Minuten (Schutz gegen Passwort-Raten)
+    login_rate_limit: int = 10
+    # Geheimnis für geplante Aufgaben (Vercel Cron sendet "Authorization: Bearer <CRON_SECRET>"); leer = deaktiviert
+    cron_secret: str = ""
 
     # Erst-Administrator (wird nur beim Seeding verwendet)
     admin_email: str = _DEFAULT_ADMIN_EMAIL

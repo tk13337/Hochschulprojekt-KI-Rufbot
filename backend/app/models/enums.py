@@ -81,6 +81,7 @@ class NotificationEvent(StrEnum):
     TERMIN_ABGELEHNT = "termin_abgelehnt"
     TERMIN_GEAENDERT = "termin_geaendert"
     TERMIN_STORNIERT = "termin_storniert"
+    TERMIN_ERINNERUNG = "termin_erinnerung"  # automatisch am Vortag
 
 
 class NotificationStatus(StrEnum):

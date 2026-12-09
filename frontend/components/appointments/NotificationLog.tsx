@@ -18,6 +18,7 @@ const EVENTS: Record<NotificationEvent, string> = {
   termin_abgelehnt: "Absage",
   termin_geaendert: "Neuer Terminvorschlag",
   termin_storniert: "Absage durch Kunden bestätigt",
+  termin_erinnerung: "Erinnerung am Vortag",
 };
 
 export function NotificationLog({ items }: { items: AppointmentNotification[] }) {

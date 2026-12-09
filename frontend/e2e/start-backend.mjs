@@ -21,6 +21,7 @@ const env = {
   ...process.env,
   DATABASE_URL: `sqlite:///${path.join(dataDir, "e2e.db").replaceAll("\\", "/")}`,
   ENVIRONMENT: "development",
+  LOGIN_RATE_LIMIT: "1000", // viele Anmeldungen von localhost in den E2E-Tests
   BREVO_API_KEY: "", // Demo-Modus: Benachrichtigungen werden nur simuliert
   ELEVENLABS_API_KEY: "",
   ELEVENLABS_AGENT_ID: "",

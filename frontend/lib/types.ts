@@ -40,7 +40,12 @@ export interface CalendarEventBrief {
 }
 
 export type NotificationStatus = "gesendet" | "simuliert" | "fehlgeschlagen";
-export type NotificationEvent = "termin_bestaetigt" | "termin_abgelehnt" | "termin_geaendert" | "termin_storniert";
+export type NotificationEvent =
+  | "termin_bestaetigt"
+  | "termin_abgelehnt"
+  | "termin_geaendert"
+  | "termin_storniert"
+  | "termin_erinnerung";
 
 export interface AppointmentNotification {
   id: number;
@@ -246,4 +251,23 @@ export interface VoiceSession {
   provider: string;
   credentials: { conversation_token?: string };
   context: string;
+}
+
+export interface CountItem {
+  key: string;
+  count: number;
+}
+
+export interface DashboardAnalytics {
+  days: number;
+  conversations: number;
+  previous_conversations: number;
+  calls_per_day: { date: string; count: number }[];
+  calls_per_hour: number[];
+  categories: CountItem[];
+  avg_duration_seconds: number | null;
+  without_callback_rate: number | null;
+  appointments: { requested: number; confirmed: number; declined: number; cancelled: number; open: number };
+  top_services: CountItem[];
+  callbacks: number;
 }

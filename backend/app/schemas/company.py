@@ -22,7 +22,8 @@ def validate_opening_hours(value: OpeningHours) -> OpeningHours:
                 raise ValueError(f"{day}: Uhrzeiten müssen im Format HH:MM angegeben werden.")
             if start >= end:
                 raise ValueError(f"{day}: Beginn ({start}) muss vor Ende ({end}) liegen.")
-    return {day: [list(r) for r in value.get(day, [])] for day in WEEKDAY_KEYS}
+    # Tupel passend zum Typ OpeningHours (sonst warnt Pydantic beim Serialisieren); JSON macht daraus Listen
+    return {day: [(r[0], r[1]) for r in value.get(day, [])] for day in WEEKDAY_KEYS}
 
 
 class CompanySettingsBase(BaseModel):

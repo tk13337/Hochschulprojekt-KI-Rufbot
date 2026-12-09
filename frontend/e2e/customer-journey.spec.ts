@@ -120,3 +120,174 @@ test("E2E-04: Kunde sagt den Termin ab – Dashboard zeigt die Absage", async ({
   await page.goto("/dashboard/termine");
   await expect(page.getByRole("row", { name: new RegExp(CUSTOMER.name) }).getByText("Vom Kunden abgesagt")).toBeVisible();
 });
+
+test("E2E-05: Statistik zeigt die Auswertung des Zeitraums", async ({ page }) => {
+  // Drei dokumentierte Gespräche (wie vom Bot angelegt) für die Diagramme
+  const api = await apiAsStaff();
+  for (const category of ["terminwunsch", "allgemeine_frage", "allgemeine_frage"]) {
+    expect((await api.post("/api/conversations", { data: { category } })).status()).toBe(201);
+  }
+  await api.dispose();
+
+  await login(page);
+  await page.getByRole("link", { name: "Statistik" }).click();
+  await expect(page.getByRole("heading", { name: "Statistik", level: 1 })).toBeVisible();
+  // Die Terminanfrage aus E2E-02 (vom Kunden abgesagt) taucht in der Auswertung auf
+  const funnel = page.locator("section").filter({ has: page.getByRole("heading", { name: "Terminanfragen" }) });
+  await expect(funnel.getByText("Vom Kunden abgesagt").first()).toBeVisible();
+  await expect(page.getByText("Inspektion").first()).toBeVisible();
+  await expect(page.getByRole("img", { name: /Gespräche pro Tag/ })).toBeVisible();
+  await expect(page.getByText(/^Spitze \d+$/)).toBeVisible();
+  await expect(page.getByText(/^Stoßzeit \d+:00–\d+:00 Uhr$/)).toBeVisible();
+  await expect(page.getByRole("meter", { name: "Anteil bestätigter Terminanfragen" })).toBeVisible();
+  await page.getByRole("button", { name: "7 Tage" }).click();
+  await expect(page.getByRole("button", { name: "7 Tage" })).toHaveAttribute("aria-pressed", "true");
+  await page.mouse.move(0, 0);
+  await page.waitForTimeout(500); // Farbüberblendung der Buttons abwarten
+  await page.screenshot({ path: "test-results/statistik.png", fullPage: true });
+  // Seitenleiste auf einem typischen Laptop-Bildschirm, mit Maus über einem Menüpunkt
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.getByRole("link", { name: "Gespräche" }).first().hover();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: "test-results/sidebar.png" });
+});
+
+test("E2E-06: Admin legt Mitarbeiter und Admin an, beide können sich anmelden", async ({ page }) => {
+  const users = [
+    { name: "Mia Mitarbeiterin", email: "mia.e2e@nordwerk-demo.test", role: "Mitarbeiter", expectRole: "Mitarbeiter" },
+    { name: "Alex Admin", email: "alex.e2e@nordwerk-demo.test", role: "Administrator", expectRole: "Administrator" },
+  ];
+  const password = "Neu-Passwort-123";
+
+  await login(page);
+  await page.goto("/dashboard/einstellungen");
+  const card = page.locator("section").filter({ has: page.getByRole("heading", { name: "Benutzer" }) });
+  await expect(card).toBeVisible();
+
+  for (const u of users) {
+    await card.getByRole("button", { name: "Neuer Benutzer" }).click();
+    const dialog = page.getByRole("dialog", { name: "Neuen Benutzer anlegen" });
+    await dialog.getByLabel("Vor- und Nachname").fill(u.name);
+    await dialog.getByLabel(/E-Mail-Adresse/).fill(u.email);
+    await dialog.getByLabel("Rolle").selectOption({ label: u.role });
+    await dialog.getByLabel(/^Passwort \(mind/).fill(password);
+    await dialog.getByLabel("Passwort wiederholen").fill(password);
+    await dialog.getByRole("button", { name: "Benutzer anlegen" }).click();
+    await expect(card.getByRole("status")).toContainText(`${u.name} wurde als ${u.expectRole} angelegt`);
+    await expect(card.getByRole("row", { name: new RegExp(u.email) })).toBeVisible();
+  }
+
+  // Abweichende Wiederholung wird abgefangen, bevor etwas gesendet wird
+  await card.getByRole("button", { name: "Neuer Benutzer" }).click();
+  const dialog = page.getByRole("dialog", { name: "Neuen Benutzer anlegen" });
+  await dialog.getByLabel("Vor- und Nachname").fill("Tippfehler Test");
+  await dialog.getByLabel(/E-Mail-Adresse/).fill("tippfehler.e2e@nordwerk-demo.test");
+  await dialog.getByLabel(/^Passwort \(mind/).fill(password);
+  await dialog.getByLabel("Passwort wiederholen").fill(`${password}x`);
+  await dialog.getByRole("button", { name: "Benutzer anlegen" }).click();
+  await expect(dialog.getByRole("alert")).toHaveText("Die beiden Passwörter stimmen nicht überein.");
+  await page.screenshot({ path: "test-results/benutzer-dialog.png" });
+  await dialog.getByRole("button", { name: "Abbrechen" }).click();
+
+  // Eigene Admin-Rolle lässt sich nicht entziehen: für sich selbst gibt es keine Rollenauswahl
+  await expect(card.getByRole("combobox", { name: /Rolle von Administrator/ })).toHaveCount(0);
+  await page.mouse.move(0, 0);
+  await page.screenshot({ path: "test-results/benutzer.png", fullPage: true });
+
+  for (const u of users) {
+    await page.context().clearCookies();
+    await page.evaluate(() => localStorage.clear());
+    await page.goto("/login");
+    await page.getByLabel("E-Mail").fill(u.email);
+    await page.getByLabel("Passwort").fill(password);
+    await page.getByRole("button", { name: "Anmelden" }).click();
+    await expect(page.getByRole("heading", { name: "Übersicht" })).toBeVisible();
+    await expect(page.getByText(u.expectRole, { exact: true })).toBeVisible();
+  }
+});
+
+test("E2E-07: Mitarbeiterin ändert ihr eigenes Passwort", async ({ page }) => {
+  const email = "mia.e2e@nordwerk-demo.test";
+  const oldPw = "Neu-Passwort-123";
+  const newPw = "Mias-Eigenes-PW-9";
+
+  async function signIn(password: string) {
+    await page.goto("/login");
+    await page.getByLabel("E-Mail").fill(email);
+    await page.getByLabel("Passwort").fill(password);
+    await page.getByRole("button", { name: "Anmelden" }).click();
+  }
+
+  await signIn(oldPw);
+  await expect(page.getByRole("heading", { name: "Übersicht" })).toBeVisible();
+  await page.goto("/dashboard/einstellungen");
+  const card = page.locator("section").filter({ has: page.getByRole("heading", { name: "Mein Konto" }) });
+  await expect(card).toContainText(email);
+  // Mitarbeiter sehen keine Benutzerverwaltung
+  await expect(page.getByRole("heading", { name: "Benutzer", exact: true })).toHaveCount(0);
+
+  await card.getByLabel("Aktuelles Passwort").fill("falsches-passwort");
+  await card.getByLabel(/^Neues Passwort \(mind/).fill(newPw);
+  await card.getByLabel("Neues Passwort wiederholen").fill(newPw);
+  await card.getByRole("button", { name: "Passwort ändern" }).click();
+  await expect(card.getByRole("alert")).toHaveText("Das aktuelle Passwort ist falsch.");
+
+  await card.getByLabel("Aktuelles Passwort").fill(oldPw);
+  await card.getByRole("button", { name: "Passwort ändern" }).click();
+  await expect(card.getByRole("status")).toContainText("Ihr Passwort wurde geändert");
+  await card.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: "test-results/mein-konto.png" });
+
+  await page.context().clearCookies();
+  await page.evaluate(() => localStorage.clear());
+  await signIn(oldPw);
+  await expect(page.getByText("E-Mail oder Passwort ist falsch.")).toBeVisible();
+  await signIn(newPw);
+  await expect(page.getByRole("heading", { name: "Übersicht" })).toBeVisible();
+});
+
+test("E2E-08: CSV-Export lädt eine Excel-taugliche Datei herunter", async ({ page }) => {
+  await login(page);
+  await page.goto("/dashboard/termine");
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "CSV-Export" }).click(),
+  ]);
+  expect(download.suggestedFilename()).toMatch(/^terminanfragen-\d{4}-\d{2}-\d{2}\.csv$/);
+  const text = await (await download.createReadStream()).toArray().then((c) => Buffer.concat(c).toString("utf-8"));
+  expect(text.startsWith("﻿Vorgangsnummer;Eingang;Status")).toBe(true);
+  expect(text).toContain("Vom Kunden abgesagt");
+});
+
+test("E2E-09: Dashboard auf dem Handy – Menü, Seiten und Tab-Zähler", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  // Eine offene Anfrage, damit der Zähler im Tab-Titel erscheint
+  const api = await apiAsStaff();
+  expect(
+    (await api.post("/api/callbacks", { data: { name: "Handy Test", phone: "0461 555", reason: "Rückfrage" } })).status(),
+  ).toBe(201);
+  await api.dispose();
+
+  const noSideScroll = async () =>
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+
+  await login(page);
+  await expect(page).toHaveTitle(/^\(\d+\) /);
+  await noSideScroll();
+  await page.screenshot({ path: "test-results/mobil-uebersicht.png", fullPage: true });
+  await page.getByRole("button", { name: "Menü öffnen" }).click();
+  await expect(page.getByRole("link", { name: "Einstellungen" })).toBeVisible();
+  await page.screenshot({ path: "test-results/mobil-menue.png" });
+  await page.getByRole("link", { name: "Rückrufwünsche" }).click();
+  await expect(page.getByRole("heading", { name: "Rückrufwünsche", level: 1 })).toBeVisible();
+  await noSideScroll();
+  await page.waitForTimeout(700); // Einblend-Animation des Titels abwarten
+  await page.screenshot({ path: "test-results/mobil-rueckrufe.png", fullPage: true });
+  await page.goto("/dashboard/statistik");
+  await expect(page.getByRole("heading", { name: "Statistik", level: 1 })).toBeVisible();
+  await page.screenshot({ path: "test-results/mobil-statistik.png", fullPage: true });
+  await noSideScroll();
+  await page.goto("/dashboard/einstellungen");
+  await expect(page.getByRole("heading", { name: "Mein Konto" })).toBeVisible();
+  await noSideScroll();
+});
