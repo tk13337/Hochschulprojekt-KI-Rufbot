@@ -291,3 +291,106 @@ test("E2E-09: Dashboard auf dem Handy – Menü, Seiten und Tab-Zähler", async 
   await expect(page.getByRole("heading", { name: "Mein Konto" })).toBeVisible();
   await noSideScroll();
 });
+
+test("E2E-10: Suche findet den Kunden, Kundenhistorie öffnet den Vorgang", async ({ page }) => {
+  // Zweiter Kontakt desselben Kunden (gleiche Nummer, andere Schreibweise)
+  const api = await apiAsStaff();
+  expect(
+    (
+      await api.post("/api/callbacks", {
+        data: { name: CUSTOMER.name, phone: "+49 461 555 0123", reason: "Frage zur Rechnung" },
+      })
+    ).status(),
+  ).toBe(201);
+  await api.dispose();
+
+  await login(page);
+  await page.keyboard.press("Control+k");
+  await expect(page.getByRole("combobox")).toBeFocused();
+  await page.keyboard.type("Erika");
+  const results = page.getByRole("listbox", { name: "Suchergebnisse" });
+  await expect(results.getByRole("option", { name: /Erika E2E.*Kontakte/ })).toBeVisible();
+  await page.screenshot({ path: "test-results/suche.png" });
+  await page.keyboard.press("Enter");
+
+  await expect(page).toHaveURL(/\/dashboard\/kunde\?phone=/);
+  await expect(page.getByRole("heading", { name: CUSTOMER.name, level: 1 })).toBeVisible();
+  await expect(page.getByText("Frage zur Rechnung")).toBeVisible();
+  await page.waitForTimeout(700);
+  await page.screenshot({ path: "test-results/kundenhistorie.png", fullPage: true });
+
+  // Eintrag aus der Zeitleiste öffnet die Terminanfrage direkt
+  const timeline = page.locator("section").filter({ has: page.getByRole("heading", { name: "Verlauf" }) });
+  await timeline.getByRole("link", { name: /Terminanfrage/ }).first().click();
+  await expect(page).toHaveURL(/\/dashboard\/termine\?open=\d+/);
+  await expect(page.getByRole("dialog")).toContainText(CUSTOMER.name);
+});
+
+test("E2E-11: Live-Hinweis bei neuem Rückrufwunsch, Verlauf zeigt wer was wann", async ({ page }) => {
+  await login(page);
+  await expect(page.getByRole("link", { name: /Rückrufwünsche/ }).first()).toBeVisible();
+  await page.waitForTimeout(1500); // erste Abfrage = Ausgangsstand, löst keinen Hinweis aus
+
+  const api = await apiAsStaff();
+  const res = await api.post("/api/callbacks", {
+    data: { name: "Live Hinweis", phone: "0461 5550999", reason: "Bremsen quietschen" },
+  });
+  expect(res.status()).toBe(201);
+  const cbId = (await res.json()).id;
+  await api.dispose();
+
+  // Seitenwechsel löst die nächste Abfrage aus (sonst alle 30 s)
+  await page.getByRole("link", { name: /Gespräche/ }).first().click();
+  const toast = page.getByRole("status").filter({ hasText: "Neuer Rückrufwunsch" });
+  await expect(toast).toBeVisible();
+  await expect(toast).toContainText("Live Hinweis");
+  await page.screenshot({ path: "test-results/live-hinweis.png" });
+
+  await toast.getByRole("link", { name: /Öffnen/ }).click();
+  await expect(page).toHaveURL(new RegExp("/dashboard/rueckrufe\\?open=" + cbId + "$"));
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByRole("heading", { name: "Verlauf" })).toBeVisible();
+  await expect(dialog).toContainText("Rückrufwunsch im Dashboard erfasst");
+  await page.waitForTimeout(700);
+  await page.screenshot({ path: "test-results/verlauf.png" });
+
+  // Glocke: Einstellungen öffnen sich
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Hinweise bei neuen Anfragen einstellen" }).click();
+  await expect(page.getByLabel("Ton abspielen")).toBeVisible();
+});
+
+test("E2E-12: Tagesplan zeigt Termine des Tages und offene Rückrufe", async ({ page }) => {
+  const day = new Date();
+  day.setDate(day.getDate() + 3);
+  while (day.getDay() === 0 || day.getDay() === 6) day.setDate(day.getDate() + 1);
+  const iso = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, "0")}-${String(day.getDate()).padStart(2, "0")}`;
+
+  const api = await apiAsStaff();
+  const res = await api.post("/api/appointments", {
+    data: {
+      customer_name: "Plan Kunde",
+      customer_phone: "0461 5550777",
+      service_type: "Reifenwechsel",
+      requested_start: `${iso}T15:00:00`,
+    },
+  });
+  expect(res.status(), await res.text()).toBe(201);
+  await api.dispose();
+
+  await login(page);
+  await page.getByRole("link", { name: /Tagesplan/ }).first().click();
+  await expect(page.getByRole("heading", { name: "Tagesplan", level: 1 })).toBeVisible();
+  await page.getByLabel("Datum").fill(iso);
+  const plan = page.locator("article");
+  await expect(plan.getByRole("row", { name: /15:00.*Plan Kunde.*Reifenwechsel/ })).toBeVisible();
+  await expect(plan).toContainText("Offene Rückrufe");
+  await expect(plan).toContainText("Live Hinweis");
+  await page.screenshot({ path: "test-results/tagesplan.png", fullPage: true });
+
+  // Druckansicht: Seitenleiste und Kopfzeile verschwinden
+  await page.emulateMedia({ media: "print" });
+  await expect(page.locator("header").first()).toBeHidden();
+  await expect(page.getByRole("button", { name: "Drucken" })).toBeHidden();
+  await page.screenshot({ path: "test-results/tagesplan-druck.png", fullPage: true });
+});

@@ -168,7 +168,10 @@ def change_status(
 
 
 def delete_appointment(db: Session, appointment_id: int) -> None:
+    from app.services import activity_service
+
     appt = get_appointment(db, appointment_id)
+    activity_service.remove_for(db, "appointment", [appt.id])
     db.delete(appt)
     db.commit()
 

@@ -41,5 +41,9 @@ def update_callback(db: Session, callback_id: int, data: CallbackUpdate) -> Call
 
 
 def delete_callback(db: Session, callback_id: int) -> None:
-    db.delete(get_callback(db, callback_id))
+    from app.services import activity_service
+
+    cb = get_callback(db, callback_id)
+    activity_service.remove_for(db, "callback", [cb.id])
+    db.delete(cb)
     db.commit()

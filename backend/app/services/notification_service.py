@@ -116,4 +116,18 @@ def send_reminders(db: Session, now: datetime | None = None, provider: EmailProv
             ~already_reminded,
         )
     ).all()
-    return sum(1 for appt in due if notify(db, appt, NotificationEvent.TERMIN_ERINNERUNG, provider) is not None)
+    from app.services import activity_service  # spät importiert: vermeidet Import-Zyklus
+
+    sent = 0
+    for appt in due:
+        mail = notify(db, appt, NotificationEvent.TERMIN_ERINNERUNG, provider)
+        if mail is not None:
+            sent += 1
+            activity_service.log(
+                db,
+                "appointment",
+                appt.id,
+                f"Erinnerungsmail an {mail.recipient}: {mail.status}",
+                activity_service.SYSTEM,
+            )
+    return sent

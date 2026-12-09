@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.api.routes import (
+    activity,
     appointments,
     auth,
     calendar,
@@ -19,6 +20,7 @@ from app.api.routes import (
     export,
     knowledge,
     public,
+    search,
     settings,
     voice,
 )
@@ -60,6 +62,7 @@ def create_app() -> FastAPI:
         return {"status": "ok"}
 
     routers = (
+        activity,
         auth,
         knowledge,
         appointments,
@@ -69,6 +72,7 @@ def create_app() -> FastAPI:
         cron,
         dashboard,
         export,
+        search,
         settings,
         public,
         voice,

@@ -25,6 +25,7 @@ from app.models.enums import ConversationCategory, ConversationStatus
 from app.schemas.appointment import AppointmentCreate
 from app.schemas.callback import CallbackCreate
 from app.services import (
+    activity_service,
     appointment_service,
     calendar_service,
     callback_service,
@@ -267,6 +268,7 @@ def create_appointment_request(
     )
     try:
         appt = appointment_service.create_appointment(db, data)
+        activity_service.log(db, "appointment", appt.id, "Terminanfrage im Gespräch aufgenommen", activity_service.BOT)
     except DomainError as exc:
         db.rollback()
         alternatives = _alternatives_near(db, start)
@@ -340,6 +342,7 @@ def create_callback_request(
             name=name, phone=normalized, reason=reason, preferred_time=preferred_time, conversation_id=conversation_id
         ),
     )
+    activity_service.log(db, "callback", cb.id, "Rückrufwunsch im Gespräch aufgenommen", activity_service.BOT)
     _mark_category(db, conversation_id, ConversationCategory.RUECKRUFWUNSCH, name, normalized)
     return {"success": True, "callback_id": cb.id, "message": "Der Rückrufwunsch ist gespeichert."}
 

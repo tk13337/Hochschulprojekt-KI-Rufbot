@@ -15,43 +15,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import AppointmentRequest, CallbackRequest, Conversation
-from app.models.enums import (
-    AppointmentStatus,
-    CallbackStatus,
-    ConversationCategory,
-    ConversationChannel,
-    ConversationStatus,
-)
-
-APPOINTMENT_STATUS = {
-    AppointmentStatus.OFFEN: "Offen",
-    AppointmentStatus.VORGESCHLAGEN: "Zeitfenster vorgeschlagen",
-    AppointmentStatus.BESTAETIGT: "Bestätigt",
-    AppointmentStatus.ABGELEHNT: "Abgelehnt",
-    AppointmentStatus.ERLEDIGT: "Erledigt",
-    AppointmentStatus.STORNIERT: "Vom Kunden abgesagt",
-}
-CALLBACK_STATUS = {
-    CallbackStatus.OFFEN: "Offen",
-    CallbackStatus.IN_BEARBEITUNG: "In Bearbeitung",
-    CallbackStatus.ERLEDIGT: "Erledigt",
-}
-CONVERSATION_STATUS = {
-    ConversationStatus.LAUFEND: "Laufend",
-    ConversationStatus.OFFEN: "Offen",
-    ConversationStatus.ERLEDIGT: "Erledigt",
-}
-CATEGORY = {
-    ConversationCategory.ALLGEMEINE_FRAGE: "Allgemeine Frage",
-    ConversationCategory.TERMINWUNSCH: "Terminwunsch",
-    ConversationCategory.RUECKRUFWUNSCH: "Rückrufwunsch",
-    ConversationCategory.SONSTIGES: "Sonstiges",
-}
-CHANNEL = {
-    ConversationChannel.WEB: "Web-Anruf",
-    ConversationChannel.TELEFON: "Telefon",
-    ConversationChannel.MANUELL: "Manuell erfasst",
-}
+from app.models.enums import ConversationChannel
+from app.services.labels import APPOINTMENT_STATUS, CALLBACK_STATUS, CATEGORY, CHANNEL, CONVERSATION_STATUS
 
 _FORMULA_START = ("=", "+", "-", "@", "\t", "\r")
 

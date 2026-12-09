@@ -15,10 +15,13 @@ import {
   Table,
   inputClass,
 } from "@/components/ui";
+import { ActivityTimeline } from "@/components/activity/ActivityTimeline";
 import { NotificationLog } from "@/components/appointments/NotificationLog";
 import { NotifyDialog } from "@/components/appointments/NotifyDialog";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { ExportButton } from "@/components/ExportButton";
+import { OpenFromUrl } from "@/components/search/OpenFromUrl";
+import { CustomerLink } from "@/components/search/CustomerLink";
 import { LIVE_REFRESH_MS, useApi } from "@/hooks/useApi";
 import { ApiError, api, query } from "@/lib/api";
 import { formatDateTime, formatSlot, isoDate, toLocalInput, truncate } from "@/lib/format";
@@ -89,6 +92,7 @@ export default function AppointmentsPage() {
         )}
       </Card>
 
+      <OpenFromUrl onOpen={setOpenId} />
       {openId !== null && <AppointmentDetail id={openId} onClose={() => setOpenId(null)} onChanged={list.reload} />}
       {creating && (
         <AppointmentForm
@@ -245,6 +249,7 @@ function AppointmentDetail({ id, onClose, onChanged }: { id: number; onClose: ()
             <p>
               <span className="text-navy-700">Telefon: </span>
               {a.customer_phone}
+              <CustomerLink phone={a.customer_phone} />
             </p>
             <p>
               <span className="text-navy-700">E-Mail: </span>
@@ -300,6 +305,7 @@ function AppointmentDetail({ id, onClose, onChanged }: { id: number; onClose: ()
             </p>
           )}
           <NotificationLog items={a.notifications} />
+          <ActivityTimeline kind="appointment" id={a.id} refreshKey={a.updated_at} />
         </div>
       )}
     </Modal>
