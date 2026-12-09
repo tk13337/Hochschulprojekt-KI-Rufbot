@@ -1,17 +1,26 @@
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, HTTPException, Request, status
 
 from app.api.deps import AdminUser, CurrentUser, DbSession
 from app.core.config import get_settings
+from app.core.rate_limit import RateLimiter, client_ip
 from app.core.security import ACCESS_SCOPE, create_token
 from app.schemas.auth import LoginRequest, TokenResponse, UserCreate, UserRead, UserUpdate
 from app.services import user_service
 
 router = APIRouter(tags=["Anmeldung & Benutzer"])
 
+# Schutz gegen Durchprobieren von Passwörtern: höchstens 10 Anmeldeversuche je IP in 10 Minuten
+login_limiter = RateLimiter(max_calls=10, window_seconds=600)
+
 
 @router.post("/auth/login", response_model=TokenResponse)
-def login(data: LoginRequest, db: DbSession) -> TokenResponse:
+def login(data: LoginRequest, request: Request, db: DbSession) -> TokenResponse:
     """Meldet einen Mitarbeiter an und liefert ein Zugriffstoken."""
+    if not login_limiter.allow(client_ip(request)):
+        raise HTTPException(
+            status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Zu viele Anmeldeversuche. Bitte in einigen Minuten erneut versuchen.",
+        )
     user = user_service.authenticate(db, data.email, data.password)
     if user is None:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail="E-Mail oder Passwort ist falsch.")

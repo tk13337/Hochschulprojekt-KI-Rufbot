@@ -12,7 +12,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.deps import DbSession
-from app.core.rate_limit import RateLimiter
+from app.core.rate_limit import RateLimiter, client_ip
 from app.models import AppointmentRequest, KnowledgeBaseEntry
 from app.models.enums import AppointmentStatus, NotificationEvent, NotificationStatus
 from app.schemas.company import PublicCompanyInfo
@@ -93,8 +93,7 @@ class PublicActionResult(BaseModel):
 
 def _verified_appointment(data: AppointmentStatusQuery, request: Request, db: Session) -> AppointmentRequest:
     """Prüft Vorgangsnummer + Telefonnummer (mit Rate-Limit). Fehler immer mit derselben Meldung."""
-    ip = (request.headers.get("x-forwarded-for") or (request.client.host if request.client else "")).split(",")[0]
-    if not status_limiter.allow(ip.strip()):
+    if not status_limiter.allow(client_ip(request)):
         raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "Zu viele Anfragen. Bitte später erneut versuchen.")
     try:
         phone = normalize_phone(data.phone)

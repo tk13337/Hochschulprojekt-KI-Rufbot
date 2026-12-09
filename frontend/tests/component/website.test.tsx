@@ -166,6 +166,10 @@ describe("Anruf-Widget", () => {
 
     await userEvent.click(phone);
     const dialog = await screen.findByRole("dialog", { name: /KI-Assistenten von NordWerk Kfz-Service/ });
+    // Vor dem Gespräch: Hinweis auf KI und Datenverarbeitung, Start erst nach Bestätigung
+    expect(within(dialog).queryByRole("button", { name: "Anruf starten" })).not.toBeInTheDocument();
+    expect(within(dialog).getByRole("link", { name: "Datenschutzerklärung" })).toHaveAttribute("href", "/datenschutz");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Verstanden – Gespräch vorbereiten" }));
     await waitFor(() => expect(within(dialog).getByRole("button", { name: "Anruf starten" })).toBeEnabled());
 
     await userEvent.click(within(dialog).getByRole("button", { name: "Fenster schließen" }));
@@ -184,6 +188,7 @@ describe("Anruf-Widget", () => {
     stubApi(false);
     render(<CompanyWebsite />);
     await userEvent.click(await screen.findByRole("button", { name: "Mit unserem KI-Telefonassistenten sprechen" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Verstanden – Gespräch vorbereiten" }));
     expect(await screen.findByText(/Unser KI-Assistent ist gerade nicht erreichbar/)).toBeInTheDocument();
     expect(screen.queryByText(/ELEVENLABS|SETUP_VOICE_AGENT/)).not.toBeInTheDocument();
   });

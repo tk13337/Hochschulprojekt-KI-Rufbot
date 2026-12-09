@@ -28,7 +28,7 @@ def create_app() -> FastAPI:
     cfg = get_settings()
     app = FastAPI(
         title="KI-Rufbot API",
-        version="0.1.0",
+        version="1.0.0",
         description="Backend des KI-Telefonassistenten (Hochschulprojekt, Demo-Unternehmen: NordWerk Kfz-Service).",
     )
 
@@ -39,6 +39,14 @@ def create_app() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["Authorization", "Content-Type"],
     )
+
+    @app.middleware("http")
+    async def _security_headers(request: Request, call_next):
+        response = await call_next(request)
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "DENY")
+        response.headers.setdefault("Referrer-Policy", "no-referrer")
+        return response
 
     @app.exception_handler(DomainError)
     async def _domain_error(_: Request, exc: DomainError) -> JSONResponse:
