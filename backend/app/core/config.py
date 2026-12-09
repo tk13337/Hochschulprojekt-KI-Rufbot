@@ -41,6 +41,9 @@ class Settings(BaseSettings):
     # Adresse der Firmen-Webseite für Links in E-Mails (leer = erste CORS-Origin)
     public_site_url: str = ""
     timezone: str = "Europe/Berlin"
+    # Datenschutz: Löschfrist für abgeschlossene Vorgänge und Gespräche (Tage);
+    # muss zu RETENTION_DAYS im Frontend (lib/privacy.ts) passen
+    retention_days: int = 90
 
     # Erst-Administrator (wird nur beim Seeding verwendet)
     admin_email: str = _DEFAULT_ADMIN_EMAIL

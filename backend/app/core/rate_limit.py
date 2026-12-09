@@ -31,3 +31,11 @@ class RateLimiter:
     def reset(self) -> None:
         with self._lock:
             self._calls.clear()
+
+
+def client_ip(request) -> str:
+    """IP des Aufrufers (hinter Vercel steht sie im ersten Eintrag von X-Forwarded-For)."""
+    forwarded = request.headers.get("x-forwarded-for")
+    if forwarded:
+        return forwarded.split(",")[0].strip()
+    return request.client.host if request.client else ""

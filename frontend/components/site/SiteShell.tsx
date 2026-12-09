@@ -254,9 +254,17 @@ function SiteFooter({ site }: { site: SiteData }) {
           <p>
             {company.name} · Software-Projekt, Hochschule Flensburg, WS 2026/27 – Demonstration des KI-Rufbots.
           </p>
-          <Link href="/login" className="rounded-lg border border-navy-700 px-3 py-1.5 hover:bg-navy-800">
-            Mitarbeiter-Login
-          </Link>
+          <div className="flex flex-wrap items-center gap-4">
+            <Link href="/impressum" className="hover:text-white">
+              Impressum
+            </Link>
+            <Link href="/datenschutz" className="hover:text-white">
+              Datenschutz
+            </Link>
+            <Link href="/login" className="rounded-lg border border-navy-700 px-3 py-1.5 hover:bg-navy-800">
+              Mitarbeiter-Login
+            </Link>
+          </div>
         </div>
       </div>
     </footer>

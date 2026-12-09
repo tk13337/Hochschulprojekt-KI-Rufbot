@@ -40,6 +40,15 @@ from app.services import conversation_service
 STAFF_PASSWORD = "Test-Passwort-123"
 
 
+@pytest.fixture(autouse=True)
+def _reset_login_limiter() -> Iterator[None]:
+    from app.api.routes.auth import login_limiter
+
+    login_limiter.reset()
+    yield
+    login_limiter.reset()
+
+
 @pytest.fixture
 def db() -> Iterator[Session]:
     engine = make_engine("sqlite://", poolclass=StaticPool)

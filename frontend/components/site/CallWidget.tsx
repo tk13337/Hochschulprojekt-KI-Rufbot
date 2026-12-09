@@ -7,9 +7,15 @@
  * - Das Fenster wird erst beim ersten Öffnen aufgebaut und danach nur noch ein-/ausgeblendet.
  *   Ein laufendes Gespräch bricht beim Schließen des Fensters deshalb nicht ab.
  * - Andere Stellen der Seite öffnen das Widget über `openCallWidget()`.
+ * - Vor dem ersten Gespräch muss der Hinweis auf KI und Datenverarbeitung bestätigt
+ *   werden. Die Zustimmung gilt nur für den aktuellen Seitenbesuch (kein Speicher im
+ *   Browser, siehe Datenschutzseite).
  */
 
+import Link from "next/link";
 import { useEffect, useId, useState } from "react";
+
+import { RETENTION_DAYS } from "@/lib/privacy";
 
 import { VoiceDemo } from "@/components/voice/VoiceDemo";
 
@@ -36,6 +42,7 @@ export function CallWidget({ companyName }: { companyName: string }) {
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [callActive, setCallActive] = useState(false);
+  const [consent, setConsent] = useState(false);
   const panelId = useId();
 
   useEffect(() => {
@@ -78,11 +85,44 @@ export function CallWidget({ companyName }: { companyName: string }) {
             </button>
           </header>
           <div className="px-5 pb-5 pt-1">
-            <VoiceDemo compact onActiveChange={setCallActive} />
-            <p className="mt-3 text-[11px] leading-snug text-slate-500">
-              Sie sprechen mit einer künstlichen Intelligenz. Bitte nennen Sie keine sensiblen Daten. Fiktives
-              Testunternehmen eines Hochschulprojekts.
-            </p>
+            {consent ? (
+              <>
+                <VoiceDemo compact onActiveChange={setCallActive} />
+                <p className="mt-3 text-[11px] leading-snug text-slate-500">
+                  Sie sprechen mit einer künstlichen Intelligenz. Bitte nennen Sie keine sensiblen Daten. Fiktives
+                  Testunternehmen eines Hochschulprojekts.
+                </p>
+              </>
+            ) : (
+              <div className="pt-4">
+                <p className="font-display text-base font-bold text-navy-900">Bevor es losgeht</p>
+                <ul className="mt-3 space-y-2 text-sm leading-snug text-navy-800">
+                  <li>
+                    • Sie sprechen mit einer <strong>künstlichen Intelligenz</strong>, nicht mit einem Menschen.
+                  </li>
+                  <li>• Ihre Sprache wird zur Verarbeitung an unseren Sprach-KI-Dienst übertragen.</li>
+                  <li>
+                    • Der Gesprächsverlauf wird als Text gespeichert und nach {RETENTION_DAYS} Tagen gelöscht. Eine
+                    Audioaufnahme speichern wir nicht.
+                  </li>
+                  <li>• Fiktives Testunternehmen – bitte keine sensiblen Daten nennen.</li>
+                </ul>
+                <p className="mt-3 text-xs text-navy-700">
+                  Details in der{" "}
+                  <Link href="/datenschutz" className="font-semibold text-bordeaux-700 underline">
+                    Datenschutzerklärung
+                  </Link>
+                  .
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setConsent(true)}
+                  className="mt-4 w-full rounded-xl bg-bordeaux-700 px-4 py-3 text-sm font-semibold text-white hover:bg-bordeaux-600"
+                >
+                  Verstanden – Gespräch vorbereiten
+                </button>
+              </div>
+            )}
           </div>
         </section>
       )}

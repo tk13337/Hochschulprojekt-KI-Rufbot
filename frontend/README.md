@@ -21,6 +21,7 @@ npm run dev
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript-Prüfung |
 | `npm test` | Unit- und Komponententests (Vitest) |
+| `npm run e2e` | End-to-End-Tests (Playwright, Microsoft Edge): startet eigenes Backend mit frischer Testdatenbank auf Port 8100 und Frontend auf Port 3100 – lokale Daten bleiben unberührt, es werden keine echten E-Mails verschickt |
 
 ## Struktur
 
