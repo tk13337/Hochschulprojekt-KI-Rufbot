@@ -36,6 +36,7 @@ export const APPOINTMENT_STATUS: Record<AppointmentStatus, { label: string; tone
   bestaetigt: { label: "Bestätigt", tone: "success" },
   abgelehnt: { label: "Abgelehnt", tone: "danger" },
   erledigt: { label: "Erledigt", tone: "neutral" },
+  storniert: { label: "Vom Kunden abgesagt", tone: "neutral" },
 };
 
 export const CALLBACK_STATUS: Record<CallbackStatus, { label: string; tone: Tone }> = {
@@ -48,6 +49,7 @@ export const KNOWLEDGE_CATEGORY_LABELS: Record<KnowledgeCategory, string> = {
   allgemein: "Allgemein",
   oeffnungszeiten: "Öffnungszeiten",
   leistungen: "Leistungen",
+  leistungsdetails: "Leistungsdetails",
   preise: "Preise",
   faq: "Häufige Fragen",
   kontakt: "Kontakt",
@@ -60,11 +62,12 @@ export const KNOWLEDGE_CATEGORY_LABELS: Record<KnowledgeCategory, string> = {
  * Das Backend prüft verbindlich; das Frontend zeigt nur passende Buttons.
  */
 export const APPOINTMENT_TRANSITIONS: Record<AppointmentStatus, AppointmentStatus[]> = {
-  offen: ["vorgeschlagen", "abgelehnt"],
-  vorgeschlagen: ["bestaetigt", "abgelehnt", "offen"],
-  bestaetigt: ["erledigt", "abgelehnt"],
+  offen: ["vorgeschlagen", "abgelehnt", "storniert"],
+  vorgeschlagen: ["bestaetigt", "abgelehnt", "offen", "storniert"],
+  bestaetigt: ["erledigt", "abgelehnt", "storniert"],
   abgelehnt: [],
   erledigt: [],
+  storniert: [],
 };
 
 export const WEEKDAYS: { key: string; label: string }[] = [

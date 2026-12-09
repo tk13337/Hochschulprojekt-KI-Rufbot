@@ -84,7 +84,7 @@ describe("StatusCheck", () => {
 
   it("FE-CT-STATUS-01: zeigt Status und Termin zur Vorgangsnummer", async () => {
     const fetchMock = vi.fn().mockResolvedValue(
-      jsonResponse({ reference_code: "NW-48213", service_type: "Inspektion", status: "bestaetigt", status_text: "Ihr Termin ist verbindlich bestätigt.", slot: "Dienstag, 15.12.2026, 09:30–10:30 Uhr" }),
+      jsonResponse({ reference_code: "NW-48213", service_type: "Inspektion", status: "bestaetigt", status_text: "Ihr Termin ist verbindlich bestätigt.", slot: "Dienstag, 15.12.2026, 09:30–10:30 Uhr", can_change: true, change_request: null }),
     );
     vi.stubGlobal("fetch", fetchMock);
     render(<StatusCheck />);
@@ -103,5 +103,77 @@ describe("StatusCheck", () => {
     render(<StatusCheck />);
     await fill();
     await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Keine Terminanfrage gefunden"));
+  });
+});
+
+describe("StatusCheck – Absagen und Änderungswunsch", () => {
+  const info = {
+    reference_code: "NW-48213",
+    service_type: "Inspektion",
+    status: "bestaetigt",
+    status_text: "Ihr Termin ist verbindlich bestätigt.",
+    slot: "Dienstag, 15.12.2026, 09:30–10:30 Uhr",
+    can_change: true,
+    change_request: null,
+  };
+
+  async function check() {
+    await userEvent.type(screen.getByLabelText("Vorgangsnummer"), "NW-48213");
+    await userEvent.type(screen.getByLabelText("Telefonnummer"), "0461 123456");
+    await userEvent.click(screen.getByRole("button", { name: "Status prüfen" }));
+    await screen.findByText("Ihr Termin ist verbindlich bestätigt.");
+  }
+
+  it("FE-CT-STATUS-03: Absagen erst nach Rückfrage, sendet Vorgangsnummer + Telefonnummer + Grund", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse(info))
+      .mockResolvedValueOnce(
+        jsonResponse({
+          message: "Ihr Termin wurde abgesagt.",
+          appointment: { ...info, status: "storniert", status_text: "Sie haben diesen Termin abgesagt.", can_change: false },
+        }),
+      );
+    vi.stubGlobal("fetch", fetchMock);
+    render(<StatusCheck />);
+    await check();
+    await userEvent.click(screen.getByRole("button", { name: "Termin absagen" }));
+    expect(fetchMock).toHaveBeenCalledTimes(1); // noch nichts abgesagt – erst Rückfrage
+    await userEvent.type(screen.getByLabelText("Grund (freiwillig)"), "Bin krank");
+    await userEvent.click(screen.getByRole("button", { name: "Ja, Termin absagen" }));
+
+    expect(await screen.findByText("Ihr Termin wurde abgesagt.")).toBeInTheDocument();
+    expect(screen.getByText("Vom Kunden abgesagt")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Termin absagen" })).not.toBeInTheDocument();
+    const [url, init] = fetchMock.mock.calls[1];
+    expect(String(url)).toContain("/api/public/appointment-cancel");
+    expect(JSON.parse(init.body)).toEqual({ reference_code: "NW-48213", phone: "0461 123456", reason: "Bin krank" });
+  });
+
+  it("FE-CT-STATUS-04: Änderungswunsch wird gesendet, Termin bleibt bestehen", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse(info))
+      .mockResolvedValueOnce(jsonResponse({ message: "Ihr Änderungswunsch ist eingegangen.", appointment: { ...info, change_request: "nächste Woche vormittags" } }, 201));
+    vi.stubGlobal("fetch", fetchMock);
+    render(<StatusCheck />);
+    await check();
+    await userEvent.click(screen.getByRole("button", { name: "Anderen Termin wünschen" }));
+    await userEvent.type(screen.getByLabelText("Wunschzeitraum"), "nächste Woche vormittags");
+    await userEvent.click(screen.getByRole("button", { name: "Wunsch senden" }));
+    expect(await screen.findByText("Ihr Änderungswunsch ist eingegangen.")).toBeInTheDocument();
+    expect(screen.getByText(/Ihr Änderungswunsch liegt uns vor/)).toHaveTextContent("nächste Woche vormittags");
+    expect(screen.getByRole("button", { name: "Änderungswunsch anpassen" })).toBeInTheDocument();
+    const [url, init] = fetchMock.mock.calls[1];
+    expect(String(url)).toContain("/api/public/appointment-change-request");
+    expect(JSON.parse(init.body).wish).toBe("nächste Woche vormittags");
+  });
+
+  it("FE-CT-STATUS-05: Direktlink aus der E-Mail füllt die Vorgangsnummer vor, nicht die Telefonnummer", () => {
+    window.history.pushState({}, "", "/?vorgang=NW-48213#terminstatus");
+    render(<StatusCheck />);
+    expect(screen.getByLabelText("Vorgangsnummer")).toHaveValue("NW-48213");
+    expect(screen.getByLabelText("Telefonnummer")).toHaveValue("");
+    window.history.pushState({}, "", "/");
   });
 });

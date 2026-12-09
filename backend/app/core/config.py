@@ -38,6 +38,8 @@ class Settings(BaseSettings):
     voice_token_minutes: int = 30
 
     cors_origins: str = "http://localhost:3000"
+    # Adresse der Firmen-Webseite für Links in E-Mails (leer = erste CORS-Origin)
+    public_site_url: str = ""
     timezone: str = "Europe/Berlin"
 
     # Erst-Administrator (wird nur beim Seeding verwendet)
@@ -64,6 +66,12 @@ class Settings(BaseSettings):
     @property
     def cors_origin_list(self) -> list[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+
+    @property
+    def site_url(self) -> str:
+        """Basis-URL der Firmen-Webseite ohne abschließenden Schrägstrich ("" wenn unbekannt)."""
+        url = self.public_site_url or (self.cors_origin_list[0] if self.cors_origin_list else "")
+        return url.rstrip("/")
 
     @property
     def is_serverless(self) -> bool:

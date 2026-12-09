@@ -26,7 +26,7 @@ export default function SettingsPage() {
       {company.loading && <Loading />}
       {company.data && <CompanyForm key={company.data.updated_at} initial={company.data} readOnly={!isAdmin} onSaved={company.reload} />}
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-2">
+      <div className="mt-6 grid gap-6 xl:grid-cols-2">
         <Card title="Integrationen">
           {integrations.data ? (
             <ul className="space-y-4 text-sm">
@@ -109,7 +109,7 @@ function CompanyForm({ initial, readOnly, onSaved }: { initial: CompanySettings;
 
   return (
     <form onSubmit={submit}>
-      <fieldset disabled={readOnly} className="grid gap-6 lg:grid-cols-2">
+      <fieldset disabled={readOnly} className="grid gap-6 xl:grid-cols-2">
         <Card title="Unternehmensinformationen">
           <div className="space-y-3">
             <Field label="Name">

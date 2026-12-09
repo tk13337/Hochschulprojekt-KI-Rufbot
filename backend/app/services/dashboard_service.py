@@ -2,7 +2,7 @@
 
 from datetime import datetime, time, timedelta
 
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.core.time import now_local
@@ -42,7 +42,10 @@ def get_stats(db: Session, now: datetime | None = None, activity_limit: int = 10
     appointments_open = _count(
         db,
         select(func.count(AppointmentRequest.id)).where(
-            AppointmentRequest.status.in_([AppointmentStatus.OFFEN, AppointmentStatus.VORGESCHLAGEN])
+            or_(
+                AppointmentRequest.status.in_([AppointmentStatus.OFFEN, AppointmentStatus.VORGESCHLAGEN]),
+                AppointmentRequest.change_request.is_not(None),  # bestätigt, aber Kunde will verschieben
+            )
         ),
     )
     resolved_total = (

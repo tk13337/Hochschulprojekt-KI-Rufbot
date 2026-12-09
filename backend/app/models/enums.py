@@ -39,6 +39,7 @@ class AppointmentStatus(StrEnum):
     BESTAETIGT = "bestaetigt"
     ABGELEHNT = "abgelehnt"
     ERLEDIGT = "erledigt"
+    STORNIERT = "storniert"  # vom Kunden abgesagt (Statusseite oder telefonisch)
 
 
 class CallbackStatus(StrEnum):
@@ -51,6 +52,7 @@ class KnowledgeCategory(StrEnum):
     ALLGEMEIN = "allgemein"
     OEFFNUNGSZEITEN = "oeffnungszeiten"
     LEISTUNGEN = "leistungen"
+    LEISTUNGSDETAILS = "leistungsdetails"  # Ablauf, Dauer, Umfang einzelner Leistungen
     PREISE = "preise"
     FAQ = "faq"
     KONTAKT = "kontakt"
@@ -78,6 +80,7 @@ class NotificationEvent(StrEnum):
     TERMIN_BESTAETIGT = "termin_bestaetigt"
     TERMIN_ABGELEHNT = "termin_abgelehnt"
     TERMIN_GEAENDERT = "termin_geaendert"
+    TERMIN_STORNIERT = "termin_storniert"
 
 
 class NotificationStatus(StrEnum):

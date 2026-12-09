@@ -21,6 +21,7 @@ EVENT_FOR_STATUS = {
     AppointmentStatus.BESTAETIGT: NotificationEvent.TERMIN_BESTAETIGT,
     AppointmentStatus.ABGELEHNT: NotificationEvent.TERMIN_ABGELEHNT,
     AppointmentStatus.VORGESCHLAGEN: NotificationEvent.TERMIN_GEAENDERT,
+    AppointmentStatus.STORNIERT: NotificationEvent.TERMIN_STORNIERT,
 }
 
 

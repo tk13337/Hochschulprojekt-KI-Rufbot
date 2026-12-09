@@ -42,6 +42,7 @@ from app.models.enums import (
     UserRole,
 )
 from app.schemas.common import _normalize_email
+from app.seed_knowledge_details import KNOWLEDGE_DETAILS
 
 LOCAL_PASSWORD_FILE = BACKEND_DIR / ".local_admin_password.txt"
 ONLINE_PASSWORD_FILE = BACKEND_DIR / ".online_admin_password.txt"
@@ -204,11 +205,19 @@ def seed_company(db: Session) -> bool:
 
 
 def seed_knowledge(db: Session) -> int:
-    if db.scalar(select(func.count(KnowledgeBaseEntry.id))):
-        return 0
-    for category, title, content, keywords in KNOWLEDGE:
-        db.add(KnowledgeBaseEntry(category=category, title=title, content=content, keywords=keywords))
-    return len(KNOWLEDGE)
+    """Ergänzt fehlende Wissenseinträge (Abgleich über den Titel).
+
+    Vorhandene Einträge werden NIE verändert – Anpassungen der Mitarbeiter im Dashboard bleiben erhalten.
+    So lassen sich neue Testdaten auch in eine bestehende Datenbank einspielen.
+    """
+    existing = set(db.scalars(select(KnowledgeBaseEntry.title)))
+    added = 0
+    for category, title, content, keywords in KNOWLEDGE + KNOWLEDGE_DETAILS:
+        if title not in existing:
+            db.add(KnowledgeBaseEntry(category=category, title=title, content=content, keywords=keywords))
+            existing.add(title)
+            added += 1
+    return added
 
 
 def seed_admin(db: Session) -> str | None:

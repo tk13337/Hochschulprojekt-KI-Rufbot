@@ -37,6 +37,10 @@ class AppointmentRequest(TimestampMixin, Base):
     requested_end: Mapped[datetime | None] = mapped_column()
     notes: Mapped[str | None] = mapped_column(Text)
     staff_note: Mapped[str | None] = mapped_column(Text)
+    # Änderungswunsch des Kunden (Statusseite) – bleibt vorgemerkt, bis ein Mitarbeiter ein neues Zeitfenster
+    # vorschlägt, den Wunsch als erledigt markiert oder der Termin abgeschlossen ist
+    change_request: Mapped[str | None] = mapped_column(Text)
+    change_requested_at: Mapped[datetime | None] = mapped_column()
     status: Mapped[AppointmentStatus] = mapped_column(
         enum_type(AppointmentStatus), default=AppointmentStatus.OFFEN, index=True
     )

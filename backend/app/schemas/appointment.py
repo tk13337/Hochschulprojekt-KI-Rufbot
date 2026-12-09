@@ -31,6 +31,7 @@ class AppointmentUpdate(BaseModel):
     preferred_period: str | None = Field(default=None, max_length=300)
     notes: str | None = Field(default=None, max_length=2000)
     staff_note: str | None = Field(default=None, max_length=2000)
+    change_request: None = None  # nur zum Zurücksetzen („Wunsch erledigt“), Kunden setzen ihn über die Statusseite
 
 
 class AppointmentProposeSlot(BaseModel):
@@ -94,6 +95,8 @@ class AppointmentRead(ORMModel):
     requested_end: datetime | None
     notes: str | None
     staff_note: str | None
+    change_request: str | None
+    change_requested_at: datetime | None
     status: AppointmentStatus
     calendar_event: CalendarEventBrief | None
     notifications: list[NotificationRead] = []

@@ -4,6 +4,7 @@ import { type FormEvent, useState } from "react";
 
 import {
   Alert,
+  Badge,
   Button,
   Card,
   EmptyState,
@@ -28,6 +29,7 @@ const TRANSITION_LABELS: Partial<Record<AppointmentStatus, string>> = {
   abgelehnt: "Ablehnen",
   erledigt: "Als erledigt markieren",
   offen: "Zeitfenster freigeben",
+  storniert: "Kunde hat abgesagt",
 };
 
 export default function AppointmentsPage() {
@@ -69,6 +71,11 @@ export default function AppointmentsPage() {
                 <td className="whitespace-nowrap px-3 py-2">{formatSlot(a.requested_start, a.requested_end)}</td>
                 <td className="px-3 py-2">
                   <StatusBadge kind="appointment" status={a.status} />
+                  {a.change_request && (
+                    <div className="mt-1">
+                      <Badge tone="accent">Änderungswunsch</Badge>
+                    </div>
+                  )}
                 </td>
               </tr>
             ))}
@@ -149,7 +156,9 @@ function AppointmentDetail({ id, onClose, onChanged }: { id: number; onClose: ()
     );
   }
 
-  const canChangeSlot = a && (a.status === "offen" || a.status === "vorgeschlagen");
+  // Bestätigte Termine nur verschieben, wenn der Kunde es gewünscht hat (danach wieder „Vorgeschlagen“)
+  const canChangeSlot =
+    a && (a.status === "offen" || a.status === "vorgeschlagen" || (a.status === "bestaetigt" && Boolean(a.change_request)));
 
   return (
     <Modal
@@ -192,6 +201,28 @@ function AppointmentDetail({ id, onClose, onChanged }: { id: number; onClose: ()
       {notice && <Alert tone="success">{notice}</Alert>}
       {a && (
         <div className="mt-2 space-y-4 text-sm">
+          {a.change_request && (
+            <Alert tone="warning" title="Kunde wünscht einen anderen Termin">
+              <p>„{a.change_request}“</p>
+              <p className="mt-1 text-xs">
+                Eingegangen {a.change_requested_at ? formatDateTime(a.change_requested_at) : ""} über die Statusseite. Wählen Sie
+                unten ein neues Zeitfenster – der Termin wird dann wieder zum Vorschlag und kann wie gewohnt bestätigt werden.
+              </p>
+              <Button
+                size="sm"
+                variant="secondary"
+                className="mt-2"
+                onClick={() =>
+                  run(
+                    () => api.patch(`/api/appointments/${id}`, { change_request: null }),
+                    "Änderungswunsch als erledigt markiert – der bisherige Termin bleibt bestehen.",
+                  )
+                }
+              >
+                Wunsch erledigt, Termin bleibt
+              </Button>
+            </Alert>
+          )}
           <div className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
             <p>
               <span className="text-navy-700">Status: </span>
@@ -251,7 +282,9 @@ function AppointmentDetail({ id, onClose, onChanged }: { id: number; onClose: ()
               onPick={(start, notify) =>
                 run(
                   () => api.post(`/api/appointments/${id}/propose`, { start, notify }),
-                  `Zeitfenster reserviert (Status: Vorgeschlagen)${notify ? " – Kunde wurde informiert" : ""}.`,
+                  `Zeitfenster reserviert (Status: Vorgeschlagen)${notify ? " – Kunde wurde informiert" : ""}${
+                    a.change_request ? ". Der Änderungswunsch ist damit erledigt" : ""
+                  }.`,
                 )
               }
             />
