@@ -136,7 +136,7 @@ Externe Dienste sind nur über Adapter mit Schnittstelle (`Protocol`) erreichbar
 | Komponente | Verantwortung | Wichtige Schnittstelle |
 |---|---|---|
 | `routes/*` | HTTP-Endpunkte, Rechteprüfung, Ein-/Ausgabeschemas | REST unter `/api/...` |
-| `appointment_service` | Terminanfragen, erlaubte Statuswechsel, Reservieren und Freigeben von Zeitfenstern | `create_appointment`, `propose_slot`, `change_status`, `record_change_request`, `auto_confirm_routine`, `rebook_routine` |
+| `appointment_service` | Terminanfragen, erlaubte Statuswechsel, Reservieren und Freigeben von Zeitfenstern | `create_appointment`, `propose_slot`, `change_status`, `record_change_request`, `auto_confirm_routine`, `rebook_routine`, `delete_finished` |
 | `routine_services` | Regeln der Direktbuchung (ADR-13): Leistung aus Freitext erkennen, Problemhinweise erkennen, Freigabe der Werkstatt prüfen | `is_auto_confirmable`, `choices` |
 | `calendar_service` | Freie Zeitfenster aus Öffnungszeiten, Terminen und Sperrzeiten, Konfliktprüfung | `free_slots`, `ensure_slot_free` |
 | `knowledge_service` | Suche für den Bot (Normalisierung, Gewichtung von Titel und Schlüsselwörtern) | `search` |

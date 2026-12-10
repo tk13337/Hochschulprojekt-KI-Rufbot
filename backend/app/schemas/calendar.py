@@ -2,9 +2,9 @@
 
 from datetime import datetime
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import AliasPath, BaseModel, Field, model_validator
 
-from app.models.enums import CalendarEventStatus, CalendarEventType
+from app.models.enums import AppointmentStatus, CalendarEventStatus, CalendarEventType
 from app.schemas.common import ORMModel
 
 
@@ -19,6 +19,10 @@ class CalendarEventRead(ORMModel):
     status: CalendarEventStatus
     notes: str | None
     appointment_request_id: int | None
+    appointment_status: AppointmentStatus | None = Field(
+        default=None, validation_alias=AliasPath("appointment_request", "status")
+    )
+    """Status der zugehörigen Terminanfrage (z. B. „erledigt“); bei Sperrzeiten leer."""
 
 
 class BlockerCreate(BaseModel):

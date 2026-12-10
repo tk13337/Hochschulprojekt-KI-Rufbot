@@ -15,13 +15,13 @@ Zustandsautomat einer Terminanfrage::
 """
 
 import secrets
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
-from app.core.errors import DomainError, InvalidStatusTransitionError, NotFoundError
-from app.core.time import now_local
+from app.core.errors import ConflictError, DomainError, InvalidStatusTransitionError, NotFoundError
+from app.core.time import day_bounds, now_local
 from app.models import AppointmentRequest, CalendarEvent
 from app.models.enums import AppointmentStatus, CalendarEventStatus, CalendarEventType
 from app.schemas.appointment import AppointmentCreate, AppointmentUpdate
@@ -62,11 +62,16 @@ def get_appointment(db: Session, appointment_id: int) -> AppointmentRequest:
     return appt
 
 
-def list_appointments(db: Session, status: AppointmentStatus | None = None) -> list[AppointmentRequest]:
-    """Alle Terminanfragen (neueste zuerst), optional nach Status gefiltert."""
+def list_appointments(
+    db: Session, status: AppointmentStatus | None = None, day: date | None = None
+) -> list[AppointmentRequest]:
+    """Alle Terminanfragen (neueste zuerst), optional nach Status und Termintag gefiltert."""
     stmt = select(AppointmentRequest).options(selectinload(AppointmentRequest.calendar_event))
     if status is not None:
         stmt = stmt.where(AppointmentRequest.status == status)
+    if day is not None:
+        start, end = day_bounds(day)
+        stmt = stmt.where(AppointmentRequest.requested_start >= start, AppointmentRequest.requested_start < end)
     return list(db.scalars(stmt.order_by(AppointmentRequest.created_at.desc(), AppointmentRequest.id.desc())))
 
 
@@ -215,6 +220,34 @@ def delete_appointment(db: Session, appointment_id: int) -> None:
     activity_service.remove_for(db, "appointment", [appt.id])
     db.delete(appt)
     db.commit()
+
+
+FINISHED_STATUSES = frozenset({S.ERLEDIGT, S.ABGELEHNT, S.STORNIERT})
+"""Abgeschlossene Terminanfragen – nur diese lassen sich gesammelt löschen."""
+
+
+def delete_finished(db: Session, ids: list[int]) -> int:
+    """Löscht mehrere abgeschlossene Terminanfragen auf einmal (alles oder nichts).
+
+    Wirft ``NotFoundError``, wenn eine ID fehlt, und ``ConflictError``, wenn eine Anfrage noch nicht
+    abgeschlossen ist – dann wird nichts gelöscht.
+    """
+    from app.services import activity_service
+
+    appts = list(db.scalars(select(AppointmentRequest).where(AppointmentRequest.id.in_(set(ids)))))
+    if len(appts) != len(set(ids)):
+        raise NotFoundError("Mindestens eine Terminanfrage wurde nicht gefunden.")
+    open_ones = [a for a in appts if a.status not in FINISHED_STATUSES]
+    if open_ones:
+        raise ConflictError(
+            f"{len(open_ones)} Terminanfrage(n) sind noch nicht abgeschlossen und werden nicht gelöscht. "
+            "Gesammelt löschen lassen sich nur erledigte, abgelehnte oder abgesagte Anfragen."
+        )
+    activity_service.remove_for(db, "appointment", [a.id for a in appts])
+    for appt in appts:
+        db.delete(appt)
+    db.commit()
+    return len(appts)
 
 
 def new_reference_code(db: Session) -> str:

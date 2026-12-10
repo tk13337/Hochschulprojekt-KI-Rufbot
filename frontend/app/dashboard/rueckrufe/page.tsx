@@ -1,8 +1,8 @@
 "use client";
 
 /**
- * Rückrufwünsche: Liste nach Status, Bearbeiten im Dialog (mit Verlauf), manuelles Erfassen
- * und CSV-Export. `?open=<id>` öffnet einen Rückrufwunsch direkt (z. B. aus Suche oder Live-Hinweis).
+ * Rückrufwünsche: Liste nach Status und Eingangstag, Bearbeiten im Dialog (mit Verlauf), manuelles
+ * Erfassen, CSV-Export und Löschen erledigter Rückrufe (US-28, US-29). `?open=<id>` öffnet einen Rückrufwunsch direkt (z. B. aus Suche oder Live-Hinweis).
  */
 
 import { type FormEvent, useCallback, useState } from "react";
@@ -11,6 +11,8 @@ import { Alert, Button, Card, EmptyState, Field, Loading, Modal, PageHeader, Tab
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { ActivityTimeline } from "@/components/activity/ActivityTimeline";
 import { ExportButton } from "@/components/ExportButton";
+import { DayFilter } from "@/components/lists/DayFilter";
+import { DeleteFinishedButton, DeleteRowButton } from "@/components/lists/DeleteButtons";
 import { OpenFromUrl } from "@/components/search/OpenFromUrl";
 import { CustomerLink } from "@/components/search/CustomerLink";
 import { LIVE_REFRESH_MS, useApi } from "@/hooks/useApi";
@@ -21,7 +23,9 @@ import type { Callback, CallbackStatus } from "@/lib/types";
 
 export default function CallbacksPage() {
   const [status, setStatus] = useState("");
-  const list = useApi<Callback[]>(`/api/callbacks${query({ status })}`, { refreshMs: LIVE_REFRESH_MS });
+  const [day, setDay] = useState("");
+  const list = useApi<Callback[]>(`/api/callbacks${query({ status, day })}`, { refreshMs: LIVE_REFRESH_MS });
+  const finishedIds = (list.data ?? []).filter((c) => c.status === "erledigt").map((c) => c.id);
   const [editing, setEditing] = useState<Callback | "new" | null>(null);
   const [error, setError] = useState<string | null>(null);
   // Link aus Suche/Kundenhistorie: Rückruf laden und direkt öffnen
@@ -67,9 +71,17 @@ export default function CallbacksPage() {
             </Button>
           ))}
         </div>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <DayFilter label="Eingegangen am" value={day} onChange={setDay} />
+          <DeleteFinishedButton kind="callbacks" ids={finishedIds} finishedText="erledigt" onDone={list.reload} />
+        </div>
         {(list.error || error) && <Alert>{list.error ?? error}</Alert>}
         {list.loading && <Loading />}
-        {list.data && list.data.length === 0 && <EmptyState>Keine Rückrufwünsche.</EmptyState>}
+        {list.data && list.data.length === 0 && (
+          <EmptyState>
+            {day ? "An diesem Tag sind keine Rückrufwünsche eingegangen." : "Keine Rückrufwünsche."}
+          </EmptyState>
+        )}
         {list.data && list.data.length > 0 && (
           <Table head={["Eingang", "Name / Telefon", "Grund", "Wunschzeit", "Status", ""]}>
             {list.data.map((cb) => (
@@ -108,6 +120,9 @@ export default function CallbacksPage() {
                   <Button size="sm" variant="ghost" onClick={() => setEditing(cb)}>
                     Bearbeiten
                   </Button>
+                  {cb.status === "erledigt" && (
+                    <DeleteRowButton kind="callbacks" id={cb.id} label={cb.name} onDone={list.reload} />
+                  )}
                 </td>
               </tr>
             ))}

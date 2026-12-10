@@ -3,6 +3,8 @@
 Jede Änderung wird im Verlauf festgehalten (``activity_service``), Kundenmails über ``notification_service``.
 """
 
+from datetime import date
+
 from fastapi import APIRouter, HTTPException, status
 
 from app.api.deps import CurrentUser, DbSession
@@ -15,6 +17,7 @@ from app.schemas.appointment import (
     AppointmentUpdate,
     NotificationPreviewRead,
 )
+from app.schemas.common import BulkDelete, BulkDeleteResult
 from app.services import activity_service, appointment_service, notification_service
 from app.services.labels import APPOINTMENT_STATUS
 from app.services.notification_service import EVENT_FOR_STATUS
@@ -46,9 +49,15 @@ def _log_mail(db, appt, mail, user) -> None:
 
 
 @router.get("", response_model=list[AppointmentRead])
-def list_appointments(db: DbSession, _: CurrentUser, status: AppointmentStatus | None = None):
-    """Alle Terminanfragen, neueste zuerst; optional nach Status gefiltert."""
-    return appointment_service.list_appointments(db, status)
+def list_appointments(db: DbSession, _: CurrentUser, status: AppointmentStatus | None = None, day: date | None = None):
+    """Alle Terminanfragen, neueste zuerst; optional nach Status und Termintag gefiltert."""
+    return appointment_service.list_appointments(db, status, day)
+
+
+@router.post("/delete-finished", response_model=BulkDeleteResult)
+def delete_finished_appointments(data: BulkDelete, db: DbSession, _: CurrentUser):
+    """Löscht mehrere abgeschlossene Terminanfragen (erledigt, abgelehnt, abgesagt) samt Verlauf."""
+    return BulkDeleteResult(deleted=appointment_service.delete_finished(db, data.ids))
 
 
 @router.post("", response_model=AppointmentRead, status_code=status.HTTP_201_CREATED)

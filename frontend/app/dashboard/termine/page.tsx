@@ -1,7 +1,8 @@
 "use client";
 
 /**
- * Terminanfragen (US-08, US-09, US-10): Liste mit Statusfilter und CSV-Export, Detailansicht mit
+ * Terminanfragen (US-08, US-09, US-10, US-28, US-29): Liste mit Status- und Tagesfilter, CSV-Export und
+ * Löschen abgeschlossener Anfragen; Detailansicht mit
  * Zeitfensterwahl aus dem Kalender, Statuswechsel nach dem Zustandsmodell, Kundenbenachrichtigung,
  * Benachrichtigungsprotokoll und Verlauf; Formular für manuell erfasste Anfragen.
  * Erlaubte Statuswechsel prüft das Backend; `lib/labels.ts` spiegelt sie nur für die Anzeige.
@@ -27,6 +28,8 @@ import { NotificationLog } from "@/components/appointments/NotificationLog";
 import { NotifyDialog } from "@/components/appointments/NotifyDialog";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { ExportButton } from "@/components/ExportButton";
+import { DayFilter } from "@/components/lists/DayFilter";
+import { DeleteFinishedButton, DeleteRowButton } from "@/components/lists/DeleteButtons";
 import { OpenFromUrl } from "@/components/search/OpenFromUrl";
 import { CustomerLink } from "@/components/search/CustomerLink";
 import { LIVE_REFRESH_MS, useApi } from "@/hooks/useApi";
@@ -34,6 +37,9 @@ import { ApiError, api, query } from "@/lib/api";
 import { formatDateTime, formatSlot, isoDate, toLocalInput, truncate } from "@/lib/format";
 import { APPOINTMENT_STATUS, APPOINTMENT_TRANSITIONS } from "@/lib/labels";
 import type { Appointment, AppointmentStatus, TimeSlot } from "@/lib/types";
+
+// Abgeschlossen – nur diese lassen sich aus der Liste löschen (siehe appointment_service.FINISHED_STATUSES)
+const FINISHED = new Set<AppointmentStatus>(["erledigt", "abgelehnt", "storniert"]);
 
 const TRANSITION_LABELS: Partial<Record<AppointmentStatus, string>> = {
   bestaetigt: "Termin bestätigen",
@@ -45,7 +51,9 @@ const TRANSITION_LABELS: Partial<Record<AppointmentStatus, string>> = {
 
 export default function AppointmentsPage() {
   const [status, setStatus] = useState("");
-  const list = useApi<Appointment[]>(`/api/appointments${query({ status })}`, { refreshMs: LIVE_REFRESH_MS });
+  const [day, setDay] = useState("");
+  const list = useApi<Appointment[]>(`/api/appointments${query({ status, day })}`, { refreshMs: LIVE_REFRESH_MS });
+  const finishedIds = (list.data ?? []).filter((a) => FINISHED.has(a.status)).map((a) => a.id);
   const [openId, setOpenId] = useState<number | null>(null);
   const [creating, setCreating] = useState(false);
 
@@ -74,11 +82,22 @@ export default function AppointmentsPage() {
             </Button>
           ))}
         </div>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <DayFilter label="Termin am" value={day} onChange={setDay} />
+          <DeleteFinishedButton
+            kind="appointments"
+            ids={finishedIds}
+            finishedText="erledigt, abgelehnt oder abgesagt"
+            onDone={list.reload}
+          />
+        </div>
         {list.error && <Alert>{list.error}</Alert>}
         {list.loading && <Loading />}
-        {list.data && list.data.length === 0 && <EmptyState>Keine Terminanfragen vorhanden.</EmptyState>}
+        {list.data && list.data.length === 0 && (
+          <EmptyState>{day ? "Für diesen Tag gibt es keine Termine." : "Keine Terminanfragen vorhanden."}</EmptyState>
+        )}
         {list.data && list.data.length > 0 && (
-          <Table head={["Eingang", "Kunde", "Leistung", "Wunschzeitraum", "Zeitfenster", "Status"]}>
+          <Table head={["Eingang", "Kunde", "Leistung", "Wunschzeitraum", "Zeitfenster", "Status", ""]}>
             {list.data.map((a) => (
               <tr key={a.id} className="cursor-pointer hover:bg-navy-50" onClick={() => setOpenId(a.id)}>
                 <td className="whitespace-nowrap px-3 py-2">{formatDateTime(a.created_at)}</td>
@@ -96,6 +115,11 @@ export default function AppointmentsPage() {
                     <div className="mt-1">
                       <Badge tone="accent">Änderungswunsch</Badge>
                     </div>
+                  )}
+                </td>
+                <td className="px-3 py-2 text-right">
+                  {FINISHED.has(a.status) && (
+                    <DeleteRowButton kind="appointments" id={a.id} label={a.customer_name} onDone={list.reload} />
                   )}
                 </td>
               </tr>

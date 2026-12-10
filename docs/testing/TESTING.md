@@ -32,12 +32,12 @@
 |---|---|---|---|---|
 | **Unit** (Backend) | Einzelne Regeln ohne Server: Statusautomat, Kalender-Überschneidung, Telefonnummern, Wissenssuche, Routineleistungen, Konfiguration | pytest | `backend/tests/unit/` | 93 |
 | **Unit** (Frontend) | Hilfsfunktionen: API-Fehlermeldungen, Formatierung, Status-Labels, Leistungskatalog, Sprach-Fehlertexte | Vitest | `frontend/tests/unit/` | 25 |
-| **Komponente** (Backend) | REST-API mit echter (Test-)Datenbank: Endpunkte, Rechte, Validierung, Datenbankzustand | pytest + FastAPI TestClient + SQLite im Speicher | `backend/tests/component/` | 115 |
+| **Komponente** (Backend) | REST-API mit echter (Test-)Datenbank: Endpunkte, Rechte, Validierung, Datenbankzustand | pytest + FastAPI TestClient + SQLite im Speicher | `backend/tests/component/` | 119 |
 | **Komponente** (Frontend) | React-Komponenten im simulierten Browser: Dialoge, Statusseite, Sprachwidget, Webseite | Vitest + Testing Library + jsdom | `frontend/tests/component/` | 29 |
 | **Akzeptanz** (Gesprächsszenarien) | Komplette Gesprächsabläufe mit den Bot-Tools, wie sie die Sprach-KI aufruft | pytest | `backend/tests/acceptance/` | 17 |
-| **End-to-End / Akzeptanz** (Browser) | Ganze Abläufe aus Nutzersicht im echten Browser: Webseite, Dashboard, Statusseite | Playwright + Microsoft Edge | `frontend/e2e/` | 13 |
+| **End-to-End / Akzeptanz** (Browser) | Ganze Abläufe aus Nutzersicht im echten Browser: Webseite, Dashboard, Statusseite | Playwright + Microsoft Edge | `frontend/e2e/` | 15 |
 | **Manuell** | Echte Sprachgespräche, echter E-Mail-Versand | Protokoll | `MANUAL_TEST_LOG.md` | 5 |
-| | | | **Automatisiert gesamt** | **292** |
+| | | | **Automatisiert gesamt** | **298** |
 
 Parametrisierte Tests (z. B. alle 30 Kombinationen des Statusautomaten in UT-APPT-02) zählen pytest einzeln.
 
@@ -103,6 +103,8 @@ Der Code jedes Tests steht in der genannten Datei; die ID steht im Testnamen ode
 | E2E-11 | Neuer Rückrufwunsch, während das Dashboard offen ist | Live-Hinweis „Neuer Rückrufwunsch“; „Öffnen“ zeigt den Vorgang mit Verlauf |
 | E2E-12 | Tagesplan für einen Tag mit Termin um 12:00 | Termin, offene Rückrufe; in der Druckansicht sind Menü und Knöpfe ausgeblendet |
 | E2E-13 | Admin wählt in den Einstellungen „Inspektion“ statt „Reifenwechsel“ für die Direktbuchung | Standard Reifen-/Ölwechsel angehakt; nach Speichern und Neuladen bleibt die Auswahl |
+| E2E-14 | Rückrufe: „Heute“, gestriges Datum, „Erledigte löschen“ abbrechen und bestätigen, einzelne Zeile löschen | Gestern leer mit Hinweis; Abbrechen löscht nichts; nur Erledigte verschwinden; Knopf danach „(0)“ und gesperrt |
+| E2E-15 | Bestätigten Termin im Tagesplan abhaken, zweiten im Kalender | Status „Erledigt“ mit ✓; im Kalender „✓ erledigt“, Knopf verschwindet |
 
 ### 2.3 Komponententests Backend (`backend/tests/component/`)
 
@@ -154,6 +156,10 @@ Der Code jedes Tests steht in der genannten Datei; die ID steht im Testnamen ode
 | CT-CONV-01..03 | Manuelles Gespräch; Filter; Löschen eines Gesprächs mit Rückruf | Rückruf bleibt erhalten, nur der Verweis entfällt |
 | CT-DASH-01 | Kennzahlen | Entsprechen exakt den gespeicherten Daten |
 | CT-CAL-01 / -02 | Sperrzeit anlegen; Termin als Sperrzeit löschen | Fenster nicht mehr frei; Löschen verweigert |
+| CT-CAL-03 | Termin bestätigen und erledigen, Kalender abrufen (`test_cleanup.py`) | Eintrag mit `appointment_status` „erledigt“; Sperrzeiten ohne Status |
+| CT-DAY-01 | Listen mit `?day=` (Rückruf von gestern, Gespräch von gestern, Termin mit und ohne Zeitfenster) | Nur Einträge des Tages; Termin ohne Zeitfenster bei keinem Tag; ungültiges Datum 422 |
+| CT-DEL-01 | Erledigten und offenen Rückruf gemeinsam löschen; danach nur den erledigten; erledigtes/offenes Gespräch | 409 und nichts gelöscht; dann `deleted: 1`, offener bleibt; offenes Gespräch 409 |
+| CT-DEL-02 | Abgelehnte und vorgeschlagene Terminanfrage gemeinsam löschen; leere Liste; ohne Login | 409 „noch nicht abgeschlossen“; danach nur abgelehnte gelöscht, zweiter Versuch 404; 422; 401 |
 
 **Webseite, Statusseite, Selbstbedienung, Benachrichtigungen** (`test_api_public.py`, `test_customer_self_service.py`, `test_notifications.py`, `test_reminders.py`)
 
@@ -243,16 +249,16 @@ Der Code jedes Tests steht in der genannten Datei; die ID steht im Testnamen ode
 
 ### Letzte Läufe
 
-CI-Lauf auf GitHub Actions: Nr. 48424620596 (Commit `8a79e67`), alle drei Jobs grün.
+CI-Lauf auf GitHub Actions: Nr. 48552419005 (Commit `21977e1`), alle drei Jobs grün.
 
 | Ebene | Bestanden | Fehlgeschlagen | Wo ausgeführt |
 |---|---|---|---|
-| Backend: Unit + Komponente + Akzeptanz | 225 | 0 | lokal 10.12.2026 (Windows 11, Python 3.15); GitHub Actions 09.12.2026 mit damals 204 Tests (Ubuntu, Python 3.13) |
-| Frontend: Unit + Komponente | 54 | 0 | lokal 10.12.2026; GitHub Actions 09.12.2026 (Node 22) |
-| End-to-End (Browser) | 13 | 0 | lokal 10.12.2026 (Edge); GitHub Actions 09.12.2026 mit damals 12 Tests (Edge) |
+| Backend: Unit + Komponente + Akzeptanz | 229 | 0 | lokal 10.12.2026 (Windows 11, Python 3.15); GitHub Actions 10.12.2026, Lauf 48552419005, mit damals 225 Tests (Ubuntu, Python 3.13) |
+| Frontend: Unit + Komponente | 54 | 0 | lokal 10.12.2026; GitHub Actions 10.12.2026 (Node 22) |
+| End-to-End (Browser) | 15 | 0 | lokal 10.12.2026, drei Läufe in Folge (Edge); GitHub Actions 10.12.2026 mit damals 13 Tests (Edge) |
 | Lint/Format/Typen | ruff, ESLint, Prettier, TypeScript ohne Befund | – | GitHub Actions 09.12.2026 |
 
-**Testabdeckung Backend:** 94 % der Anweisungen (`pytest --cov=app`). Am niedrigsten: `app/seed.py` (51 %,
+**Testabdeckung Backend:** 95 % der Anweisungen (`pytest --cov=app`). Am niedrigsten: `app/seed.py` (51 %,
 Einspielen der Testdaten), `app/database/session.py` (81 %, Pfade nur für den Online-Betrieb).
 
 ### Entwicklung der Testanzahl
@@ -261,7 +267,8 @@ Einspielen der Testdaten), `app/database/session.py` (81 %, Pfade nur für den O
 |---|---|---|---|---|
 | 02.12.2026 | 98 (erster Lauf: 89 bestanden, 9 fehlgeschlagen → DEF-001..004) | – | – | DEFECT_LOG, Commit `6dba968` |
 | 10.12.2026 (vormittags) | 204 | 54 | 12 | CI-Lauf 48424620596 |
-| 10.12.2026 (Direktbuchung, Reifengrößen) | 225 | 54 | 13 | lokale Läufe oben |
+| 10.12.2026 (Direktbuchung, Reifengrößen) | 225 | 54 | 13 | CI-Lauf 48552419005 |
+| 10.12.2026 (Tagesfilter, Löschen, Abhaken) | 229 | 54 | 15 | lokale Läufe oben |
 
 ### Gefundene Fehler
 
