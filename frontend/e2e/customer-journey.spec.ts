@@ -388,7 +388,8 @@ test("E2E-12: Tagesplan zeigt Termine des Tages und offene Rückrufe", async ({ 
       customer_name: "Plan Kunde",
       customer_phone: "0461 5550777",
       service_type: "Reifenwechsel",
-      requested_start: `${iso}T15:00:00`,
+      // 12:00 belegt das Seed-Skript nie (Sperrzeiten jeweils zur halben Stunde, siehe backend/app/seed.py)
+      requested_start: `${iso}T12:00:00`,
     },
   });
   expect(res.status(), await res.text()).toBe(201);
@@ -402,7 +403,7 @@ test("E2E-12: Tagesplan zeigt Termine des Tages und offene Rückrufe", async ({ 
   await expect(page.getByRole("heading", { name: "Tagesplan", level: 1 })).toBeVisible();
   await page.getByLabel("Datum").fill(iso);
   const plan = page.locator("article");
-  await expect(plan.getByRole("row", { name: /15:00.*Plan Kunde.*Reifenwechsel/ })).toBeVisible();
+  await expect(plan.getByRole("row", { name: /12:00.*Plan Kunde.*Reifenwechsel/ })).toBeVisible();
   await expect(plan).toContainText("Offene Rückrufe");
   await expect(plan).toContainText("Live Hinweis");
   await page.screenshot({ path: "test-results/tagesplan.png", fullPage: true });
@@ -412,4 +413,27 @@ test("E2E-12: Tagesplan zeigt Termine des Tages und offene Rückrufe", async ({ 
   await expect(page.locator("header").first()).toBeHidden();
   await expect(page.getByRole("button", { name: "Drucken" })).toBeHidden();
   await page.screenshot({ path: "test-results/tagesplan-druck.png", fullPage: true });
+});
+
+test("E2E-13: Admin wählt die Leistungen, die die KI direkt verbindlich buchen darf", async ({ page }) => {
+  await login(page);
+  await page.goto("/dashboard/einstellungen");
+  await expect(page.getByRole("heading", { name: "Direktbuchung durch die KI" })).toBeVisible();
+  const tyres = page.getByRole("checkbox", { name: "Reifenwechsel" });
+  const inspection = page.getByRole("checkbox", { name: "Inspektion" });
+  await expect(tyres).toBeChecked(); // Standard: Reifen- und Ölwechsel
+  await expect(inspection).not.toBeChecked();
+
+  await inspection.check();
+  await tyres.uncheck();
+  await page.getByRole("button", { name: "Einstellungen speichern" }).click();
+  await expect(page.getByText("Gespeichert.")).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByRole("checkbox", { name: "Inspektion" })).toBeChecked();
+  await expect(page.getByRole("checkbox", { name: "Reifenwechsel" })).not.toBeChecked();
+  await page
+    .locator("section")
+    .filter({ has: page.getByRole("heading", { name: "Direktbuchung durch die KI" }) })
+    .screenshot({ path: "test-results/direktbuchung.png" });
 });

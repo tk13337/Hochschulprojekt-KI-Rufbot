@@ -21,7 +21,7 @@ from sqlalchemy.orm import Session
 from app.core.errors import DomainError
 from app.core.time import now_local
 from app.models import AppointmentRequest
-from app.models.enums import ConversationCategory, ConversationStatus
+from app.models.enums import AppointmentStatus, ConversationCategory, ConversationStatus, NotificationEvent
 from app.schemas.appointment import AppointmentCreate
 from app.schemas.callback import CallbackCreate
 from app.services import (
@@ -31,6 +31,7 @@ from app.services import (
     callback_service,
     conversation_service,
     knowledge_service,
+    notification_service,
 )
 from app.services.company_service import get_company
 from app.services.phone import InvalidPhoneNumberError, normalize_phone
@@ -79,9 +80,11 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
     {
         "name": "create_appointment_request",
         "description": (
-            "Speichert eine Terminanfrage. Erst aufrufen, wenn Name, Telefonnummer und gewünschte Leistung bekannt "
+            "Speichert einen Terminwunsch. Erst aufrufen, wenn Name, Telefonnummer und gewünschte Leistung bekannt "
             "sind. Wenn der Anrufer ein konkretes freies Zeitfenster gewählt hat, requested_start angeben. "
-            "Das Ergebnis ist eine ANFRAGE, keine verbindliche Buchung."
+            "Routineleistungen (z. B. Reifenwechsel, Ölwechsel) bucht das System bei freiem Zeitfenster direkt "
+            "verbindlich, wenn die Werkstatt das freigegeben hat; dann ist confirmed true. Sonst ist es eine "
+            "ANFRAGE, die ein Mitarbeiter bestätigt. Sag dem Anrufer genau das, was im Feld message steht."
         ),
         "parameters": {
             "type": "object",
@@ -95,7 +98,11 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
                         "Vorher buchstabiert zurücklesen und bestätigen lassen."
                     ),
                 },
-                "service_type": {"type": "string", "description": "z. B. 'Inspektion', 'Reifenwechsel'."},
+                "service_type": {
+                    "type": "string",
+                    "description": "Nur die Leistung, z. B. 'Inspektion', 'Reifenwechsel'. Mehrere Leistungen alle "
+                    "nennen.",
+                },
                 "preferred_period": {
                     "type": "string",
                     "description": "Wunschzeitraum in Worten, z. B. 'nächste Woche vormittags'.",
@@ -104,14 +111,20 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
                     "type": "string",
                     "description": "Gewählter Beginn im Format YYYY-MM-DDTHH:MM (aus check_availability).",
                 },
-                "notes": {"type": "string", "description": "Weitere Angaben, z. B. Fahrzeugmodell oder Problem."},
+                "notes": {
+                    "type": "string",
+                    "description": "Weitere Angaben, z. B. Fahrzeugmodell, Reifengröße oder ein geschildertes Problem.",
+                },
             },
             "required": ["customer_name", "customer_phone", "service_type"],
         },
     },
     {
         "name": "reschedule_appointment_request",
-        "description": "Ändert das Zeitfenster einer in DIESEM Gespräch angelegten Terminanfrage.",
+        "description": (
+            "Ändert das Zeitfenster eines in DIESEM Gespräch angelegten Termins (Anfrage oder direkt gebuchter "
+            "Routinetermin)."
+        ),
         "parameters": {
             "type": "object",
             "properties": {
@@ -277,12 +290,44 @@ def create_appointment_request(
         alternatives = _alternatives_near(db, start)
         return _fail("slot_unavailable", exc.message, alternatives=alternatives)
 
+    confirmed = appointment_service.auto_confirm_routine(db, appt)
+    if confirmed:
+        activity_service.log(
+            db,
+            "appointment",
+            appt.id,
+            "Routineleistung bei freiem Zeitfenster direkt verbindlich gebucht",
+            activity_service.BOT,
+        )
+        _send_confirmation(db, appt)
+
     _mark_category(db, conversation_id, ConversationCategory.TERMINWUNSCH, customer_name, phone)
+    if confirmed:
+        return {
+            "success": True,
+            "appointment_id": appt.id,
+            "reference_code": appt.reference_code,
+            "status": appt.status.value,
+            "confirmed": True,
+            "slot": calendar_service.format_slot(appt.requested_start, appt.requested_end),
+            "email_notification": bool(email),
+            "message": (
+                "Der Termin ist VERBINDLICH gebucht – ein Mitarbeiter muss nichts mehr bestätigen. "
+                f"Nenne dem Anrufer Tag und Uhrzeit und die Vorgangsnummer {appt.reference_code} langsam Ziffer "
+                "für Ziffer. "
+                + (
+                    "Er erhält zusätzlich eine Bestätigung per E-Mail."
+                    if email
+                    else "Absagen oder ändern kann er den Termin auf unserer Webseite unter 'Terminstatus'."
+                )
+            ),
+        }
     return {
         "success": True,
         "appointment_id": appt.id,
         "reference_code": appt.reference_code,
         "status": appt.status.value,
+        "confirmed": False,
         "slot": calendar_service.format_slot(appt.requested_start, appt.requested_end)
         if appt.requested_start
         else None,
@@ -315,16 +360,31 @@ def reschedule_appointment_request(
     end = start + timedelta(minutes=company.appointment_slot_minutes)
     if not calendar_service.is_within_opening_hours(company, start, end):
         return _fail("outside_opening_hours", "Dieser Zeitpunkt liegt außerhalb der Öffnungszeiten.")
+    was_booked = appt.status == AppointmentStatus.BESTAETIGT
     try:
-        appt = appointment_service.propose_slot(db, appt.id, start, end)
+        if was_booked:
+            appt = appointment_service.rebook_routine(db, appt, start, end)
+        else:
+            appt = appointment_service.propose_slot(db, appt.id, start, end)
     except DomainError as exc:
         db.rollback()
         return _fail("slot_unavailable", exc.message, alternatives=_alternatives_near(db, start))
+    slot = calendar_service.format_slot(appt.requested_start, appt.requested_end)
+    confirmed = appt.status == AppointmentStatus.BESTAETIGT
+    if was_booked:
+        activity_service.log(db, "appointment", appt.id, f"Im Gespräch verlegt auf {slot}", activity_service.BOT)
+        if confirmed:
+            _send_confirmation(db, appt)
     return {
         "success": True,
         "appointment_id": appt.id,
-        "slot": calendar_service.format_slot(appt.requested_start, appt.requested_end),
-        "message": "Das Zeitfenster wurde geändert. Die Anfrage ist weiterhin unverbindlich.",
+        "slot": slot,
+        "confirmed": confirmed,
+        "message": (
+            "Der Termin wurde verlegt und ist weiterhin verbindlich gebucht."
+            if confirmed
+            else "Das Zeitfenster wurde geändert. Die Anfrage bleibt unverbindlich, ein Mitarbeiter bestätigt sie."
+        ),
     }
 
 
@@ -379,15 +439,30 @@ def save_conversation_summary(
             conv.caller_phone = normalize_phone(caller_phone)
         except InvalidPhoneNumberError:
             pass  # unvollständige Nummer wird nicht übernommen
-    # Fachregel: Solange aus dem Gespräch Termin- oder Rückrufanfragen entstanden sind, muss ein
-    # Mitarbeiter tätig werden -> "erledigt" darf der Bot dann nicht setzen (siehe DEF-011).
-    has_follow_up = bool(conv.appointment_requests or conv.callback_requests)
+    # Fachregel: Solange aus dem Gespräch Terminanfragen oder Rückrufwünsche entstanden sind, muss ein
+    # Mitarbeiter tätig werden -> "erledigt" darf der Bot dann nicht setzen (siehe DEF-011). Direkt
+    # verbindlich gebuchte Routinetermine brauchen keinen Mitarbeiter mehr.
+    open_appointments = [a for a in conv.appointment_requests if a.status != AppointmentStatus.BESTAETIGT]
+    has_follow_up = bool(open_appointments or conv.callback_requests)
     conv.status = ConversationStatus.ERLEDIGT if resolved and not has_follow_up else ConversationStatus.OFFEN
     # Die Zusammenfassung ist der letzte Schritt im Gespräch -> Endzeit als Rückfallebene setzen (DEF-010)
     if conv.ended_at is None:
         conv.ended_at = now_local()
     db.commit()
     return {"success": True, "message": "Gespräch dokumentiert. Verabschiede dich jetzt freundlich."}
+
+
+def _send_confirmation(db: Session, appt: AppointmentRequest) -> None:
+    """Schickt die Terminbestätigung per E-Mail (nur wenn der Anrufer eine Adresse angegeben hat)."""
+    mail = notification_service.notify(db, appt, NotificationEvent.TERMIN_BESTAETIGT)
+    if mail is not None:
+        activity_service.log(
+            db,
+            "appointment",
+            appt.id,
+            f"Bestätigung per E-Mail an {mail.recipient} ({mail.status})",
+            activity_service.BOT,
+        )
 
 
 def _mark_category(db: Session, conversation_id: int, category: ConversationCategory, name: str, phone: str) -> None:

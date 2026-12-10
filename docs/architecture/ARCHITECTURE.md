@@ -102,7 +102,7 @@ flowchart TB
         S1["appointment_service<br/>(Zustandsautomat)"]
         S2["calendar_service<br/>(Zeitfenster, Konflikte)"]
         S3["callback_service · conversation_service"]
-        S4["knowledge_service<br/>(Bot-Suche)"]
+        S4["knowledge_service<br/>(Bot-Suche) · routine_services<br/>(Direktbuchung)"]
         S5["notification_service · retention_service<br/>activity_service · search_service"]
         S6["analytics_service · dashboard_service<br/>export_service · user_service · company_service"]
     end
@@ -136,7 +136,8 @@ Externe Dienste sind nur über Adapter mit Schnittstelle (`Protocol`) erreichbar
 | Komponente | Verantwortung | Wichtige Schnittstelle |
 |---|---|---|
 | `routes/*` | HTTP-Endpunkte, Rechteprüfung, Ein-/Ausgabeschemas | REST unter `/api/...` |
-| `appointment_service` | Terminanfragen, erlaubte Statuswechsel, Reservieren und Freigeben von Zeitfenstern | `create_appointment`, `propose_slot`, `change_status`, `record_change_request` |
+| `appointment_service` | Terminanfragen, erlaubte Statuswechsel, Reservieren und Freigeben von Zeitfenstern | `create_appointment`, `propose_slot`, `change_status`, `record_change_request`, `auto_confirm_routine`, `rebook_routine` |
+| `routine_services` | Regeln der Direktbuchung (ADR-13): Leistung aus Freitext erkennen, Problemhinweise erkennen, Freigabe der Werkstatt prüfen | `is_auto_confirmable`, `choices` |
 | `calendar_service` | Freie Zeitfenster aus Öffnungszeiten, Terminen und Sperrzeiten, Konfliktprüfung | `free_slots`, `ensure_slot_free` |
 | `knowledge_service` | Suche für den Bot (Normalisierung, Gewichtung von Titel und Schlüsselwörtern) | `search` |
 | `voice/tools.py` | 6 Tools für den Agenten: Definition (JSON-Schema) und Ausführung, Prüfung, dass sie zum Gespräch gehören | `execute_tool(db, conversation_id, name, args)` |
@@ -207,14 +208,21 @@ sequenceDiagram
     FE->>BE: POST /api/voice/tools/create_appointment_request
     BE->>BE: Nummer normalisieren, Fenster prüfen
     BE->>DB: Terminanfrage (vorgeschlagen) + Kalender (reserviert) + Verlauf „KI-Assistent“
-    BE-->>FE: Vorgangsnummer NW-…
-    FE-->>EL: Ergebnis
-    EL->>K: „Ihre Anfrage NW-… ist aufgenommen, die Werkstatt bestätigt sie.“
+    alt freigegebene Routineleistung ohne Problemhinweis (ADR-13)
+        BE->>DB: Status bestätigt, Kalender bestätigt, Bestätigungsmail
+        BE-->>FE: Vorgangsnummer NW-…, confirmed true
+        FE-->>EL: Ergebnis
+        EL->>K: „Ihr Termin NW-… ist verbindlich gebucht.“
+    else sonst
+        BE-->>FE: Vorgangsnummer NW-…, confirmed false
+        FE-->>EL: Ergebnis
+        EL->>K: „Ihre Anfrage NW-… ist aufgenommen, die Werkstatt bestätigt sie.“
+    end
     EL->>FE: save_conversation_summary(...)
     FE->>BE: POST /api/voice/tools/save_conversation_summary
     K->>FE: Auflegen
     FE->>BE: POST /api/voice/session/end (optional Verlauf)
-    BE->>DB: Ende setzen, Status offen, solange Anfragen offen sind
+    BE->>DB: Ende setzen, Status offen, solange Anfragen offen sind (direkt gebuchte Termine zählen nicht)
 ```
 
 ### 4.2 Bestätigung im Dashboard mit E-Mail (UC-05)
@@ -382,6 +390,7 @@ erDiagram
         json opening_hours
         int appointment_slot_minutes
         bool store_transcripts
+        json auto_confirm_services "direkt buchbare Leistungen"
     }
     USER {
         int id PK

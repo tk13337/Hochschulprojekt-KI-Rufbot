@@ -21,8 +21,9 @@ Zugangsdaten für das Dashboard gibt das Team auf Anfrage heraus; sie stehen nic
 
 **Für Anrufende (Webseite und Sprach-KI)**
 - Gespräch mit der Sprach-KI im Browser (ElevenLabs), erst nach dem Hinweis, dass eine KI antwortet
-- Antworten zu Öffnungszeiten, Leistungen, Preisen, Anfahrt usw. aus der Wissensbasis
+- Antworten zu Öffnungszeiten, Leistungen, Preisen, Anfahrt usw. aus der Wissensbasis, auch übliche Reifengrößen gängiger Modelle
 - Terminanfrage mit freiem Zeitfenster aus dem Kalender, Rückrufwunsch
+- Freigegebene Routineleistungen (Standard: Reifen- und Ölwechsel) bucht die KI bei freiem Zeitfenster direkt verbindlich
 - Termin-Statusseite: Status einsehen, Termin absagen, anderen Termin wünschen
 - E-Mails bei Bestätigung, Absage, neuem Vorschlag und Erinnerung am Vortag (Brevo)
 
@@ -32,7 +33,7 @@ Zugangsdaten für das Dashboard gibt das Team auf Anfrage heraus; sie stehen nic
 - Verlauf „wer hat was wann“ an jeder Terminanfrage und jedem Rückrufwunsch
 - Live-Hinweise bei neuen Anfragen (optional mit Ton und Desktop-Benachrichtigung)
 - Tagesplan zum Ausdrucken, Statistik, CSV-Export für Excel
-- Wissensbasis pflegen, Firmendaten und Öffnungszeiten, Benutzerverwaltung (nur Admin)
+- Wissensbasis pflegen, Firmendaten und Öffnungszeiten, direkt buchbare Leistungen, Benutzerverwaltung (nur Admin)
 
 **Datenschutz und Sicherheit**
 - Automatische Löschung nach Frist, Kennzeichnung von KI-Gesprächen

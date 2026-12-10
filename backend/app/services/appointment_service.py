@@ -8,8 +8,9 @@ Zustandsautomat einer Terminanfrage::
       └──────► abgelehnt ◄───────────┘
                 (vorgeschlagen ──► offen: Zeitfenster freigeben)
 
-* Nur ein Mitarbeiter kann ``bestaetigt`` setzen – der Bot erzeugt höchstens
-  ``vorgeschlagen`` (Kunde hat ein freies Zeitfenster gewählt).
+* Grundsätzlich setzt ein Mitarbeiter ``bestaetigt`` – der Bot erzeugt ``vorgeschlagen`` (Kunde hat
+  ein freies Zeitfenster gewählt). Ausnahme: Routineleistungen, die die Werkstatt in den Einstellungen
+  freigegeben hat, bestätigt der Bot direkt (``auto_confirm_routine``, Regeln in ``routine_services``).
 * Ein vorgeschlagenes oder bestätigtes Zeitfenster ist im Kalender belegt.
 """
 
@@ -24,7 +25,7 @@ from app.core.time import now_local
 from app.models import AppointmentRequest, CalendarEvent
 from app.models.enums import AppointmentStatus, CalendarEventStatus, CalendarEventType
 from app.schemas.appointment import AppointmentCreate, AppointmentUpdate
-from app.services import calendar_service
+from app.services import calendar_service, routine_services
 from app.services.company_service import get_company
 
 S = AppointmentStatus
@@ -119,6 +120,38 @@ def propose_slot(db: Session, appointment_id: int, start: datetime, end: datetim
     _reserve_slot(db, appt, start, end)
     clear_change_request(appt)  # Wunsch ist mit dem neuen Vorschlag beantwortet
     db.commit()
+    db.refresh(appt)
+    return appt
+
+
+def auto_confirm_routine(db: Session, appt: AppointmentRequest) -> bool:
+    """Bestätigt eine vom Bot angelegte Anfrage direkt, wenn sie eine freigegebene Routineleistung ist.
+
+    Voraussetzung: Das Zeitfenster ist bereits reserviert (Status ``vorgeschlagen``). Gibt zurück, ob
+    bestätigt wurde. Ohne Zeitfenster, bei anderen Leistungen oder Hinweisen auf ein Problem bleibt es
+    eine Anfrage für die Mitarbeiter.
+    """
+    if appt.status != S.VORGESCHLAGEN or appt.calendar_event is None:
+        return False
+    enabled = get_company(db).auto_confirm_services
+    if not routine_services.is_auto_confirmable(appt.service_type, appt.notes, enabled):
+        return False
+    change_status(db, appt.id, S.BESTAETIGT)
+    return True
+
+
+def rebook_routine(db: Session, appt: AppointmentRequest, start: datetime, end: datetime) -> AppointmentRequest:
+    """Verlegt einen direkt gebuchten Routinetermin im selben Gespräch und bestätigt ihn erneut.
+
+    Das alte Zeitfenster wird frei. Ist die Leistung inzwischen nicht mehr freigegeben, bleibt der neue
+    Termin ein Vorschlag, den ein Mitarbeiter bestätigt.
+    """
+    if appt.status != S.BESTAETIGT:
+        raise InvalidStatusTransitionError("Nur direkt gebuchte Termine können so verlegt werden.")
+    _reserve_slot(db, appt, start, end)
+    db.commit()
+    db.refresh(appt)
+    auto_confirm_routine(db, appt)
     db.refresh(appt)
     return appt
 

@@ -180,6 +180,10 @@ export interface CompanySettings {
   bot_greeting: string;
   is_demo_data: boolean;
   store_transcripts: boolean;
+  /** Routineleistungen, die die KI bei freiem Zeitfenster direkt verbindlich bucht (Schlüssel). */
+  auto_confirm_services: string[];
+  /** Auswahl für die Einstellungen; vom Backend vorgegeben, wird nicht gespeichert. */
+  routine_service_choices: { key: string; label: string }[];
   updated_at: string;
 }
 

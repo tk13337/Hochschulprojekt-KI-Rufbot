@@ -69,3 +69,46 @@ figure { margin: 12px 0 16px; text-align: center; break-inside: avoid; }
 figure pre.mermaid { background: none; border: 0; margin: 0; padding: 0; }
 figure svg { max-width: 100% !important; height: auto !important; max-height: 225mm; }
 figcaption { font-size: 9pt; color: var(--muted); margin-top: 4px; font-style: italic; }
+
+/* ---------- Gesamtdokument im Stil einer Abschlussarbeit (style: thesis) ---------- */
+body.thesis { font-size: 11pt; }
+body.thesis main p, body.thesis main li, body.thesis .front p { line-height: 1.5; }
+.thesis-title { text-align: center; justify-content: flex-start; gap: 0; }
+.thesis-title .uni { font-size: 15pt; font-weight: 600; color: var(--ink); margin-top: 8mm; }
+.thesis-title .kind { margin-top: 38mm; text-transform: uppercase; letter-spacing: 0.14em; font-size: 10.5pt;
+       color: var(--accent); }
+.thesis-title h1 { font-size: 24pt; line-height: 1.2; margin: 6mm 10mm 4mm; color: var(--ink); }
+.thesis-title .subtitle { font-size: 13.5pt; color: var(--muted); }
+.thesis-title .context { margin-top: 18mm; font-size: 11pt; }
+.thesis-title .by { margin-top: 14mm; font-size: 10pt; color: var(--muted); }
+.thesis-title table.authors { width: auto; margin: 3mm auto 0; border: 0; font-size: 11.5pt; }
+.thesis-title table.authors td { border: 0; padding: 1px 10px; text-align: left; }
+.thesis-title table.authors td:last-child { color: var(--muted); font-size: 10pt; }
+.thesis-title table.facts { width: 78%; margin: auto auto 0; font-size: 9.5pt; }
+.thesis-title table.facts th { width: 28%; }
+.thesis-title .place { margin-top: 8mm; font-size: 11pt; }
+
+body.thesis .front { break-after: page; }
+body.thesis .front h1 { font-size: 17pt; color: var(--accent); border-bottom: 2px solid var(--accent);
+       padding-bottom: 4px; margin: 0 0 10px; }
+body.thesis .front p { text-align: justify; hyphens: auto; }
+
+body.thesis main h1 { break-before: page; margin-top: 0 !important; font-size: 18pt; }
+body.thesis main > h1:first-of-type { break-before: auto; }
+body.thesis .part + h1 { break-before: page; }
+.part { break-before: page; break-after: page; height: 235mm; display: flex; flex-direction: column;
+       justify-content: center; align-items: center; text-align: center; }
+.part .part-label { text-transform: uppercase; letter-spacing: 0.2em; color: var(--accent); font-size: 12pt; }
+.part .part-title { font-size: 24pt; font-weight: 700; margin-top: 6mm; padding-top: 6mm;
+       border-top: 3px solid var(--accent); }
+.main-start { font-size: 1pt; color: #fff; }
+
+body.thesis ol.toc li a { display: flex; align-items: baseline; }
+body.thesis ol.toc .t { flex: 1; overflow: hidden; white-space: nowrap; }
+body.thesis ol.toc .t::after { content: " . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . ."; color: #9aa0a6; font-weight: 400; }
+body.thesis ol.toc .pg { min-width: 22px; text-align: right; padding-left: 4px; font-weight: inherit; }
+body.thesis ol.toc li.l0 { font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent);
+       margin-top: 14px; font-size: 10pt; }
+body.thesis ol.toc li.l0 a { color: var(--accent); }
+body.thesis ol.toc li.l0 .num { min-width: 60px; }
+body.report ol.toc .pg { display: none; }

@@ -5,6 +5,9 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database.base import Base, TimestampMixin
 
+# Standard für neue Werkstätten; Schlüssel und Erkennung der Leistungen: app.services.routine_services
+DEFAULT_AUTO_CONFIRM: tuple[str, ...] = ("reifenwechsel", "oelwechsel")
+
 
 class CompanySettings(TimestampMixin, Base):
     """Stammdaten des Unternehmens (genau ein Datensatz, id = 1).
@@ -28,3 +31,6 @@ class CompanySettings(TimestampMixin, Base):
     is_demo_data: Mapped[bool] = mapped_column(default=True)
     # Datensparsamkeit: Gesprächsverläufe werden standardmäßig NICHT gespeichert
     store_transcripts: Mapped[bool] = mapped_column(default=False)
+    # Routineleistungen, die die KI bei freiem Zeitfenster direkt verbindlich buchen darf (Schlüssel aus
+    # app.services.routine_services). Leere Liste = jede Buchung bestätigt ein Mitarbeiter.
+    auto_confirm_services: Mapped[list] = mapped_column(JSON, default=lambda: list(DEFAULT_AUTO_CONFIRM))

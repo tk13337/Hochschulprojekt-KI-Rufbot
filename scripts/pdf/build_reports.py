@@ -12,7 +12,13 @@ Inhalt nur an einer Stelle gepflegt wird::
 * ``cards`` – Tabellen mit mindestens so vielen Spalten werden je Zeile als Steckbrief gesetzt
 * ``skip``  – Überschriften (Anfang des Texts, mit ``;`` getrennt), deren Abschnitte ausgelassen werden
 
+Einbindungen dürfen auch andere Berichtsquellen betreffen (deren Kopfdaten werden entfernt); so
+entsteht das Gesamtdokument ``dokumentation.md`` aus den Einzelberichten.
+
 ``<!-- api-table -->`` setzt die aus dem Backend erzeugte Endpunktliste ein.
+``<!-- part: Teil I | Titel -->`` setzt eine Trennseite für einen Teil (erscheint im Inhaltsverzeichnis).
+``<!-- toc -->`` trennt im Stil ``thesis`` den Vorspann (z. B. Kurzfassung) vom Hauptteil: alles davor
+steht vor dem Inhaltsverzeichnis.
 Titelblatt-Angaben und Autorenanteile stehen in ``docs/abgabe/config.json``.
 
 Aufruf: ``python scripts/pdf/build_reports.py`` (danach ``node scripts/pdf/render_pdf.mjs``),
@@ -106,7 +112,11 @@ def include(spec: str, base: Path) -> list[str]:
     source = (base / parts[0]).resolve()
     opts = dict(p.split(":", 1) for p in parts[1:])
     opts = {k.strip(): v.strip() for k, v in opts.items()}
-    lines = source.read_text(encoding="utf-8").splitlines()
+    text = source.read_text(encoding="utf-8")
+    is_report = text.startswith("---")
+    if is_report:
+        text = front_matter(text)[1]  # eingebundene Berichtsquelle: Kopfdaten weglassen, sie hat keinen Titel
+    lines = text.splitlines()
 
     in_code = False
     headings: list[tuple[int, int, str]] = []  # (Zeile, Ebene, Text)
@@ -125,7 +135,7 @@ def include(spec: str, base: Path) -> list[str]:
         first, base_level = start[0] + 1, start[1]
         end = next((n for n, lvl, _ in headings if n > start[0] and lvl <= base_level), len(lines))
     else:
-        first, base_level = headings[0][0] + 1, 1
+        first, base_level = (0 if is_report else headings[0][0] + 1), 1
         end = len(lines)
     if "to" in opts:
         want = _strip_number(opts["to"])
@@ -221,13 +231,13 @@ def front_matter(text: str) -> tuple[dict[str, str], str]:
     return meta, body.lstrip("\n")
 
 
-def expand(body: str) -> str:
-    """Setzt Einbindungen und die Endpunktliste ein; ersetzt Checklisten-Kästchen."""
+def expand(body: str | list[str]) -> str:
+    """Setzt Einbindungen (auch verschachtelt) und die Endpunktliste ein; ersetzt Checklisten-Kästchen."""
     lines: list[str] = []
-    for line in body.splitlines():
+    for line in body.splitlines() if isinstance(body, str) else body:
         m = INCLUDE.match(line.strip())
         if m:
-            lines.extend(include(m.group(1), SRC))
+            lines.extend(expand(include(m.group(1), SRC)).splitlines())
         elif line.strip() == "<!-- api-table -->":
             lines.extend(api_table())
         else:
@@ -267,6 +277,15 @@ def render(md_text: str) -> tuple[str, list[tuple[int, str, str]], list[tuple[st
             last_heading = title
         elif tok.type == "inline":
             last_text = tok.content
+        elif tok.type == "html_block" and tok.content.startswith("<!-- part:"):
+            label, _, title = tok.content.strip()[len("<!-- part:") : -len("-->")].strip().partition("|")
+            label, title = label.strip(), title.strip()
+            anchor = f"s{len(toc) + 1}"
+            toc.append((0, label, title, anchor))
+            tok.content = (
+                f'<section class="part" id="{anchor}"><div class="part-label">{html.escape(label)}</div>'
+                f'<div class="part-title">{html.escape(title)}</div></section>\n'
+            )
         elif tok.type == "fence" and tok.info.strip() == "mermaid":
             caption = last_text if last_text.rstrip().endswith(":") else last_heading
             caption = re.sub(r"[*`_]", "", caption).rstrip(":").strip()
@@ -295,8 +314,15 @@ def page(meta: dict[str, str], config: dict, body_html: str, toc, figures) -> st
     """Setzt Titelblatt, Verzeichnisse und Inhalt zu einer HTML-Seite zusammen."""
     doc = config["documents"][meta["file"]]
     authors = ", ".join(f"{a['name']} ({a['percent']})" for a in doc["authors"])
+    thesis = meta.get("style") == "thesis"
+    front_html, marker, main_html = body_html.partition("<!-- toc -->")
+    if not marker:
+        front_html, main_html = "", body_html
+    front_ids = set(re.findall(r'id="(s\d+)"', front_html))
+    toc = [entry for entry in toc if entry[3] not in front_ids]
     toc_html = "".join(
-        f'<li class="l{lvl}"><a href="#{a}"><span class="num">{n}</span>{html.escape(t)}</a></li>'
+        f'<li class="l{lvl}"><a href="#{a}"><span class="num">{n}</span><span class="t">{html.escape(t)}</span>'
+        f'<span class="pg" data-target="{a}"></span></a></li>'
         for lvl, n, t, a in toc
     )
     fig_html = "".join(
@@ -309,9 +335,22 @@ def page(meta: dict[str, str], config: dict, body_html: str, toc, figures) -> st
         if figures
         else ""
     )
-    return f"""<!doctype html>
+    head = f"""<!doctype html>
 <html lang="de"><head><meta charset="utf-8"><title>{html.escape(meta["title"])}</title>
-<style>{css}</style></head><body>
+<style>{css}</style></head><body class="{"thesis" if thesis else "report"}">"""
+    lists = (
+        f'<section class="lists"><h2 class="plain">Inhaltsverzeichnis</h2><ol class="toc">{toc_html}</ol></section>'
+        f"{figure_list}"
+    )
+    if thesis:
+        return f"""{head}
+{thesis_titlepage(meta, config, doc)}
+<div class="front">{front_html}</div>
+{lists}
+<main><span class="main-start">MAINSTART</span>{main_html}</main>
+{MERMAID_SCRIPT}
+</body></html>"""
+    return f"""{head}
 <section class="titlepage">
   <div class="uni">{html.escape(config["university"])}<br>{html.escape(config["course"])}<br>{html.escape(config["lecturer"])}</div>
   <div class="title">
@@ -328,19 +367,45 @@ def page(meta: dict[str, str], config: dict, body_html: str, toc, figures) -> st
     <tr><th>Stand</th><td>{html.escape(config["date"])}</td></tr>
   </table>
 </section>
-<section class="lists"><h2 class="plain">Inhaltsverzeichnis</h2><ol class="toc">{toc_html}</ol></section>
-{figure_list}
-<main>{body_html}</main>
-<script type="module">
-  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
-  mermaid.initialize({{ startOnLoad: false, theme: "neutral", securityLevel: "strict",
-    flowchart: {{ useMaxWidth: false, htmlLabels: true }}, sequence: {{ useMaxWidth: false }},
-    er: {{ useMaxWidth: false }}, class: {{ useMaxWidth: false }}, state: {{ useMaxWidth: false }} }});
-  try {{ await mermaid.run({{ querySelector: ".mermaid" }}); window.__MERMAID_ERROR__ = null; }}
-  catch (e) {{ window.__MERMAID_ERROR__ = String(e && e.message || e); }}
-  window.__MERMAID_DONE__ = true;
-</script>
+{lists}
+<main>{main_html}</main>
+{MERMAID_SCRIPT}
 </body></html>"""
+
+
+MERMAID_SCRIPT = """<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+  mermaid.initialize({ startOnLoad: false, theme: "neutral", securityLevel: "strict",
+    flowchart: { useMaxWidth: false, htmlLabels: true }, sequence: { useMaxWidth: false },
+    er: { useMaxWidth: false }, class: { useMaxWidth: false }, state: { useMaxWidth: false } });
+  try { await mermaid.run({ querySelector: ".mermaid" }); window.__MERMAID_ERROR__ = null; }
+  catch (e) { window.__MERMAID_ERROR__ = String(e && e.message || e); }
+  window.__MERMAID_DONE__ = true;
+</script>"""
+
+
+def thesis_titlepage(meta: dict[str, str], config: dict, doc: dict) -> str:
+    """Titelblatt im Stil einer Abschlussarbeit."""
+    authors = "".join(
+        f"<tr><td>{html.escape(a['name'])}</td><td>Anteil {html.escape(a['percent'])}</td></tr>" for a in doc["authors"]
+    )
+    e = html.escape
+    return f"""<section class="titlepage thesis-title">
+  <div class="uni">{e(config["university"])}</div>
+  <div class="kind">{e(meta.get("kind", ""))}</div>
+  <h1 class="plain">{e(meta["title"]).replace("KI-", "KI‑")}</h1>
+  <div class="subtitle">{e(meta.get("subtitle", ""))}</div>
+  <div class="context">im Modul {e(config["course"])}</div>
+  <div class="by">vorgelegt von</div>
+  <table class="authors">{authors}</table>
+  <table class="facts">
+    <tr><th>Betreuer</th><td>{e(config["lecturer"])}</td></tr>
+    <tr><th>Projekt</th><td>{e(config["project"])}</td></tr>
+    <tr><th>Repository</th><td>{e(config["repository"])}</td></tr>
+    <tr><th>Online-Version</th><td>{e(config["online"])}</td></tr>
+  </table>
+  <div class="place">Flensburg, {e(config["date"])}</div>
+</section>"""
 
 
 def main() -> None:
@@ -355,7 +420,13 @@ def main() -> None:
         body_html, toc, figures = render(expand(body))
         target = OUT / f"{meta['file']}.html"
         target.write_text(page(meta, config, body_html, toc, figures), encoding="utf-8")
-        built.append({"html": str(target), "pdf": f"{config['file_prefix']}_{meta['file']}.pdf"})
+        built.append(
+            {
+                "html": str(target),
+                "pdf": f"{config['file_prefix']}_{meta['file']}.pdf",
+                "page_numbers": meta.get("style") == "thesis",
+            }
+        )
         print(f"{source.name}: {len(toc)} Überschriften, {len(figures)} Abbildungen → {target.relative_to(ROOT)}")
     (OUT / "manifest.json").write_text(json.dumps(built, indent=2), encoding="utf-8")
 

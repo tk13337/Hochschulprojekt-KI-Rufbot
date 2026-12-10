@@ -1,4 +1,4 @@
-﻿# Erzeugt die Abgabe-PDFs (Anforderungen, Design, Implementierung, Testen, Management, Feedback) im Ordner abgabe\.
+﻿# Erzeugt die Abgabe-PDFs (Anforderungen, Design, Implementierung, Testen, Management, Feedback) und das Gesamtdokument im Ordner abgabe\.
 # Aufruf im Repository-Ordner:  .\scripts\pdf\build_pdfs.ps1
 # Voraussetzungen: backend\.venv (Python), frontend\node_modules (Playwright), Microsoft Edge, Internet fÃ¼r Mermaid.
 $ErrorActionPreference = "Stop"

@@ -42,7 +42,7 @@ Erfüllung ist im Anhang nachgewiesen.
 
 | Kriterium (Kursbeschreibung §7.1 und §8) | Wo in diesem Dokument |
 |---|---|
-| Anforderungen so detailliert, dass Außenstehende sie verstehen und umsetzen könnten; mehr als 10–12 abstrakte User Stories | Funktionale Anforderungen: 25 User Stories mit messbaren Akzeptanzkriterien; Use-Case-Beschreibungen; Glossar |
+| Anforderungen so detailliert, dass Außenstehende sie verstehen und umsetzen könnten; mehr als 10–12 abstrakte User Stories | Funktionale Anforderungen: 27 User Stories mit messbaren Akzeptanzkriterien; Use-Case-Beschreibungen; Glossar |
 | Rationale (Warum gibt es die Anforderung?) | Feld „Rationale“ jeder User Story und jeder nichtfunktionalen Anforderung |
 | Geeignete Notation; Anforderungen testbar | Vorgehen → Notation und Dokumentationsformen; Spalte „Tests“ je Anforderung |
 | Stakeholder klar; Pre-Traceability inkl. Feedback-Herkunft | Stakeholder; Felder „SH“ und „Herkunft“ je Anforderung; Rückverfolgbarkeit |
@@ -184,7 +184,7 @@ Termin anfragen, Terminanfrage bearbeiten und Selbstbedienung über die Statusse
 
 # Funktionale Anforderungen (User Stories)
 
-Die 25 User Stories sind in drei Epics gegliedert:
+Die 27 User Stories sind in drei Epics gegliedert:
 - E1: Kundensicht im Gespräch mit der KI
 - E2: Bearbeitung im Dashboard
 - E3: Verwaltung und Auswertung
@@ -215,8 +215,9 @@ beobachtbares Verhalten.
 # Zustandsmodell der Terminanfrage
 
 Die Terminanfrage ist das zentrale Geschäftsobjekt. Ihr Lebenszyklus ist als UML-Zustandsdiagramm
-festgelegt. Das Modell setzt die Grundentscheidung um, dass die KI nie selbst einen Termin
-bestätigt (NFR-02): Der Zustand *bestaetigt* ist nur über eine Aktion von Mitarbeitenden erreichbar.
+festgelegt. Das Modell setzt die Grundentscheidung um, dass verbindliche Zusagen grundsätzlich
+Mitarbeitende geben (NFR-02). Einzige Ausnahme sind Routineleistungen, die die Werkstatt für die
+Direktbuchung freigegeben hat (US-26).
 
 <!-- include: ../requirements/PRODUCT_REQUIREMENTS.md | from: 8. Zustandsmodell Terminanfrage | level: 1 -->
 
@@ -239,9 +240,9 @@ für `frontend/`.
 
 Die Anforderungen an den KI-Rufbot sind in sechs Formen dokumentiert, die sich ergänzen:
 - Use-Case-Diagramm und Use-Case-Beschreibungen
-- 25 User Stories
+- 27 User Stories
 - 10 nichtfunktionale Anforderungen
-- 8 Gesprächsszenarien
+- 11 Gesprächsszenarien
 - ein Zustandsmodell
 
 Jede Anforderung hat eine ID, eine Begründung, Stakeholder, Herkunft und Priorität. Sie ist durch

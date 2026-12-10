@@ -108,6 +108,22 @@
           "percent": "33,3 %"
         }
       ]
+    },
+    "dokumentation": {
+      "authors": [
+        {
+          "name": "Tom",
+          "percent": "33,3 %"
+        },
+        {
+          "name": "Mohammad",
+          "percent": "33,3 %"
+        },
+        {
+          "name": "Akram",
+          "percent": "33,3 %"
+        }
+      ]
     }
   }
 }

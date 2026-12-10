@@ -30,14 +30,14 @@
 
 | Ebene | Was wird geprüft | Werkzeug | Ort | Anzahl |
 |---|---|---|---|---|
-| **Unit** (Backend) | Einzelne Regeln ohne Server: Statusautomat, Kalender-Überschneidung, Telefonnummern, Wissenssuche, Konfiguration | pytest | `backend/tests/unit/` | 80 |
+| **Unit** (Backend) | Einzelne Regeln ohne Server: Statusautomat, Kalender-Überschneidung, Telefonnummern, Wissenssuche, Routineleistungen, Konfiguration | pytest | `backend/tests/unit/` | 93 |
 | **Unit** (Frontend) | Hilfsfunktionen: API-Fehlermeldungen, Formatierung, Status-Labels, Leistungskatalog, Sprach-Fehlertexte | Vitest | `frontend/tests/unit/` | 25 |
-| **Komponente** (Backend) | REST-API mit echter (Test-)Datenbank: Endpunkte, Rechte, Validierung, Datenbankzustand | pytest + FastAPI TestClient + SQLite im Speicher | `backend/tests/component/` | 114 |
+| **Komponente** (Backend) | REST-API mit echter (Test-)Datenbank: Endpunkte, Rechte, Validierung, Datenbankzustand | pytest + FastAPI TestClient + SQLite im Speicher | `backend/tests/component/` | 115 |
 | **Komponente** (Frontend) | React-Komponenten im simulierten Browser: Dialoge, Statusseite, Sprachwidget, Webseite | Vitest + Testing Library + jsdom | `frontend/tests/component/` | 29 |
-| **Akzeptanz** (Gesprächsszenarien) | Komplette Gesprächsabläufe mit den Bot-Tools, wie sie die Sprach-KI aufruft | pytest | `backend/tests/acceptance/` | 10 |
-| **End-to-End / Akzeptanz** (Browser) | Ganze Abläufe aus Nutzersicht im echten Browser: Webseite, Dashboard, Statusseite | Playwright + Microsoft Edge | `frontend/e2e/` | 12 |
+| **Akzeptanz** (Gesprächsszenarien) | Komplette Gesprächsabläufe mit den Bot-Tools, wie sie die Sprach-KI aufruft | pytest | `backend/tests/acceptance/` | 17 |
+| **End-to-End / Akzeptanz** (Browser) | Ganze Abläufe aus Nutzersicht im echten Browser: Webseite, Dashboard, Statusseite | Playwright + Microsoft Edge | `frontend/e2e/` | 13 |
 | **Manuell** | Echte Sprachgespräche, echter E-Mail-Versand | Protokoll | `MANUAL_TEST_LOG.md` | 5 |
-| | | | **Automatisiert gesamt** | **270** |
+| | | | **Automatisiert gesamt** | **292** |
 
 Parametrisierte Tests (z. B. alle 30 Kombinationen des Statusautomaten in UT-APPT-02) zählen pytest einzeln.
 
@@ -64,7 +64,7 @@ Die Browser-Tests starten selbst ein Backend mit frischer Datenbank und zufälli
 Aufbau jeder Zeile: **ID** · **Eingabe / Ablauf** · **Erwartetes Ergebnis (Orakel)**.
 Der Code jedes Tests steht in der genannten Datei; die ID steht im Testnamen oder Docstring.
 
-### 2.1 Akzeptanztests – Gesprächsszenarien (`backend/tests/acceptance/test_call_scenarios.py`)
+### 2.1 Akzeptanztests – Gesprächsszenarien (`backend/tests/acceptance/`)
 
 | ID | Eingabe / Ablauf | Erwartetes Ergebnis |
 |---|---|---|
@@ -78,6 +78,13 @@ Der Code jedes Tests steht in der genannten Datei; die ID steht im Testnamen ode
 | AT-08 | Gewünschtes Fenster ist belegt | Fehler `slot_unavailable` mit Alternativvorschlägen |
 | AT-09 | Bot meldet „erledigt“, obwohl ein Rückruf offen ist (DEF-011) | Gespräch bleibt **offen**, Endzeit gesetzt |
 | AT-10 | Gespräch ohne gemeldetes Ende, 20 Minuten alt (DEF-010) | Wird automatisch auf **offen** gesetzt mit Hinweis „Verbindung abgebrochen“; 0 Minuten altes Gespräch bleibt **laufend** |
+| AT-11 | Reifenwechsel mit freiem Zeitfenster (`test_direct_booking.py`) | Status **bestätigt**, `confirmed=true`, Kalendereintrag bestätigt, Bestätigungsmail, Verlauf „direkt verbindlich gebucht“ |
+| AT-12 | Inspektion (nicht freigegeben); Reifenwechsel mit Notiz „Reifen verliert Luft“ | Beide nur **vorgeschlagen**, `confirmed=false` |
+| AT-13 | Admin leert die Auswahl der direkt buchbaren Leistungen, dann Ölwechsel | Nur **vorgeschlagen** |
+| AT-14 | Direkt gebuchten Reifenwechsel im selben Gespräch verlegen | Neues Fenster bestätigt, altes frei, kein zweiter Kalendereintrag |
+| AT-15 | „Ich habe einen Golf, welche Reifengröße brauche ich?“ (`test_tire_sizes.py`) | Eintrag „Reifengrößen VW Golf“ zuerst, mit Hinweis auf Fahrzeugschein |
+| AT-15b | „Was kostet ein Reifenwechsel?“ / „Wie lange dauert …?“ | Preis- bzw. Ablaufeintrag weiterhin zuerst |
+| AT-16 | Bot meldet „erledigt“ nach reiner Direktbuchung; danach zusätzliche Anfrage | Erst **erledigt**, mit offener Anfrage **offen** |
 
 ### 2.2 End-to-End-Tests im Browser (`frontend/e2e/customer-journey.spec.ts`)
 
@@ -94,7 +101,8 @@ Der Code jedes Tests steht in der genannten Datei; die ID steht im Testnamen ode
 | E2E-09 | Dashboard auf dem Handy (390 × 844) | Menü bedienbar, kein seitliches Scrollen, Zahl offener Vorgänge im Tab-Titel (DEF-018) |
 | E2E-10 | Suche (Strg+K) nach „Erika“ → Kunde → Zeitleiste → Eintrag | Kundenhistorie mit 2 Kontakten; Klick öffnet die Terminanfrage direkt (`?open=`) |
 | E2E-11 | Neuer Rückrufwunsch, während das Dashboard offen ist | Live-Hinweis „Neuer Rückrufwunsch“; „Öffnen“ zeigt den Vorgang mit Verlauf |
-| E2E-12 | Tagesplan für einen Tag mit Termin um 15:00 | Termin, offene Rückrufe; in der Druckansicht sind Menü und Knöpfe ausgeblendet |
+| E2E-12 | Tagesplan für einen Tag mit Termin um 12:00 | Termin, offene Rückrufe; in der Druckansicht sind Menü und Knöpfe ausgeblendet |
+| E2E-13 | Admin wählt in den Einstellungen „Inspektion“ statt „Reifenwechsel“ für die Direktbuchung | Standard Reifen-/Ölwechsel angehakt; nach Speichern und Neuladen bleibt die Auswahl |
 
 ### 2.3 Komponententests Backend (`backend/tests/component/`)
 
@@ -126,6 +134,7 @@ Der Code jedes Tests steht in der genannten Datei; die ID steht im Testnamen ode
 | CT-SET-02 / -03 | Admin ändert Öffnungszeiten gültig / ungültig | 200 / 422 |
 | CT-SET-04 | Status der Integrationen | Kein API-Schlüssel in der Antwort |
 | CT-SET-05 | Öffentliche Firmendaten ohne Login | 200 |
+| CT-SET-06 | Direkt buchbare Leistungen: Standard, Auswahlliste, unbekannter Schlüssel | Reifen-/Ölwechsel; 6 Wahlmöglichkeiten; 422 |
 | SEC-01 | 11 falsche Logins hintereinander | 10 × 401, dann 429 |
 | SEC-02 | Beliebige Antwort | Header `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer` |
 | USR-01 | Admin legt Mitarbeiter und Admin an | 201; beide können sich anmelden |
@@ -209,6 +218,7 @@ Der Code jedes Tests steht in der genannten Datei; die ID steht im Testnamen ode
 | UT-KB-01..20 | Umlaute, Füllwörter, Detail- und Preisfragen, inaktive Einträge | Bester Eintrag vorn; unbekanntes Thema ohne Treffer; inaktive ignoriert |
 | UT-DEPLOY-01..07 | Datenbank-URL, SQLite auf Vercel, Pool, IP hinter Proxy | psycopg-Treiber; SQLite verweigert; kein eigener Pool; erste IP aus `X-Forwarded-For` |
 | UT-ISO-01 | Lokale `.env` mit echten Schlüsseln | Tests sehen keine Schlüssel (DEF-015) |
+| UT-RTN-01..04 | Freitext-Leistungen („Räderwechsel auf Winterreifen“, „Öl wechseln“, „TÜV / HU“), freigegeben/nicht freigegeben, Problemhinweise | Erkannt; nur freigegebene Leistung ohne Problemhinweis direkt buchbar |
 | UT-SEED-01..03 | Leere / vorhandene / ungültige Admin-Adresse | Standardadresse; kein zweites Konto; Abbruch (DEF-014) |
 | UT-RL-01 | Bremse nach Ablauf des Zeitfensters (liegt in `tests/component/test_voice_session.py`) | Wieder freigegeben |
 
@@ -237,9 +247,9 @@ CI-Lauf auf GitHub Actions: Nr. 48424620596 (Commit `8a79e67`), alle drei Jobs g
 
 | Ebene | Bestanden | Fehlgeschlagen | Wo ausgeführt |
 |---|---|---|---|
-| Backend: Unit + Komponente + Akzeptanz | 204 | 0 | lokal 10.12.2026 (Windows 11, Python 3.15); GitHub Actions 09.12.2026 (Ubuntu, Python 3.13) |
+| Backend: Unit + Komponente + Akzeptanz | 225 | 0 | lokal 10.12.2026 (Windows 11, Python 3.15); GitHub Actions 09.12.2026 mit damals 204 Tests (Ubuntu, Python 3.13) |
 | Frontend: Unit + Komponente | 54 | 0 | lokal 10.12.2026; GitHub Actions 09.12.2026 (Node 22) |
-| End-to-End (Browser) | 12 | 0 | lokal (Edge) und GitHub Actions 09.12.2026 (Edge) |
+| End-to-End (Browser) | 13 | 0 | lokal 10.12.2026 (Edge); GitHub Actions 09.12.2026 mit damals 12 Tests (Edge) |
 | Lint/Format/Typen | ruff, ESLint, Prettier, TypeScript ohne Befund | – | GitHub Actions 09.12.2026 |
 
 **Testabdeckung Backend:** 94 % der Anweisungen (`pytest --cov=app`). Am niedrigsten: `app/seed.py` (51 %,
@@ -250,7 +260,8 @@ Einspielen der Testdaten), `app/database/session.py` (81 %, Pfade nur für den O
 | Datum | Backend | Frontend | Browser | Beleg |
 |---|---|---|---|---|
 | 02.12.2026 | 98 (erster Lauf: 89 bestanden, 9 fehlgeschlagen → DEF-001..004) | – | – | DEFECT_LOG, Commit `6dba968` |
-| 10.12.2026 | 204 | 54 | 12 | Läufe oben, CI |
+| 10.12.2026 (vormittags) | 204 | 54 | 12 | CI-Lauf 48424620596 |
+| 10.12.2026 (Direktbuchung, Reifengrößen) | 225 | 54 | 13 | lokale Läufe oben |
 
 ### Gefundene Fehler
 
