@@ -25,6 +25,7 @@ Zugangsdaten für das Dashboard gibt das Team auf Anfrage heraus; sie stehen nic
 - Terminanfrage mit freiem Zeitfenster aus dem Kalender, Rückrufwunsch
 - Freigegebene Routineleistungen (Standard: Reifen- und Ölwechsel) bucht die KI bei freiem Zeitfenster direkt verbindlich
 - Termin-Statusseite: Status einsehen, Termin absagen, anderen Termin wünschen
+- Heller und dunkler Modus für Webseite und Dashboard (Umschalter in der Kopfzeile; ohne Wahl gilt die Einstellung des Systems)
 - E-Mails bei Bestätigung, Absage, neuem Vorschlag und Erinnerung am Vortag (Brevo)
 
 **Für Mitarbeitende (Dashboard)**
@@ -34,7 +35,6 @@ Zugangsdaten für das Dashboard gibt das Team auf Anfrage heraus; sie stehen nic
 - Verlauf „wer hat was wann“ an jeder Terminanfrage und jedem Rückrufwunsch
 - Live-Hinweise bei neuen Anfragen (optional mit Ton und Desktop-Benachrichtigung)
 - Tagesplan zum Ausdrucken und Abhaken (Termine und Rückrufe als erledigt markieren), Statistik, CSV-Export für Excel
-- Heller und dunkler Modus (Umschalter in der Kopfzeile; ohne Wahl gilt die Einstellung des Systems)
 - Wissensbasis pflegen, Firmendaten und Öffnungszeiten, direkt buchbare Leistungen, Benutzerverwaltung (nur Admin)
 
 **Datenschutz und Sicherheit**

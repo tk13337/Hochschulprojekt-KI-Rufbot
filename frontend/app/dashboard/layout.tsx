@@ -264,7 +264,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   );
 
   return (
-    <div className="dash-theme flex min-h-screen bg-navy-50 font-ui print:block print:bg-white">
+    <div className="app-theme flex min-h-screen bg-navy-50 font-ui print:block print:bg-white">
       <aside
         className={`hidden print:hidden lg:sticky lg:top-0 lg:block lg:h-screen lg:w-80 lg:shrink-0 brand-surface ${SIDEBAR_BG}`}
       >
