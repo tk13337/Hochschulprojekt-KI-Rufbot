@@ -98,7 +98,8 @@ einem festen Schema durchgeführt und protokolliert.
 
 ## Durchgeführte Reviews
 
-<!-- include: ../testing/REVIEW_LOG.md | level: 2 -->
+⚑ Hier trägt das Team die selbst durchgeführten Reviews nach der Vorlage in den Review-Richtlinien
+ein: Datum, Gegenstand, Checkliste, Gutachter, Befunde mit Schwere und Entscheidung.
 
 # Testergebnisse
 
@@ -129,9 +130,9 @@ bei dem sie gefunden wurden.
 Die automatisierten Tests decken alle drei Ebenen ab:
 - 93 Unit-Tests im Backend und 25 im Frontend
 - 165 Komponententests (128 im Backend, 37 im Frontend)
-- 32 Akzeptanztests (17 Gesprächsszenarien und 15 Browser-Abläufe)
+- 33 Akzeptanztests (17 Gesprächsszenarien, 1 Antwortzeitmessung und 15 Browser-Abläufe)
 
-Alle 315 Tests bestehen, im Backend sind 95 % der Anweisungen abgedeckt. Die Tests laufen bei jeder
+Alle 316 Tests bestehen, im Backend sind 95 % der Anweisungen abgedeckt. Die Tests laufen bei jeder
 Änderung automatisch in GitHub Actions. Sie sind wiederholbar, weil sie mit frischer Testdatenbank,
 festen Testdaten und ohne echte externe Dienste laufen.
 

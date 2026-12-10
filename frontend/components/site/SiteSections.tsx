@@ -15,10 +15,12 @@ import { Loading } from "@/components/ui";
 import type { ServiceView } from "@/lib/services";
 import type { PublicKnowledgeEntry } from "@/lib/types";
 
+/** Zentrierter Inhaltsbereich mit einheitlicher Breite. */
 export function Container({ children, className = "" }: { children: ReactNode; className?: string }) {
   return <div className={`mx-auto max-w-6xl px-4 sm:px-8 ${className}`}>{children}</div>;
 }
 
+/** Kleine Überzeile über einer Abschnittsüberschrift. */
 export function Eyebrow({ children, light = false }: { children: ReactNode; light?: boolean }) {
   return (
     <p className={`text-xs font-bold uppercase tracking-[0.16em] ${light ? "text-bordeaux-100" : "text-bordeaux-700"}`}>
@@ -27,6 +29,7 @@ export function Eyebrow({ children, light = false }: { children: ReactNode; ligh
   );
 }
 
+/** Abschnittsüberschrift mit Überzeile und optionalem Einleitungstext. */
 export function SectionTitle({
   eyebrow,
   title,
@@ -101,6 +104,7 @@ export function HeroBackdrop() {
   );
 }
 
+/** Knopf, der das Gesprächsfenster der Sprach-KI öffnet. */
 export function CallButton({ children = "Jetzt anrufen", large = false }: { children?: ReactNode; large?: boolean }) {
   return (
     <button
@@ -115,6 +119,7 @@ export function CallButton({ children = "Jetzt anrufen", large = false }: { chil
   );
 }
 
+/** Karte einer Leistung mit Bild, Kurztext und Link zur Detailseite. */
 export function ServiceCard({ service }: { service: ServiceView }) {
   return (
     <Link
@@ -196,6 +201,7 @@ export function FaqList({ entries }: { entries: PublicKnowledgeEntry[] }) {
   );
 }
 
+/** Ladeanzeige für öffentliche Seiten. */
 export function PageLoading() {
   return (
     <div className="py-24">

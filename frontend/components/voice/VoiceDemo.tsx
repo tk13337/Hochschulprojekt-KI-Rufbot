@@ -46,6 +46,7 @@ interface VoiceDemoProps {
   onActiveChange?: (active: boolean) => void;
 }
 
+/** Startet und beendet das Gespräch mit der Sprach-KI und leitet deren Tool-Aufrufe an das Backend weiter. */
 export function VoiceDemo(props: VoiceDemoProps) {
   return (
     <ConversationProvider>

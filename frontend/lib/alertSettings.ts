@@ -14,6 +14,7 @@ const listeners = new Set<() => void>();
 let cache: AlertSettings | null = null;
 let cacheRaw: string | null = null;
 
+/** Liest die gespeicherten Einstellungen (mit Zwischenspeicher, damit React stabile Werte bekommt). */
 export function getAlertSettings(): AlertSettings {
   if (typeof window === "undefined") return DEFAULTS;
   const raw = window.localStorage.getItem(KEY);
@@ -30,13 +31,16 @@ export function getAlertSettings(): AlertSettings {
   return cache;
 }
 
+/** Standardwerte beim Rendern auf dem Server. */
 export const getServerAlertSettings = () => DEFAULTS;
 
+/** Speichert neue Einstellungen und benachrichtigt alle Abonnenten. */
 export function setAlertSettings(next: AlertSettings): void {
   window.localStorage.setItem(KEY, JSON.stringify(next));
   listeners.forEach((l) => l());
 }
 
+/** Meldet Änderungen der Einstellungen; gibt eine Abmeldefunktion zurück. */
 export function subscribeAlertSettings(listener: () => void): () => void {
   listeners.add(listener);
   return () => listeners.delete(listener);

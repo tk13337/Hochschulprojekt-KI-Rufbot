@@ -20,6 +20,7 @@ import type { Appointment, CalendarEvent, Callback } from "@/lib/types";
 // Alles mit Zeitfenster außer Absagen (auch „offen“: Bot-Anfragen reservieren ihr Wunschfenster direkt)
 const SHOWN_STATUSES = new Set(["offen", "vorgeschlagen", "bestaetigt", "erledigt"]);
 
+/** Seite „Tagesplan“ für den gewählten Tag, druckbar. */
 export default function DailyPlanPage() {
   return (
     <Suspense fallback={<Loading text="Tagesplan wird geladen …" />}>

@@ -93,6 +93,7 @@ function Delta({ current, previous, days }: { current: number; previous: number;
   );
 }
 
+/** Seite „Statistik“ mit wählbarem Zeitraum (7, 30 oder 90 Tage). */
 export default function StatisticsPage() {
   const [days, setDays] = useState<(typeof RANGES)[number]>(30);
   const { data, loading, error } = useApi<DashboardAnalytics>(`/api/dashboard/analytics?days=${days}`);

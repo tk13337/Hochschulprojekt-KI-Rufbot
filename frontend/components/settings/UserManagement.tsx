@@ -21,6 +21,7 @@ import type { User, UserRole } from "@/lib/types";
 const ROLE_LABELS: Record<UserRole, string> = { admin: "Administrator", staff: "Mitarbeiter" };
 const MIN_PASSWORD = 10;
 
+/** Fehlermeldung für die Anzeige: Text des Backends oder ein allgemeiner Hinweis. */
 export function message(err: unknown): string {
   return err instanceof ApiError ? err.message : "Unerwarteter Fehler.";
 }
@@ -32,6 +33,7 @@ export function checkPassword(password: string, repeat: string): string | null {
   return null;
 }
 
+/** Eingabefelder für Passwort und Wiederholung. */
 export function PasswordFields({
   password,
   repeat,
@@ -222,6 +224,7 @@ function ResetPasswordDialog({ user, onClose, onDone }: { user: User; onClose: (
   );
 }
 
+/** Benutzerverwaltung für Admins: Konten anlegen, Rolle ändern, Passwort zurücksetzen, löschen (US-20). */
 export function UserManagement({ currentUserId }: { currentUserId: number }) {
   const users = useApi<User[]>("/api/users");
   const [creating, setCreating] = useState(false);

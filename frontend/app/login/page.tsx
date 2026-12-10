@@ -14,6 +14,7 @@ import { Alert, Button, Field, inputClass } from "@/components/ui";
 import { ApiError, apiFetch, setToken } from "@/lib/api";
 import type { TokenResponse } from "@/lib/types";
 
+/** Anmeldeformular; zeigt Fehlermeldungen des Backends verständlich an. */
 export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");

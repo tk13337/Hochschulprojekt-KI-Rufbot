@@ -49,6 +49,7 @@ export function useSite(): SiteData | null {
   return useContext(SiteContext);
 }
 
+/** Rahmen der Webseite: lädt die Firmendaten und zeigt Kopf- und Fußzeile. */
 export function SiteShell({ children }: { children: ReactNode }) {
   const company = useApi<PublicCompany>("/api/public/company");
   const knowledge = useApi<PublicKnowledgeEntry[]>("/api/public/knowledge");
@@ -86,6 +87,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
   );
 }
 
+/** Logo der Werkstatt mit Firmennamen. */
 export function Logo({ name, light = false }: { name: string; light?: boolean }) {
   return (
     <span className="flex items-center gap-2.5">
@@ -114,6 +116,7 @@ function isActive(pathname: string | null, href: string): boolean {
   return pathname === href || Boolean(pathname?.startsWith(`${href}/`));
 }
 
+/** Kopfzeile der Webseite mit Navigation, Menü fürs Handy und Login. */
 export function SiteHeader({ name }: { name: string }) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -211,6 +214,7 @@ export function SiteHeader({ name }: { name: string }) {
   );
 }
 
+/** Tabelle der Öffnungszeiten je Wochentag. */
 export function OpeningHoursTable({ hours, dark = false }: { hours: PublicCompany["opening_hours"]; dark?: boolean }) {
   return (
     <table className="w-full text-sm">

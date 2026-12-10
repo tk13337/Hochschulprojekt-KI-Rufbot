@@ -19,6 +19,7 @@ export function hitHref(kind: SearchHitKind, id: number): string {
   return `${PAGES[kind]}?open=${id}`;
 }
 
+/** Link zur Kundenhistorie einer Telefonnummer. */
 export function customerHref(phone: string): string {
   return `/dashboard/kunde?phone=${encodeURIComponent(phone)}`;
 }

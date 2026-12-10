@@ -35,6 +35,7 @@ import { formatDate, formatDateTime, formatSlot, formatTime, truncate } from "@/
 import { CATEGORY_LABELS, CHANNEL_LABELS, CONVERSATION_STATUS } from "@/lib/labels";
 import type { Conversation, ConversationCategory, ConversationListItem, ConversationStatus } from "@/lib/types";
 
+/** Seite „Gespräche“ (Aufbau siehe Kopfkommentar). */
 export default function ConversationsPage() {
   const [category, setCategory] = useState("");
   const [status, setStatus] = useState("");

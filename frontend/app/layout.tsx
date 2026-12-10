@@ -19,6 +19,7 @@ export const metadata: Metadata = {
   description: "KI-Telefonassistent für mittelständische Unternehmen",
 };
 
+/** HTML-Grundgerüst; setzt das Farbschema vor dem ersten Zeichnen, damit der Dunkelmodus nicht flackert. */
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // suppressHydrationWarning: das Skript setzt data-theme vor React (Hell-/Dunkelmodus, siehe lib/theme.ts)

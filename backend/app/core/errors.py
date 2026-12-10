@@ -7,6 +7,7 @@ class DomainError(Exception):
     status_code = 400
 
     def __init__(self, message: str):
+        """Speichert die deutsche Meldung, die der Fehler-Handler als ``detail`` an das Frontend gibt."""
         super().__init__(message)
         self.message = message
 

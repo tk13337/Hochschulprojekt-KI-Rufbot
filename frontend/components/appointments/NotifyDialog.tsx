@@ -18,6 +18,7 @@ const ACTION_LABELS: Partial<Record<AppointmentStatus, string>> = {
   abgelehnt: "Anfrage ablehnen",
 };
 
+/** Dialog vor einem Statuswechsel: zeigt die E-Mail an den Kunden und fragt, ob sie verschickt wird. */
 export function NotifyDialog({
   appointmentId,
   target,

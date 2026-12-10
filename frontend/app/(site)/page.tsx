@@ -4,6 +4,7 @@
 
 import { HomePage } from "@/components/site/HomePage";
 
+/** Startseite der Firmen-Webseite. */
 export default function Page() {
   return <HomePage />;
 }

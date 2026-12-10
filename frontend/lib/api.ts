@@ -13,20 +13,24 @@ export const API_BASE = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:80
 const TOKEN_KEY = "rufbot_token";
 export const LOGOUT_EVENT = "rufbot:logout";
 
+/** Anmelde-Token aus dem Browser-Speicher (null auf dem Server oder ohne Anmeldung). */
 export function getToken(): string | null {
   if (typeof window === "undefined") return null;
   return window.localStorage.getItem(TOKEN_KEY);
 }
 
+/** Speichert das Anmelde-Token nach dem Login. */
 export function setToken(token: string): void {
   window.localStorage.setItem(TOKEN_KEY, token);
 }
 
+/** Löscht das Anmelde-Token (Abmelden). */
 export function clearToken(): void {
   if (typeof window === "undefined") return;
   window.localStorage.removeItem(TOKEN_KEY);
 }
 
+/** Fehler eines API-Aufrufs mit HTTP-Status und deutscher Meldung für die Anzeige. */
 export class ApiError extends Error {
   constructor(
     public readonly status: number,
@@ -81,6 +85,7 @@ type ApiOptions = Omit<RequestInit, "body"> & {
   token?: string | null;
 };
 
+/** Ruft die REST-API auf. Setzt das Anmelde-Token, wandelt Fehler in `ApiError` um und meldet bei abgelaufener Anmeldung (401) ab. */
 export async function apiFetch<T>(path: string, options: ApiOptions = {}): Promise<T> {
   const { body, token, ...init } = options;
   const headers = new Headers(init.headers);
@@ -112,11 +117,17 @@ export async function apiFetch<T>(path: string, options: ApiOptions = {}): Promi
   return data as T;
 }
 
+/** Kurzformen von `apiFetch` für die HTTP-Methoden. */
 export const api = {
+  /** Lädt Daten (GET). */
   get: <T>(path: string) => apiFetch<T>(path),
+  /** Legt an oder löst eine Aktion aus (POST). */
   post: <T>(path: string, body?: unknown) => apiFetch<T>(path, { method: "POST", body: body ?? {} }),
+  /** Ändert einzelne Felder (PATCH). */
   patch: <T>(path: string, body: unknown) => apiFetch<T>(path, { method: "PATCH", body }),
+  /** Ersetzt einen Datensatz vollständig (PUT). */
   put: <T>(path: string, body: unknown) => apiFetch<T>(path, { method: "PUT", body }),
+  /** Löscht (DELETE). */
   del: (path: string) => apiFetch<void>(path, { method: "DELETE" }),
 };
 

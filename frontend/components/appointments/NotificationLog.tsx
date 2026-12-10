@@ -21,6 +21,7 @@ const EVENTS: Record<NotificationEvent, string> = {
   termin_erinnerung: "Erinnerung am Vortag",
 };
 
+/** Liste der an den Kunden verschickten Benachrichtigungen mit Ergebnis. */
 export function NotificationLog({ items }: { items: AppointmentNotification[] }) {
   return (
     <div className="rounded-lg border border-navy-100 p-4">

@@ -14,6 +14,7 @@ import { ApiError, api, query } from "@/lib/api";
 import { KNOWLEDGE_CATEGORY_LABELS } from "@/lib/labels";
 import type { KnowledgeCategory, KnowledgeEntry, KnowledgeHit } from "@/lib/types";
 
+/** Seite „Wissensbasis“ (Aufbau siehe Kopfkommentar). */
 export default function KnowledgePage() {
   const [q, setQ] = useState("");
   const [category, setCategory] = useState("");

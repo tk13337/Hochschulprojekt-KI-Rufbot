@@ -52,8 +52,8 @@ Pfade sind relativ zum Repository. `be/` = `backend/app/`, `fe/` = `frontend/`.
 | NFR-08 Wartbarkeit | SH-5/6 | – | ruff-Konfiguration `backend/pyproject.toml` | ESLint, Prettier | CI-Workflow |
 | NFR-09 Austauschbarkeit | SH-6 | Provider | `get_voice_provider`, `get_email_provider` | – | CT-VOICE-01, CT-NOTIF-07 |
 
-**Abdeckung:** Alle 33 User Stories und 9 von 10 NFR sind durch mindestens einen automatisierten Test
-abgesichert. NFR-10 (Antwortzeit) ist noch nicht gemessen ⚑.
+**Abdeckung:** Alle 33 User Stories und alle 10 NFR sind durch mindestens einen automatisierten Test
+abgesichert. NFR-10 (Antwortzeit) misst PERF-01.
 
 ## 2. Vorgaben des Professors → Nachweis
 

@@ -269,6 +269,7 @@ const SCENES: Record<IllustrationKind, () => ReactNode> = {
   ),
 };
 
+/** Zeichnung passend zur Art der Leistung; `label` dient als Alternativtext. */
 export function ServiceIllustration({
   kind,
   label,

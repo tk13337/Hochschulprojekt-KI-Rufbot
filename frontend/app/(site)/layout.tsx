@@ -13,6 +13,7 @@ export const metadata: Metadata = {
     "Freie Kfz-Meisterwerkstatt in Flensburg: Leistungen, Preise, Öffnungszeiten und ein KI-Telefonassistent rund um die Uhr.",
 };
 
+/** Rahmen aller öffentlichen Seiten: Kopfzeile, Fußzeile und Knopf zum Gespräch mit der Sprach-KI. */
 export default function SiteLayout({ children }: { children: ReactNode }) {
   return <SiteShell>{children}</SiteShell>;
 }

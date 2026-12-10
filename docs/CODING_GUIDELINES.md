@@ -15,7 +15,7 @@ Ein Push mit Verstößen wird dort rot markiert.
 |---|---|---|---|
 | Python – Lint | ruff | `backend/ruff.toml` | `.\.venv\Scripts\ruff check .` |
 | Python – Format | ruff format | `backend/ruff.toml` | `.\.venv\Scripts\ruff format --check .` |
-| TypeScript – Lint | ESLint (Next.js-Regeln, React-Hooks) | `frontend/eslint.config.mjs` | `npm run lint` |
+| TypeScript – Lint | ESLint (Next.js-Regeln, React-Hooks, Kommentarpflicht über `eslint-plugin-jsdoc`) | `frontend/eslint.config.mjs` | `npm run lint` |
 | TypeScript – Typen | TypeScript `strict` | `frontend/tsconfig.json` | `npm run typecheck` |
 | TypeScript – Format | Prettier | `frontend/.prettierrc.json` | `npm run format:check` |
 
@@ -72,7 +72,8 @@ api/routes/  →  services/  →  models/ (Datenbank)
 - **Jede öffentliche Klasse und Funktion** hat einen Docstring: Was tut sie, was kommt zurück,
   welche Fehler können auftreten? Ein Satz genügt, wenn der Name schon viel sagt.
 - Kommentare erklären das **Warum**, nicht das Was.
-- Durchsetzung: ruff-Regeln `D100`, `D101`, `D103` für `app/` (Tests und Migrationen ausgenommen).
+- Durchsetzung: ruff-Regeln `D100`, `D101`, `D102`, `D103`, `D107` (Module, Klassen, Methoden, Funktionen,
+  Konstruktoren) für `app/`; Tests und Migrationen sind ausgenommen.
 
 Beispiel:
 
@@ -90,9 +91,14 @@ def get_callback(db: Session, callback_id: int) -> CallbackRequest:
 | `B` | typische Fehlerquellen (z. B. veränderliche Standardwerte) | echte Bugs |
 | `UP` | veraltete Schreibweisen | einheitlich modernes Python 3.12 |
 | `N` | Verstöße gegen Namenskonventionen | Lesbarkeit |
-| `D100`–`D103` | fehlende Docstrings | PR-13 |
+| `D100`–`D103`, `D107` | fehlende Docstrings | PR-13 |
+| `SIM`, `C4` | unnötig umständlicher Code (verschachtelte `if`, überflüssige Comprehensions) | kürzer und leichter zu lesen |
+| `C90` | Funktionen mit mehr als 12 Verzweigungen (zyklomatische Komplexität nach McCabe) | lange Funktionen werden in benannte Teilschritte zerlegt |
 
-Bewusste Ausnahme: `B008` (FastAPI-`Depends` in Standardwerten ist so vorgesehen).
+Bewusste Ausnahmen: `B008` (FastAPI-`Depends` in Standardwerten ist so vorgesehen) und `SIM905` (die
+Stoppwortliste der Wissenssuche bleibt als mehrzeiliger Text lesbarer). Die Komplexitätsgrenze liegt bei
+12 statt dem üblichen Wert 10: Zwei Prüffunktionen für Eingaben (Telefonnummer, Terminanfrage) sind eine
+lineare Folge einzelner Prüfungen und blieben in Teilfunktionen schlechter lesbar.
 
 ## 4. Frontend (TypeScript, Next.js, React)
 
@@ -106,7 +112,7 @@ Bewusste Ausnahme: `B008` (FastAPI-`Depends` in Standardwerten ist so vorgesehen
 | **Komponenten in `PascalCase`, Hooks mit `use…`, Dateien wie die Komponente** | Konvention von React; Voraussetzung für die Hooks-Regeln von ESLint. |
 | **Farben nur über Design-Tokens** (`navy-*`, `bordeaux-*`, `chart-*`, `status-*` in `globals.css`) | Einheitliche Gestaltung; Änderungen an einer Stelle. |
 | **Barrierefreiheit:** Beschriftungen für Eingaben (`<label>`/`aria-label`), Buttons mit Text oder `aria-label`, Status nie nur über Farbe | Bedienbar mit Tastatur und Screenreader; die Browser-Tests suchen Elemente über diese Namen. |
-| **Datei- und Komponentenkommentar** `/** … */` am Anfang, wenn die Aufgabe nicht schon aus dem Namen hervorgeht | PR-13; erleichtert neuen Teammitgliedern den Einstieg. |
+| **Dateikommentar** `/** … */` am Anfang und **ein Kommentar an jeder exportierten Funktion, Komponente und Klasse** (Ausnahme: Symbole in `components/ui/icons.tsx`) | PR-13; erleichtert neuen Teammitgliedern den Einstieg. Geprüft durch ESLint (`jsdoc/require-jsdoc`). |
 
 ## 5. Git
 

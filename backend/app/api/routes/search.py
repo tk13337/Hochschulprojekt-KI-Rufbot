@@ -22,7 +22,7 @@ def customer(db: DbSession, _: CurrentUser, phone: str = Query(min_length=3, max
     try:
         history = search_service.customer_history(db, phone)
     except InvalidPhoneNumberError as exc:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)) from None
+        raise HTTPException(422, detail=str(exc)) from None
     if history is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Zu dieser Telefonnummer gibt es keine Kontakte.")
     return history

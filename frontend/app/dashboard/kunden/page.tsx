@@ -107,6 +107,7 @@ function Counts({ c }: { c: CustomerSummary }) {
   );
 }
 
+/** Seite „Kunden“ (Aufbau siehe Kopfkommentar). */
 export default function CustomersPage() {
   const router = useRouter();
   const [filter, setFilter] = useState<CustomerFilter>("alle");

@@ -9,6 +9,7 @@ import { OpeningHoursTable, useSite } from "@/components/site/SiteShell";
 import { StatusCheck } from "@/components/site/StatusCheck";
 import { unassignedEntries } from "@/lib/services";
 
+/** Inhalt der Kontaktseite. */
 export function ContactPage() {
   const site = useSite();
   return (
@@ -73,6 +74,7 @@ export function ContactPage() {
   );
 }
 
+/** Inhalt der FAQ-Seite aus der Wissensbasis. */
 export function FaqPage() {
   const site = useSite();
   return (
@@ -118,6 +120,7 @@ const PROCESS = [
   { icon: IconCheck, title: "Bestätigung", text: "Der Termin wird verbindlich bestätigt – auf Wunsch per E-Mail." },
 ];
 
+/** Inhalt der Termin-Statusseite mit Abfrageformular. */
 export function TerminPage() {
   return (
     <>

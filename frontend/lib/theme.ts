@@ -15,6 +15,7 @@ export const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("${
 
 const listeners = new Set<() => void>();
 
+/** Aktuelles Farbschema aus der Seite. */
 export function getTheme(): Theme {
   return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
 }
@@ -24,6 +25,7 @@ export function getServerTheme(): Theme | null {
   return null;
 }
 
+/** Setzt das Farbschema, speichert es und benachrichtigt die Abonnenten. */
 export function setTheme(theme: Theme): void {
   document.documentElement.setAttribute("data-theme", theme);
   try {
@@ -34,6 +36,7 @@ export function setTheme(theme: Theme): void {
   listeners.forEach((l) => l());
 }
 
+/** Meldet Änderungen des Farbschemas; gibt eine Abmeldefunktion zurück. */
 export function subscribeTheme(listener: () => void): () => void {
   listeners.add(listener);
   return () => listeners.delete(listener);

@@ -27,6 +27,7 @@ const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
   ghost: "text-navy-800 hover:bg-navy-100 disabled:opacity-50",
 };
 
+/** Einheitlicher Knopf in den Varianten des Designs. */
 export function Button({
   variant = "primary",
   size = "md",
@@ -51,6 +52,7 @@ export function Button({
 
 // --- Card / Header ------------------------------------------------------------
 
+/** Weißer Kasten mit Rahmen, optional mit Überschrift. */
 export function Card({
   children,
   className,
@@ -80,6 +82,7 @@ export function Card({
   );
 }
 
+/** Seitenkopf mit Titel, Beschreibung und Aktionen. */
 export function PageHeader({
   title,
   description,
@@ -117,6 +120,7 @@ const BADGE_TONES: Record<Tone, string> = {
   accent: "brand-surface bg-bordeaux-700 text-white ring-bordeaux-800",
 };
 
+/** Kleines farbiges Etikett, z. B. für einen Status. */
 export function Badge({ tone = "neutral", children }: { tone?: Tone; children: ReactNode }) {
   return (
     <span
@@ -132,6 +136,7 @@ export function Badge({ tone = "neutral", children }: { tone?: Tone; children: R
 
 // --- Alerts / States ----------------------------------------------------------
 
+/** Hinweisbox für Fehler, Warnungen oder Erfolgsmeldungen. */
 export function Alert({
   tone = "danger",
   children,
@@ -158,6 +163,7 @@ export function Alert({
   );
 }
 
+/** Ladeanzeige mit Text. */
 export function Loading({ text = "Wird geladen …" }: { text?: string }) {
   return (
     <p className="flex items-center justify-center gap-3 py-8 text-sm text-navy-700">
@@ -170,6 +176,7 @@ export function Loading({ text = "Wird geladen …" }: { text?: string }) {
   );
 }
 
+/** Hinweis, wenn eine Liste leer ist. */
 export function EmptyState({ children }: { children: ReactNode }) {
   return (
     <div className="flex flex-col items-center gap-3 py-10 text-center text-sm text-navy-700">
@@ -200,6 +207,7 @@ export function EmptyState({ children }: { children: ReactNode }) {
 export const inputClass =
   "w-full rounded-xl border border-navy-100 bg-white px-3.5 py-2.5 text-sm text-navy-950 shadow-sm shadow-navy-900/[0.02] placeholder:text-slate-400 transition focus:border-navy-700 focus:outline-none focus:ring-4 focus:ring-navy-700/10 disabled:bg-navy-50";
 
+/** Formularfeld mit Beschriftung und optionalem Hinweistext. */
 export function Field({
   label,
   hint,
@@ -224,6 +232,7 @@ export function Field({
 
 // --- Modal --------------------------------------------------------------------
 
+/** Dialogfenster mit Titel; schließt mit Escape oder dem Schließen-Knopf. */
 export function Modal({
   title,
   onClose,
@@ -281,6 +290,7 @@ export function Modal({
 
 // --- Tabelle ------------------------------------------------------------------
 
+/** Tabelle mit Kopfzeile; die Zeilen kommen als `children`. */
 export function Table({ head, children }: { head: string[]; children: ReactNode }) {
   return (
     <div className="-mx-6 overflow-x-auto">
@@ -306,6 +316,7 @@ export function Table({ head, children }: { head: string[]; children: ReactNode 
   );
 }
 
+/** Zeile „Bezeichnung – Wert“ in Detailansichten. */
 export function DetailRow({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="grid grid-cols-3 gap-3 py-1.5 text-sm">

@@ -55,6 +55,7 @@ function useSettings(): AlertSettings {
   return useSyncExternalStore(subscribeAlertSettings, getAlertSettings, getServerAlertSettings);
 }
 
+/** Verwaltet die Live-Hinweise: `handle` prüft neue Aktivitäten, `toasts` sind die sichtbaren Hinweise, `dismiss` schließt einen. */
 export function useLiveAlerts() {
   const seen = useRef<Set<string> | null>(null);
   const [toasts, setToasts] = useState<Toast[]>([]);

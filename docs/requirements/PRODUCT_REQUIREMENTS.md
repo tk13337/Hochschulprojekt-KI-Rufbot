@@ -202,7 +202,7 @@ Priorität nach MoSCoW: **M** = Muss, **S** = Soll, **K** = Kann. „Tests“ ve
 | NFR-07 | Verfügbarkeit / Kosten | Online-Betrieb ohne laufende Kosten (Free-Tarife von Vercel, Neon, Brevo); ohne Zugangsdaten läuft alles im Demo-Modus. | Studentisches Projekt ohne Budget | SH-6 | DEPLOYMENT.md, CT-VOICE-03 |
 | NFR-08 | Wartbarkeit | Schichtenarchitektur, Docstrings, erzwungene Coding-Standards, automatische Tests bei jedem Push. | Weiterentwicklung durch mehrere Personen | SH-5, SH-6 | CODING_GUIDELINES.md, CI |
 | NFR-09 | Austauschbarkeit | Sprach-KI und E-Mail-Dienst hinter Schnittstellen; Wechsel per Konfiguration. | Kein Anbieter-Lock-in, Tests ohne echte Dienste | SH-6 | UT-VOICE-01, CT-NOTIF-07 |
-| NFR-10 | Antwortzeit | Tool-Aufrufe der KI antworten in unter 1 s (lokal gemessen in den Akzeptanztests); Listen laden ohne spürbare Verzögerung. | Gesprächspausen wirken unnatürlich | SH-3 | Akzeptanztests laufen < 1 s je Tool-Aufruf ⚑ (Messung online durch Team) |
+| NFR-10 | Antwortzeit | Jeder Tool-Aufruf der KI wird vom Backend in unter 1 s beantwortet; Listen laden ohne spürbare Verzögerung. | Gesprächspausen wirken unnatürlich | SH-3 | PERF-01 (alle 6 Tools in einem Gespräch, gemessen höchstens 29 ms je Aufruf) |
 
 ---
 

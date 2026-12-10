@@ -12,6 +12,7 @@ Agent sie dem Anrufer erklären und nachfragen kann.
 """
 
 from collections.abc import Callable
+from contextlib import suppress
 from datetime import date, datetime, timedelta
 from typing import Any
 
@@ -435,10 +436,8 @@ def save_conversation_summary(
     if caller_name:
         conv.caller_name = caller_name[:120]
     if caller_phone:
-        try:
+        with suppress(InvalidPhoneNumberError):  # unvollständige Nummer wird nicht übernommen
             conv.caller_phone = normalize_phone(caller_phone)
-        except InvalidPhoneNumberError:
-            pass  # unvollständige Nummer wird nicht übernommen
     # Fachregel: Solange aus dem Gespräch Terminanfragen oder Rückrufwünsche entstanden sind, muss ein
     # Mitarbeiter tätig werden -> "erledigt" darf der Bot dann nicht setzen (siehe DEF-011). Direkt
     # verbindlich gebuchte Routinetermine brauchen keinen Mitarbeiter mehr.
@@ -495,7 +494,7 @@ def execute_tool(db: Session, conversation_id: int, name: str, arguments: dict[s
     handler = TOOL_HANDLERS.get(name)
     if handler is None:
         return _fail("unknown_tool", f"Unbekanntes Werkzeug: {name}")
-    allowed = {p for p in _definition(name)["parameters"]["properties"]}
+    allowed = set(_definition(name)["parameters"]["properties"])
     clean_args = {k: v for k, v in (arguments or {}).items() if k in allowed and v not in (None, "")}
     try:
         result = handler(db, conversation_id, **clean_args)

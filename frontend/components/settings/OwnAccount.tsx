@@ -14,6 +14,7 @@ import type { User } from "@/lib/types";
 
 const EMPTY = { current: "", password: "", repeat: "" };
 
+/** Eigenes Konto: Anzeige der Rolle und Ändern des eigenen Passworts (US-21). */
 export function OwnAccount({ user }: { user: User }) {
   const [form, setForm] = useState(EMPTY);
   const [error, setError] = useState<string | null>(null);
