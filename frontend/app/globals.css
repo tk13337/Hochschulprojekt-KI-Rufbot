@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* dark:-Varianten richten sich nach dem gewählten Modus (data-theme), nicht nur nach dem System */
+@custom-variant dark (&:where([data-theme="dark"] .dash-theme, [data-theme="dark"] .dash-theme *));
+
 /* Farbwelt aus der Projektpräsentation: Dunkelblau, Weiß, dezentes Bordeauxrot */
 @theme {
   --color-navy-950: #06111f;
@@ -79,4 +82,74 @@ body {
   /* Inter-Varianten: einstöckiges a, offene Ziffern – wirkt ruhiger und moderner */
   font-feature-settings: "cv11", "ss01", "ss03";
   letter-spacing: -0.005em;
+}
+
+/*
+ * Dunkelmodus des Mitarbeiterbereichs (ADR-14).
+ * Tailwind liest jede Farbe aus einer CSS-Variablen. Im Bereich `.dash-theme` werden diese Variablen
+ * bei data-theme="dark" umgedeutet: Flächen (white, navy-50/100) werden dunkel, Schrift (navy-700…950)
+ * hell. So braucht keine Komponente eigene dark:-Klassen. Nur beim Bildschirm – gedruckt wird immer hell.
+ * `.brand-surface` markiert Flächen, die schon im hellen Modus dunkel sind (Primär-Button, Begrüßungs-
+ * kasten, Tooltip): dort bleibt Weiß weiß, und das Blau wird etwas heller, damit es sich vom Grund abhebt.
+ */
+@media screen {
+  [data-theme="dark"] .dash-theme {
+    color-scheme: dark;
+    /* Text ohne eigene Farbklasse erbt sonst die (dunkle) Schrift von <body> */
+    color: var(--color-navy-950);
+    --color-white: #131f31;
+    --color-navy-50: #0a1322;
+    --color-navy-100: #2a3b54;
+    --color-navy-700: #a6b5ca;
+    --color-navy-800: #cfd9e6;
+    --color-navy-900: #e4eaf3;
+    --color-navy-950: #f1f5fa;
+
+    --color-bordeaux-50: #2b141b;
+    --color-bordeaux-100: #55222d;
+    --color-bordeaux-600: #d0596a;
+    --color-bordeaux-700: #ec8b97;
+    --color-bordeaux-800: #f4b3bc;
+
+    --color-emerald-50: #0c2a1d;
+    --color-emerald-200: #1f5b3f;
+    --color-emerald-700: #6fd9a4;
+    --color-emerald-800: #98e6bf;
+    --color-amber-50: #2c2109;
+    --color-amber-200: #6a5113;
+    --color-amber-700: #f2c560;
+    --color-amber-800: #f6d384;
+    --color-amber-900: #f9e1ab;
+    --color-slate-100: #1f2b3c;
+    --color-slate-200: #34445a;
+    --color-slate-400: #7f8da2;
+    --color-slate-500: #9aa7b9;
+    --color-slate-700: #cbd5e1;
+
+    --color-chart-100: #18375f;
+    --color-chart-700: #94c1f3;
+  }
+
+  [data-theme="dark"] .dash-theme .brand-surface {
+    --color-white: #ffffff;
+    --color-navy-100: #d5deeb;
+    --color-navy-700: #3b5f95;
+    --color-navy-800: #335a92;
+    --color-navy-900: #284b80;
+    --color-navy-950: #1d3a66;
+    --color-bordeaux-50: #fbf1f2;
+    --color-bordeaux-600: #a3323f;
+    --color-bordeaux-700: #8e2a37;
+    --color-bordeaux-800: #5e1520;
+  }
+
+  /* Schatten in Navy würden auf dunklem Grund hell leuchten – dort schlicht schwarz */
+  [data-theme="dark"] .dash-theme [class*="shadow-navy-"] {
+    --tw-shadow-color: rgb(0 0 0 / 0.35);
+  }
+
+  /* Hintergrund beim Über-Scrollen passend zum Dashboard */
+  html[data-theme="dark"]:has(.dash-theme) {
+    background: #0a1322;
+  }
 }

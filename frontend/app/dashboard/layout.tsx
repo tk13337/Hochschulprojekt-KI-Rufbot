@@ -7,6 +7,7 @@ import { type ComponentType, type ReactNode, type SVGProps, useEffect, useState,
 import { Brand } from "@/components/layout/Brand";
 import { AlertBell, LiveToasts, useLiveAlerts } from "@/components/live/LiveAlerts";
 import { GlobalSearch } from "@/components/search/GlobalSearch";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import {
   IconBook,
   IconCalendar,
@@ -263,9 +264,9 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   );
 
   return (
-    <div className="flex min-h-screen bg-navy-50 font-ui print:block print:bg-white">
+    <div className="dash-theme flex min-h-screen bg-navy-50 font-ui print:block print:bg-white">
       <aside
-        className={`hidden print:hidden lg:sticky lg:top-0 lg:block lg:h-screen lg:w-80 lg:shrink-0 ${SIDEBAR_BG}`}
+        className={`hidden print:hidden lg:sticky lg:top-0 lg:block lg:h-screen lg:w-80 lg:shrink-0 brand-surface ${SIDEBAR_BG}`}
       >
         {sidebar}
       </aside>
@@ -274,11 +275,13 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         <div className="fixed inset-0 z-50 lg:hidden">
           <button
             type="button"
-            className="absolute inset-0 bg-navy-950/60 backdrop-blur-sm"
+            className="absolute inset-0 bg-[#06111f]/60 backdrop-blur-sm"
             aria-label="Menü schließen"
             onClick={() => setMenuOpen(false)}
           />
-          <aside className={`absolute inset-y-0 left-0 w-80 max-w-[85vw] shadow-2xl ${SIDEBAR_BG}`}>{sidebar}</aside>
+          <aside className={`absolute inset-y-0 left-0 w-80 max-w-[85vw] shadow-2xl brand-surface ${SIDEBAR_BG}`}>
+            {sidebar}
+          </aside>
         </div>
       )}
 
@@ -302,6 +305,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
           <div className="flex flex-1 justify-center">
             <GlobalSearch />
           </div>
+          <ThemeToggle />
           <AlertBell />
           <p className="hidden shrink-0 text-sm text-navy-700 2xl:block">{today}</p>
         </header>

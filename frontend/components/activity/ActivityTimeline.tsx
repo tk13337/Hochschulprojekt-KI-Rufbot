@@ -56,7 +56,7 @@ export function ActivityTimeline({
               <span
                 title={e.actor}
                 className={`relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ring-4 ring-white ${
-                  ACTOR_STYLE[e.actor] ?? "bg-navy-700 text-white"
+                  ACTOR_STYLE[e.actor] ?? "brand-surface bg-navy-700 text-white"
                 }`}
               >
                 {initials(e.actor)}

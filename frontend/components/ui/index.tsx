@@ -17,11 +17,12 @@ function cx(...classes: (string | false | null | undefined)[]): string {
 type ButtonVariant = "primary" | "secondary" | "accent" | "danger" | "ghost";
 
 const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
-  primary: "bg-navy-900 text-white shadow-sm shadow-navy-900/20 hover:bg-navy-800 disabled:bg-navy-700/50",
+  primary:
+    "brand-surface bg-navy-900 text-white shadow-sm shadow-navy-900/20 hover:bg-navy-800 disabled:bg-navy-700/50",
   secondary:
     "bg-white text-navy-900 border border-navy-100 shadow-sm hover:border-navy-700/30 hover:bg-navy-50 disabled:text-navy-700/40",
   accent:
-    "bg-bordeaux-700 text-white shadow-sm shadow-bordeaux-700/30 hover:bg-bordeaux-600 disabled:bg-bordeaux-700/50",
+    "brand-surface bg-bordeaux-700 text-white shadow-sm shadow-bordeaux-700/30 hover:bg-bordeaux-600 disabled:bg-bordeaux-700/50",
   danger: "bg-white text-bordeaux-700 border border-bordeaux-100 hover:bg-bordeaux-50 disabled:opacity-50",
   ghost: "text-navy-800 hover:bg-navy-100 disabled:opacity-50",
 };
@@ -113,7 +114,7 @@ const BADGE_TONES: Record<Tone, string> = {
   warning: "bg-amber-50 text-amber-800 ring-amber-600/20",
   success: "bg-emerald-50 text-emerald-800 ring-emerald-600/20",
   danger: "bg-bordeaux-50 text-bordeaux-700 ring-bordeaux-600/20",
-  accent: "bg-bordeaux-700 text-white ring-bordeaux-800",
+  accent: "brand-surface bg-bordeaux-700 text-white ring-bordeaux-800",
 };
 
 export function Badge({ tone = "neutral", children }: { tone?: Tone; children: ReactNode }) {
@@ -244,7 +245,7 @@ export function Modal({
   }, [onClose]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-navy-950/60 p-4 backdrop-blur-sm sm:p-8">
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[#06111f]/60 p-4 backdrop-blur-sm sm:p-8">
       <div
         role="dialog"
         aria-modal="true"

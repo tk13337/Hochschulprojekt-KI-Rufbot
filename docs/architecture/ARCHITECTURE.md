@@ -157,12 +157,12 @@ flowchart TB
     subgraph COMP["components/"]
         C1["site/ · voice/VoiceDemo"]
         C2["appointments/ · calendar/ · charts/ · settings/"]
-        C3["search/ · activity/ · live/ · layout/ · ui/"]
+        C3["search/ · activity/ · live/ · layout/ · lists/ · theme/ · ui/"]
     end
     subgraph LIB["lib/"]
         L1["api.ts – einziger HTTP-Zugang, Token, Fehlertexte"]
         L2["types.ts – Typen passend zu den Backend-Schemas"]
-        L3["labels.ts · format.ts · services.ts · voice.ts · alertSettings.ts"]
+        L3["labels.ts · format.ts · services.ts · voice.ts · alertSettings.ts · theme.ts"]
     end
     SITE --> C1
     DASH --> C2 & C3
