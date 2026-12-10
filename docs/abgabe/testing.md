@@ -51,7 +51,7 @@ Es umfasst Testfälle, Inspektions-Guidelines und Testergebnisse.
 **Zur Nachverfolgung als Tickets:** Die Kursbeschreibung nennt als Beispiel GitHub, GitLab oder
 Jira. Jeder Fehler hat eine feste ID (`DEF-…`). Unter dieser ID findet man ihn im Fehlerprotokoll,
 im Regressionstest und bei einem Teil der Fehler auch in der Commit-Nachricht der Behebung
-(z. B. Commit `e3f982f` zu DEF-012). ⚑ Wenn das Team ein
+(z. B. Commit `5948ab2` zu DEF-012). ⚑ Wenn das Team ein
 Ticket-System nutzt (GitHub Issues mit Label `bug` oder das Projekt-Board), wird dort je Fehler ein
 Ticket mit derselben ID angelegt und hier verlinkt.
 

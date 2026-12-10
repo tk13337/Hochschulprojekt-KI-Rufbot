@@ -193,7 +193,7 @@ bei jedem Push automatisch:
 | Formatierung (Frontend) | Prettier (`npm run format:check`) | CI rot |
 | Verhalten | pytest, Vitest, Playwright | CI rot |
 
-Der letzte vollständige CI-Lauf (Nr. 48424620596, Commit `8a79e67`) war in allen drei Jobs grün.
+Der letzte vollständige CI-Lauf (Nr. 48424620596, Commit `b8f502b`) war in allen drei Jobs grün.
 
 # Versionsverwaltung und Beiträge
 

@@ -58,6 +58,6 @@ Rückmeldungen sieht die Kette so aus:
 
 | Rückmeldung | Fehler | Anforderung | Umsetzung und Nachweis |
 |---|---|---|---|
-| Gespräch ließ sich nicht beenden | DEF-012 | Umfang: Sprachgespräch im Browser; NFR-06 (Bedienbarkeit) | Commit `e3f982f`; Regressionstests FE-CT-07, FE-CT-08 |
+| Gespräch ließ sich nicht beenden | DEF-012 | Umfang: Sprachgespräch im Browser; NFR-06 (Bedienbarkeit) | Commit `5948ab2`; Regressionstests FE-CT-07, FE-CT-08 |
 | Bot legt direkt nach dem Start auf | DEF-013 | NFR-06 (verständliche Meldungen) | Verständliche Meldung bei fehlendem Guthaben; Tests FE-UT-VOICE-01..04, FE-CT-09 |
 | Neuregistrierung für Mitarbeitende funktioniert nicht richtig | DEF-016 | US-20 (neu, Herkunft „Rückmeldung Team 09.12.2026“) | Benutzerverwaltung neu gebaut; Tests USR-01..06, E2E-06 |

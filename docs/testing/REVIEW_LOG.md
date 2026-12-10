@@ -12,7 +12,7 @@ Durchgeführte Reviews nach [REVIEW_GUIDELINES.md](REVIEW_GUIDELINES.md). Neue E
 | Feld | Inhalt |
 |---|---|
 | Datum | 10.12.2026 |
-| Gegenstand | `backend/app/services/search_service.py`, `activity_service.py`, `models/activity.py`, `api/routes/activity.py`; `frontend/components/live/LiveAlerts.tsx`, `components/search/GlobalSearch.tsx`, `app/dashboard/tagesplan/page.tsx` (Commit `9c15d86`) |
+| Gegenstand | `backend/app/services/search_service.py`, `activity_service.py`, `models/activity.py`, `api/routes/activity.py`; `frontend/components/live/LiveAlerts.tsx`, `components/search/GlobalSearch.tsx`, `app/dashboard/tagesplan/page.tsx` (Commit `0a2c313`) |
 | Checkliste | C (Code) |
 | Gutachter | KI-Assistent (Claude Code) |
 
@@ -37,7 +37,7 @@ Durchgeführte Reviews nach [REVIEW_GUIDELINES.md](REVIEW_GUIDELINES.md). Neue E
 | Feld | Inhalt |
 |---|---|
 | Datum | 09.12.2026 |
-| Gegenstand | 183 neu geschriebene Docstrings im Backend (Commit `27d3ca9`) |
+| Gegenstand | 183 neu geschriebene Docstrings im Backend (Commit `cb3a9b2`) |
 | Checkliste | C – „Docstring stimmt mit dem Code überein“ |
 | Gutachter | KI-Assistent (Claude Code) |
 | Vorgehen | Stichprobe aller Aussagen über Verhalten (Statuscodes, Fehlerklassen, Nebenwirkungen) gegen den Quelltext |
