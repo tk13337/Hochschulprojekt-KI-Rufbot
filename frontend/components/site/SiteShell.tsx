@@ -101,7 +101,7 @@ export function Logo({ name, light = false }: { name: string; light?: boolean })
           {name.replace(/ Kfz-Service$/, "")}
         </span>
         <span
-          className={`block whitespace-nowrap text-[11px] uppercase tracking-[0.14em] ${light ? "text-navy-100" : "text-navy-700"}`}
+          className={`block whitespace-nowrap text-[11px] uppercase tracking-[0.14em] max-[359px]:tracking-[0.04em] ${light ? "text-navy-100" : "text-navy-700"}`}
         >
           Kfz-Service · Flensburg
         </span>
