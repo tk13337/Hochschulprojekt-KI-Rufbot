@@ -57,7 +57,7 @@ export function ContactPage() {
                 <CallButton>Jetzt anrufen</CallButton>
               </div>
             </div>
-            <div className="rounded-2xl bg-navy-900 p-7 text-white">
+            <div className="brand-surface brand-deep rounded-2xl bg-navy-900 p-7 text-white">
               <p className="font-display text-lg font-bold">Öffnungszeiten</p>
               <div className="mt-3">
                 <OpeningHoursTable hours={site.company.opening_hours} dark />
@@ -136,7 +136,7 @@ export function TerminPage() {
             <ol className="mt-5 space-y-6 border-l-2 border-navy-100 pl-6">
               {PROCESS.map(({ icon: Icon, title, text }) => (
                 <li key={title} className="relative">
-                  <span className="absolute -left-[2.6rem] flex h-9 w-9 items-center justify-center rounded-full bg-navy-900 text-white">
+                  <span className="absolute -left-[2.6rem] flex h-9 w-9 items-center justify-center rounded-full bg-navy-900 text-white brand-surface">
                     <Icon className="h-4 w-4" />
                   </span>
                   <p className="font-display font-bold text-navy-900">{title}</p>

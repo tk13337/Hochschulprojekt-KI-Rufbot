@@ -1,9 +1,9 @@
 /**
- * Hell-/Dunkelmodus des Mitarbeiterbereichs (pro Browser gespeichert).
+ * Hell-/Dunkelmodus für Webseite und Mitarbeiterbereich (pro Browser gespeichert).
  *
  * Das Attribut `data-theme` am <html> setzt ein kleines Skript im Wurzel-Layout schon vor dem
  * ersten Zeichnen (kein Aufblitzen). Ohne gespeicherte Wahl gilt die Einstellung des Betriebssystems.
- * Die Farben selbst stehen in globals.css (Bereich `.dash-theme`).
+ * Die Farben selbst stehen in globals.css (Bereich `.app-theme`).
  */
 
 export type Theme = "light" | "dark";

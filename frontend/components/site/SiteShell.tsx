@@ -14,6 +14,7 @@ import { type ReactNode, createContext, useContext, useMemo, useState } from "re
 
 import { CallWidget, PhoneIcon, openCallWidget } from "@/components/site/CallWidget";
 import { IconClose, IconMenu, IconUser } from "@/components/site/illustrations";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { Alert } from "@/components/ui";
 import { useApi } from "@/hooks/useApi";
 import { WEEKDAYS } from "@/lib/labels";
@@ -67,7 +68,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
 
   return (
     <SiteContext.Provider value={site}>
-      <div className="flex min-h-screen flex-col bg-white">
+      <div className="app-theme flex min-h-screen flex-col bg-white">
         <SiteHeader name={name} />
         <main className="flex-1">
           {error ? (
@@ -90,7 +91,7 @@ export function Logo({ name, light = false }: { name: string; light?: boolean })
     <span className="flex items-center gap-2.5">
       <span
         className={`flex h-10 w-10 items-center justify-center rounded-xl font-display text-sm font-extrabold tracking-tight ${
-          light ? "bg-white text-navy-900" : "bg-navy-900 text-white"
+          light ? "bg-white text-navy-900" : "brand-surface bg-navy-900 text-white"
         }`}
       >
         NW
@@ -140,6 +141,7 @@ export function SiteHeader({ name }: { name: string }) {
           ))}
         </nav>
         <div className="flex items-center gap-2">
+          <ThemeToggle className="rounded-full text-navy-800 hover:bg-navy-50" />
           <Link
             href="/login"
             aria-label="Mitarbeiter-Login"
@@ -152,7 +154,7 @@ export function SiteHeader({ name }: { name: string }) {
           <button
             type="button"
             onClick={openCallWidget}
-            className="hidden items-center gap-2 whitespace-nowrap rounded-full bg-bordeaux-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-bordeaux-600 sm:flex"
+            className="brand-surface hidden items-center gap-2 whitespace-nowrap rounded-full bg-bordeaux-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-bordeaux-600 sm:flex"
           >
             <PhoneIcon className="h-4 w-4" /> Termin anfragen
           </button>
@@ -192,7 +194,7 @@ export function SiteHeader({ name }: { name: string }) {
               setMenuOpen(false);
               openCallWidget();
             }}
-            className="mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-bordeaux-700 px-5 py-3 font-semibold text-white"
+            className="brand-surface mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-bordeaux-700 px-5 py-3 font-semibold text-white"
           >
             <PhoneIcon className="h-4 w-4" /> Jetzt anrufen
           </button>
@@ -234,7 +236,7 @@ export function OpeningHoursTable({ hours, dark = false }: { hours: PublicCompan
 function SiteFooter({ site }: { site: SiteData }) {
   const { company, name } = site;
   return (
-    <footer className="bg-navy-950 text-sm text-navy-100">
+    <footer className="brand-surface brand-deep bg-navy-950 text-sm text-navy-100">
       {/* pb-28: Platz für den schwebenden Hörer-Button, damit er keine Links verdeckt */}
       <div className="mx-auto grid max-w-6xl gap-10 px-4 pb-10 pt-14 sm:px-8 md:grid-cols-2 lg:grid-cols-4">
         <div>

@@ -193,7 +193,7 @@ export function ServiceDetail({ slug }: { slug: string }) {
                 })}
               </div>
               <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start">
-                <div className="rounded-2xl bg-navy-900 p-7 text-white shadow-xl">
+                <div className="brand-surface brand-deep rounded-2xl bg-navy-900 p-7 text-white shadow-xl">
                   <p className="flex items-center gap-2 font-display text-lg font-bold">
                     <IconEuro className="h-5 w-5 text-bordeaux-100" /> Preise
                   </p>

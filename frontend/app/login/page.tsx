@@ -42,7 +42,7 @@ export default function LoginPage() {
   return (
     <div className="relative flex min-h-screen items-center justify-center bg-navy-900 px-4 font-ui">
       <ThemeToggle className="absolute right-4 top-4 text-navy-100 hover:bg-white/10" />
-      <div className="dash-theme w-full max-w-sm rounded-2xl border border-transparent bg-white p-8 shadow-xl dark:border-navy-100">
+      <div className="app-theme w-full max-w-sm rounded-2xl border border-transparent bg-white p-8 shadow-xl dark:border-navy-100">
         <Brand />
         <h1 className="mt-6 text-xl font-semibold text-navy-900">Mitarbeiter-Anmeldung</h1>
         <p className="mt-1 text-sm text-navy-700">Zugang zum Dashboard für Gespräche, Termine und Rückrufe.</p>

@@ -62,7 +62,7 @@ export function PageHero({
   breadcrumb?: { href: string; label: string }[];
 }) {
   return (
-    <section className="relative overflow-hidden bg-navy-900 text-white">
+    <section className="brand-surface brand-deep relative overflow-hidden bg-navy-900 text-white">
       <HeroBackdrop />
       <Container className="relative grid items-center gap-10 py-14 lg:grid-cols-5 lg:py-16">
         <div className="animate-rise lg:col-span-3">
@@ -106,7 +106,7 @@ export function CallButton({ children = "Jetzt anrufen", large = false }: { chil
     <button
       type="button"
       onClick={openCallWidget}
-      className={`inline-flex items-center gap-2 rounded-full bg-bordeaux-700 font-semibold text-white shadow-lg shadow-bordeaux-700/25 transition hover:-translate-y-0.5 hover:bg-bordeaux-600 ${
+      className={`brand-surface inline-flex items-center gap-2 rounded-full bg-bordeaux-700 font-semibold text-white shadow-lg shadow-bordeaux-700/25 transition hover:-translate-y-0.5 hover:bg-bordeaux-600 ${
         large ? "px-7 py-3.5 text-base" : "px-5 py-2.5 text-sm"
       }`}
     >
@@ -151,7 +151,7 @@ export function CtaBand({ title, text }: { title: string; text: string }) {
   return (
     <section className="py-16">
       <Container>
-        <div className="relative overflow-hidden rounded-3xl bg-bordeaux-700 px-6 py-12 text-white sm:px-12">
+        <div className="brand-surface relative overflow-hidden rounded-3xl bg-bordeaux-700 px-6 py-12 text-white sm:px-12">
           <div aria-hidden="true" className="absolute -right-16 -top-16 h-64 w-64 rounded-full bg-white/10" />
           <div aria-hidden="true" className="absolute -bottom-20 right-32 h-48 w-48 rounded-full bg-bordeaux-800/60" />
           <div className="relative flex flex-wrap items-center justify-between gap-6">

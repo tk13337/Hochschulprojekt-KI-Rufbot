@@ -70,7 +70,7 @@ export function CallWidget({ companyName }: { companyName: string }) {
           hidden={!open}
           className={`flex fixed bottom-24 right-4 z-50 w-[min(24rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-navy-100 sm:right-6`}
         >
-          <header className="flex items-start justify-between gap-3 bg-navy-900 px-5 py-4 text-white">
+          <header className="brand-surface brand-deep flex items-start justify-between gap-3 bg-navy-900 px-5 py-4 text-white">
             <div>
               <p className="text-sm font-semibold">KI-Assistent · {companyName}</p>
               <p className="text-xs text-navy-100">Rund um die Uhr erreichbar – auch wenn gerade niemand Zeit hat</p>
@@ -117,7 +117,7 @@ export function CallWidget({ companyName }: { companyName: string }) {
                 <button
                   type="button"
                   onClick={() => setConsent(true)}
-                  className="mt-4 w-full rounded-xl bg-bordeaux-700 px-4 py-3 text-sm font-semibold text-white hover:bg-bordeaux-600"
+                  className="brand-surface mt-4 w-full rounded-xl bg-bordeaux-700 px-4 py-3 text-sm font-semibold text-white hover:bg-bordeaux-600"
                 >
                   Verstanden – Gespräch vorbereiten
                 </button>
@@ -133,7 +133,7 @@ export function CallWidget({ companyName }: { companyName: string }) {
         aria-expanded={open}
         aria-controls={mounted ? panelId : undefined}
         aria-label={open ? "Anruffenster schließen" : "Mit unserem KI-Telefonassistenten sprechen"}
-        className={`fixed bottom-5 right-4 z-50 flex items-center gap-2 rounded-full px-4 py-4 text-white shadow-xl transition-colors sm:right-6 ${
+        className={`brand-surface fixed bottom-5 right-4 z-50 flex items-center gap-2 rounded-full px-4 py-4 text-white shadow-xl transition-colors sm:right-6 ${
           callActive ? "animate-pulse bg-emerald-600 hover:bg-emerald-700" : "bg-bordeaux-700 hover:bg-bordeaux-600"
         }`}
       >

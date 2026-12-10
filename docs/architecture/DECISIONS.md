@@ -234,31 +234,34 @@ und sagt dem Anrufer nur, was im Ergebnis steht.
 
 ## ADR-14 – Dunkelmodus über umgedeutete Farbvariablen
 
-**Kontext:** Das Dashboard soll einen dunklen Modus bekommen (US-31). Die Oberfläche nutzt rund
-400 Tailwind-Farbklassen in über 20 Dateien (`bg-white`, `text-navy-700`, `border-navy-100` …).
-Druckansicht (Tagesplan) und Firmen-Webseite sollen unverändert hell bleiben.
+**Kontext:** Dashboard und Firmen-Webseite sollen einen dunklen Modus bekommen (US-31). Die Oberfläche
+nutzt rund 700 Tailwind-Farbklassen in 34 Dateien (`bg-white`, `text-navy-700`, `border-navy-100` …).
+Die Druckansicht (Tagesplan) soll hell bleiben.
 
 **Entscheidung:** Tailwind 4 liest jede Farbe aus einer CSS-Variablen (`--color-navy-700` usw.).
-Im Bereich `.dash-theme` (Dashboard, Login-Karte) werden diese Variablen bei `data-theme="dark"`
+Im Bereich `.app-theme` (Webseite, Dashboard, Login-Karte) werden diese Variablen bei `data-theme="dark"`
 umgedeutet: Flächenfarben werden dunkel, Schriftfarben hell (`frontend/app/globals.css`). Flächen,
 die schon im hellen Modus dunkel sind (Primär-Button, Begrüßungskasten, Tooltip, Seitenleiste),
-tragen die Klasse `brand-surface` und behalten ihre Farben. Ein kleines Skript im `<head>` setzt
+tragen die Klasse `brand-surface`: Dort gilt die Palette des hellen Modus, nur das Blau wird etwas heller,
+damit Buttons sich vom dunklen Grund abheben. Große dunkle Flächen der Webseite (Kopfbereiche, Fußzeile,
+Anruf-Widget) tragen zusätzlich `brand-deep` und behalten ihr ursprüngliches Dunkelblau. Ein kleines Skript im `<head>` setzt
 `data-theme` vor dem ersten Zeichnen aus der gespeicherten Wahl oder der Systemeinstellung
 (Vorgehen nach der Next.js-Anleitung „Preventing flash before hydration“). Die Regeln gelten nur
 für `@media screen`. Alle Text-/Flächenpaare haben einen Kontrast von mindestens 4,5 : 1 (WCAG 2.1, 1.4.3).
 
 **Alternativen:**
-- `dark:`-Klassen an jeder Komponente: übliche Tailwind-Lösung, aber rund 400 zusätzliche Klassen
+- `dark:`-Klassen an jeder Komponente: übliche Tailwind-Lösung, aber Hunderte zusätzliche Klassen
   und leicht zu vergessen, wenn neue Seiten entstehen.
 - Bibliothek wie `next-themes`: zusätzliche Abhängigkeit für wenige Zeilen eigenen Code.
 - Wahl serverseitig im Cookie: würde das statische Vorrendern aller Seiten verhindern.
 
 **Konsequenzen:**
-- (+) Neue Seiten im Dashboard sind ohne Zusatzaufwand dunkel-tauglich, solange sie die Projektfarben nutzen.
-- (+) Druck und Webseite bleiben unberührt; keine neue Abhängigkeit.
+- (+) Neue Seiten sind ohne Zusatzaufwand dunkel-tauglich, solange sie die Projektfarben nutzen.
+- (+) Der Druck bleibt unberührt; eine Wahl gilt für Webseite und Dashboard; keine neue Abhängigkeit.
 - (−) Eine Farbe hat je nach Modus zwei Rollen. Wer eine neue dunkle Fläche mit weißer Schrift baut,
   muss `brand-surface` setzen, sonst kehrt sich die Fläche im Dunkelmodus um.
-- (−) Farben außerhalb der Variablen (feste Hex-Werte) werden nicht umgedeutet.
+- (−) Farben außerhalb der Variablen (feste Hex-Werte) werden nicht umgedeutet. Die Illustrationen der
+  Webseite bleiben deshalb hell; sie wirken im Dunkelmodus wie Bilder.
 
 ## Literatur
 

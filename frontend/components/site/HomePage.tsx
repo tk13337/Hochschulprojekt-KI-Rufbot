@@ -71,7 +71,7 @@ export function HomePage() {
 
   return (
     <>
-      <section className="relative overflow-hidden bg-navy-900 text-white">
+      <section className="brand-surface brand-deep relative overflow-hidden bg-navy-900 text-white">
         <HeroBackdrop />
         <Container className="relative grid items-center gap-12 pb-28 pt-14 lg:grid-cols-2 lg:pb-36 lg:pt-20">
           <div className="animate-rise">
@@ -163,7 +163,7 @@ function HomeContent({ site }: { site: SiteData }) {
                 <span className="absolute right-6 top-5 font-display text-5xl font-extrabold text-navy-100">
                   {i + 1}
                 </span>
-                <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-navy-900 text-white">
+                <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-navy-900 text-white brand-surface">
                   <Icon className="h-6 w-6" />
                 </span>
                 <p className="mt-5 font-display text-lg font-bold text-navy-900">{title}</p>
