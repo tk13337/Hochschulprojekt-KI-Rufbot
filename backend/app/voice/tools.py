@@ -20,7 +20,7 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import DomainError
 from app.core.time import now_local
-from app.models import AppointmentRequest
+from app.models import AppointmentRequest, ConversationToolCall
 from app.models.enums import AppointmentStatus, ConversationCategory, ConversationStatus, NotificationEvent
 from app.schemas.appointment import AppointmentCreate
 from app.schemas.callback import CallbackCreate
@@ -498,9 +498,27 @@ def execute_tool(db: Session, conversation_id: int, name: str, arguments: dict[s
     allowed = {p for p in _definition(name)["parameters"]["properties"]}
     clean_args = {k: v for k, v in (arguments or {}).items() if k in allowed and v not in (None, "")}
     try:
-        return handler(db, conversation_id, **clean_args)
+        result = handler(db, conversation_id, **clean_args)
     except TypeError:
-        return _fail("invalid_arguments", "Es fehlen Pflichtangaben. Bitte beim Anrufer nachfragen.")
+        result = _fail("invalid_arguments", "Es fehlen Pflichtangaben. Bitte beim Anrufer nachfragen.")
+    _record_call(db, conversation_id, name, clean_args, result)
+    return result
+
+
+def _record_call(db: Session, conversation_id: int, name: str, args: dict[str, Any], result: ToolResult) -> None:
+    """Schreibt den Aufruf für die Qualitätsprüfung mit (US-33): Werkzeug, Erfolg, Frage bzw. Fehlercode."""
+    if name == "search_knowledge":
+        ok, detail = bool(result.get("found")), str(args.get("query") or "")
+    else:
+        ok, detail = result.get("success", True) is not False, result.get("error")
+        if result.get("confirmed"):
+            detail = "direkt_gebucht"  # Routinetermin ohne Mitarbeiter verbindlich gebucht
+    db.add(
+        ConversationToolCall(
+            conversation_id=conversation_id, tool=name, ok=ok, detail=(detail or None) and detail[:300]
+        )
+    )
+    db.commit()
 
 
 def _definition(name: str) -> dict[str, Any]:

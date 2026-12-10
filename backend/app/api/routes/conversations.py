@@ -13,7 +13,7 @@ from app.schemas.conversation import (
     ConversationRead,
     ConversationUpdate,
 )
-from app.services import conversation_service
+from app.services import conversation_service, quality_service
 
 router = APIRouter(prefix="/conversations", tags=["Gespräche"])
 
@@ -45,8 +45,11 @@ def create_conversation(data: ConversationCreate, db: DbSession, _: CurrentUser)
 
 @router.get("/{conversation_id}", response_model=ConversationRead)
 def get_conversation(conversation_id: int, db: DbSession, _: CurrentUser):
-    """Ein Gespräch mit Zusammenfassung, Verlauf und daraus entstandenen Anfragen."""
-    return conversation_service.get_conversation(db, conversation_id)
+    """Ein Gespräch mit Zusammenfassung, Verlauf, daraus entstandenen Anfragen und Qualitätsprüfung."""
+    conv = conversation_service.get_conversation(db, conversation_id)
+    read = ConversationRead.model_validate(conv)
+    read.quality = quality_service.evaluate(conv)
+    return read
 
 
 @router.patch("/{conversation_id}", response_model=ConversationRead)

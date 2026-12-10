@@ -9,6 +9,7 @@ from app.models.conversation import Conversation
 from app.models.customer import Customer
 from app.models.knowledge import KnowledgeBaseEntry
 from app.models.notification import Notification
+from app.models.tool_call import ConversationToolCall
 from app.models.user import User
 
 __all__ = [
@@ -18,6 +19,7 @@ __all__ = [
     "CallbackRequest",
     "CompanySettings",
     "Conversation",
+    "ConversationToolCall",
     "Customer",
     "KnowledgeBaseEntry",
     "Notification",

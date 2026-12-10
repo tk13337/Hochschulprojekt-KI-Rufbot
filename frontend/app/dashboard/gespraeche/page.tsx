@@ -28,6 +28,7 @@ import { DeleteFinishedButton, DeleteRowButton } from "@/components/lists/Delete
 import { OpenFromUrl } from "@/components/search/OpenFromUrl";
 import { CustomerLink } from "@/components/search/CustomerLink";
 import { CustomerNumber } from "@/components/search/CustomerNumber";
+import { QualityChecks } from "@/components/quality/QualityChecks";
 import { LIVE_REFRESH_MS, useApi } from "@/hooks/useApi";
 import { ApiError, api, query } from "@/lib/api";
 import { formatDate, formatDateTime, formatSlot, formatTime, truncate } from "@/lib/format";
@@ -223,6 +224,11 @@ function ConversationDetail({ id, onClose, onChanged }: { id: number; onClose: (
             <span className="whitespace-pre-line">{c.summary ?? "Keine Zusammenfassung gespeichert."}</span>
           </DetailRow>
           <DetailRow label="Nächste Schritte">{c.next_steps ?? "–"}</DetailRow>
+          {c.quality && (
+            <DetailRow label="Qualitätsprüfung">
+              <QualityChecks quality={c.quality} />
+            </DetailRow>
+          )}
           <DetailRow label="Terminanfragen">
             {c.appointment_requests.length === 0
               ? "–"

@@ -33,6 +33,7 @@ Zugangsdaten für das Dashboard gibt das Team auf Anfrage heraus; sie stehen nic
 - Listen nach Tag filtern, abgearbeitete Vorgänge einzeln oder gesammelt löschen (mit Rückfrage)
 - Kundenübersicht mit fester Kundennummer (K-10001 …), Filtern für offene Vorgänge, Stamm- und Neukunden
 - Suche (Strg+K) über Kunden, Kundennummern, Telefonnummern und Vorgangsnummern; Kundenhistorie je Kunde
+- KI-Qualität: automatische Auswertung jedes KI-Gesprächs (Anliegen erkannt, Antwort aus der Wissensbasis, Termin aufgenommen, Übernahme durch Mitarbeitende) und Liste der Fragen, die in der Wissensbasis fehlen
 - Verlauf „wer hat was wann“ an jeder Terminanfrage und jedem Rückrufwunsch
 - Live-Hinweise bei neuen Anfragen (optional mit Ton und Desktop-Benachrichtigung)
 - Tagesplan zum Ausdrucken und Abhaken (Termine und Rückrufe als erledigt markieren), Statistik, CSV-Export für Excel

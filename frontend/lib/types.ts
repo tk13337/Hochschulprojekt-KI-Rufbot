@@ -133,6 +133,41 @@ export interface Conversation extends ConversationListItem {
   callback_requests: Callback[];
   created_at: string;
   updated_at: string;
+  /** Qualitätsprüfung (US-33); nur in der Einzelansicht */
+  quality?: ConversationQuality | null;
+}
+
+export type QualityResult = "ok" | "hinweis" | "problem" | "nicht_zutreffend" | "unbekannt";
+export type QualityCheckKey = "anliegen" | "antwort" | "termin" | "uebernahme" | "wissen";
+
+export interface QualityCheck {
+  key: QualityCheckKey;
+  label: string;
+  result: QualityResult;
+  text: string;
+}
+
+export interface ConversationQuality {
+  rating: "gut" | "pruefen" | "nicht_bewertet";
+  reason: string | null;
+  checks: QualityCheck[];
+}
+
+export interface QualityOverview {
+  days: number;
+  evaluated: number;
+  good: number;
+  to_check: number;
+  handover: number;
+  checks: { key: QualityCheckKey; label: string; ok: number; hinweis: number; problem: number }[];
+  knowledge_gaps: { query: string; count: number; last_asked: string; conversation_id: number }[];
+  flagged: {
+    conversation_id: number;
+    started_at: string;
+    caller_name: string | null;
+    concern: string | null;
+    problems: string[];
+  }[];
 }
 
 export interface KnowledgeEntry {
