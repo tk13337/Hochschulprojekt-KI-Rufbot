@@ -156,6 +156,8 @@ export interface CalendarEvent {
   status: "reserviert" | "bestaetigt";
   notes: string | null;
   appointment_request_id: number | null;
+  /** Status der zugehörigen Terminanfrage; bei Sperrzeiten `null`. */
+  appointment_status: AppointmentStatus | null;
 }
 
 export interface TimeSlot {

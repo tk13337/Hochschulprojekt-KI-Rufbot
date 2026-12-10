@@ -1,7 +1,8 @@
 "use client";
 
 /**
- * Kalender-Wochenansicht: Termine, Sperrzeiten und freie Zeitfenster; Sperrzeiten anlegen und entfernen.
+ * Kalender-Wochenansicht: Termine, Sperrzeiten und freie Zeitfenster; Sperrzeiten anlegen und entfernen,
+ * bestätigte Termine als erledigt markieren (US-30).
  */
 
 import { type FormEvent, useState } from "react";
@@ -27,6 +28,16 @@ export function CalendarView() {
   const [error, setError] = useState<string | null>(null);
 
   const days = Array.from({ length: 7 }, (_, i) => addDays(start, i));
+
+  async function markDone(ev: CalendarEvent) {
+    if (!window.confirm(`Termin „${ev.title}“ als erledigt markieren? Das lässt sich nicht rückgängig machen.`)) return;
+    try {
+      await api.post(`/api/appointments/${ev.appointment_request_id}/status`, { status: "erledigt" });
+      await events.reload();
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Fehler");
+    }
+  }
 
   async function removeBlocker(ev: CalendarEvent) {
     if (!window.confirm(`Sperrzeit „${ev.title}“ entfernen?`)) return;
@@ -61,6 +72,7 @@ export function CalendarView() {
       <div className="mb-4 flex flex-wrap gap-3 text-xs">
         <Badge tone="success">Termin bestätigt</Badge>
         <Badge tone="info">Termin reserviert (Anfrage)</Badge>
+        <Badge tone="neutral">✓ Termin erledigt</Badge>
         <Badge tone="neutral">Sperrzeit</Badge>
       </div>
       {(events.error || free.error || error) && <Alert>{events.error ?? free.error ?? error}</Alert>}
@@ -77,32 +89,55 @@ export function CalendarView() {
                   <p className="text-sm text-navy-700">Keine Einträge.</p>
                 ) : (
                   <ul className="space-y-2">
-                    {dayEvents.map((ev) => (
-                      <li key={ev.id} className="rounded-lg border border-navy-100 p-2 text-sm">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-medium">
-                            {formatTime(ev.start)}–{formatTime(ev.end)}
-                          </span>
-                          <Badge
-                            tone={
-                              ev.event_type === "blocker" ? "neutral" : ev.status === "bestaetigt" ? "success" : "info"
-                            }
-                          >
-                            {ev.event_type === "blocker"
-                              ? "Sperrzeit"
-                              : ev.status === "bestaetigt"
-                                ? "bestätigt"
-                                : "reserviert"}
-                          </Badge>
-                        </div>
-                        <p className="mt-1 text-navy-800">{ev.title}</p>
-                        {ev.event_type === "blocker" && (
-                          <Button size="sm" variant="ghost" className="mt-1" onClick={() => removeBlocker(ev)}>
-                            Entfernen
-                          </Button>
-                        )}
-                      </li>
-                    ))}
+                    {dayEvents.map((ev) => {
+                      const done = ev.appointment_status === "erledigt";
+                      return (
+                        <li
+                          key={ev.id}
+                          className={`rounded-lg border border-navy-100 p-2 text-sm ${done ? "bg-navy-50 text-navy-700" : ""}`}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-medium">
+                              {formatTime(ev.start)}–{formatTime(ev.end)}
+                            </span>
+                            <Badge
+                              tone={
+                                ev.event_type === "blocker" || done
+                                  ? "neutral"
+                                  : ev.status === "bestaetigt"
+                                    ? "success"
+                                    : "info"
+                              }
+                            >
+                              {ev.event_type === "blocker"
+                                ? "Sperrzeit"
+                                : done
+                                  ? "✓ erledigt"
+                                  : ev.status === "bestaetigt"
+                                    ? "bestätigt"
+                                    : "reserviert"}
+                            </Badge>
+                          </div>
+                          <p className={`mt-1 ${done ? "line-through" : "text-navy-800"}`}>{ev.title}</p>
+                          {ev.event_type === "blocker" && (
+                            <Button size="sm" variant="ghost" className="mt-1" onClick={() => removeBlocker(ev)}>
+                              Entfernen
+                            </Button>
+                          )}
+                          {ev.appointment_status === "bestaetigt" && (
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className="mt-1"
+                              onClick={() => markDone(ev)}
+                              aria-label={`Termin ${ev.title} als erledigt markieren`}
+                            >
+                              ✓ Erledigt
+                            </Button>
+                          )}
+                        </li>
+                      );
+                    })}
                   </ul>
                 )}
                 <p className="mt-3 border-t border-navy-100 pt-2 text-xs text-navy-700">

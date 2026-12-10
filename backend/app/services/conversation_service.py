@@ -1,12 +1,12 @@
 """Gesprächsdokumentation."""
 
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session, selectinload
 
-from app.core.errors import NotFoundError
-from app.core.time import now_local
+from app.core.errors import ConflictError, NotFoundError
+from app.core.time import day_bounds, now_local
 from app.models import AppointmentRequest, Conversation
 from app.models.enums import ConversationCategory, ConversationChannel, ConversationStatus
 from app.schemas.conversation import ConversationCreate, ConversationUpdate
@@ -33,6 +33,7 @@ def list_conversations(
     category: ConversationCategory | None = None,
     status: ConversationStatus | None = None,
     q: str | None = None,
+    day: date | None = None,
     limit: int = 200,
 ) -> list[Conversation]:
     """Gespräche (neueste zuerst) mit Filtern; schließt vorher verwaiste laufende Gespräche."""
@@ -52,6 +53,9 @@ def list_conversations(
                 Conversation.summary.ilike(like),
             )
         )
+    if day is not None:
+        start, end = day_bounds(day)
+        stmt = stmt.where(Conversation.started_at >= start, Conversation.started_at < end)
     stmt = stmt.order_by(Conversation.started_at.desc(), Conversation.id.desc()).limit(limit)
     return list(db.scalars(stmt))
 
@@ -123,3 +127,17 @@ def delete_conversation(db: Session, conversation_id: int) -> None:
     """Löscht ein Gespräch (DSGVO-Löschung). Verknüpfte Anfragen bleiben ohne Verweis erhalten."""
     db.delete(get_conversation(db, conversation_id))
     db.commit()
+
+
+def delete_finished(db: Session, ids: list[int]) -> int:
+    """Löscht mehrere erledigte Gespräche auf einmal (alles oder nichts); Anfragen bleiben erhalten."""
+    convs = list(db.scalars(select(Conversation).where(Conversation.id.in_(set(ids)))))
+    if len(convs) != len(set(ids)):
+        raise NotFoundError("Mindestens ein Gespräch wurde nicht gefunden.")
+    open_ones = [c for c in convs if c.status != ConversationStatus.ERLEDIGT]
+    if open_ones:
+        raise ConflictError(f"{len(open_ones)} Gespräch(e) sind noch nicht erledigt und werden nicht gelöscht.")
+    for conv in convs:
+        db.delete(conv)
+    db.commit()
+    return len(convs)

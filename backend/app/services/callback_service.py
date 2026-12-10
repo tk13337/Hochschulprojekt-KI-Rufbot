@@ -1,9 +1,12 @@
 """Rückrufverwaltung."""
 
+from datetime import date
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core.errors import NotFoundError
+from app.core.errors import ConflictError, NotFoundError
+from app.core.time import day_bounds
 from app.models import CallbackRequest
 from app.models.enums import CallbackStatus
 from app.schemas.callback import CallbackCreate, CallbackUpdate
@@ -17,11 +20,14 @@ def get_callback(db: Session, callback_id: int) -> CallbackRequest:
     return cb
 
 
-def list_callbacks(db: Session, status: CallbackStatus | None = None) -> list[CallbackRequest]:
-    """Alle Rückrufwünsche (neueste zuerst), optional nach Status gefiltert."""
+def list_callbacks(db: Session, status: CallbackStatus | None = None, day: date | None = None) -> list[CallbackRequest]:
+    """Alle Rückrufwünsche (neueste zuerst), optional nach Status und Eingangstag gefiltert."""
     stmt = select(CallbackRequest)
     if status is not None:
         stmt = stmt.where(CallbackRequest.status == status)
+    if day is not None:
+        start, end = day_bounds(day)
+        stmt = stmt.where(CallbackRequest.created_at >= start, CallbackRequest.created_at < end)
     return list(db.scalars(stmt.order_by(CallbackRequest.created_at.desc(), CallbackRequest.id.desc())))
 
 
@@ -52,3 +58,22 @@ def delete_callback(db: Session, callback_id: int) -> None:
     activity_service.remove_for(db, "callback", [cb.id])
     db.delete(cb)
     db.commit()
+
+
+def delete_finished(db: Session, ids: list[int]) -> int:
+    """Löscht mehrere erledigte Rückrufwünsche auf einmal (alles oder nichts)."""
+    from app.services import activity_service
+
+    cbs = list(db.scalars(select(CallbackRequest).where(CallbackRequest.id.in_(set(ids)))))
+    if len(cbs) != len(set(ids)):
+        raise NotFoundError("Mindestens ein Rückrufwunsch wurde nicht gefunden.")
+    open_ones = [c for c in cbs if c.status != CallbackStatus.ERLEDIGT]
+    if open_ones:
+        raise ConflictError(
+            f"{len(open_ones)} Rückrufwunsch/-wünsche sind noch nicht erledigt und werden nicht gelöscht."
+        )
+    activity_service.remove_for(db, "callback", [c.id for c in cbs])
+    for cb in cbs:
+        db.delete(cb)
+    db.commit()
+    return len(cbs)

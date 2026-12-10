@@ -3,12 +3,14 @@
 /**
  * Tagesplan zum Ausdrucken („Werkstattplan“): Termine des Tages in zeitlicher Reihenfolge,
  * Sperrzeiten aus dem Kalender und offene Rückrufwünsche – mit Abhakfeldern für die Werkstatt.
+ * Am Bildschirm lassen sich bestätigte Termine und Rückrufe direkt als erledigt abhaken (US-30).
  * Beim Drucken werden Seitenleiste, Kopfzeile und Bedienelemente ausgeblendet.
  */
 
 import { Suspense, useState } from "react";
 
 import { Alert, Badge, Button, Loading, PageHeader } from "@/components/ui";
+import { ApiError, api } from "@/lib/api";
 import { IconPrinter } from "@/components/ui/icons";
 import { useApi } from "@/hooks/useApi";
 import { addDays, formatDateTime, formatTime, isoDate } from "@/lib/format";
@@ -35,8 +37,30 @@ function longDate(day: string): string {
   });
 }
 
-function Checkbox() {
-  return <span aria-hidden className="inline-block h-4 w-4 rounded border-2 border-navy-700/60" />;
+/**
+ * Abhakfeld: am Bildschirm anklickbar, im Ausdruck ein leeres bzw. abgehaktes Kästchen.
+ * Ohne `onCheck` ist es nur ein Kästchen zum Abhaken auf Papier.
+ */
+function Checkbox({ checked = false, onCheck, label }: { checked?: boolean; onCheck?: () => void; label?: string }) {
+  const box = `inline-flex h-5 w-5 items-center justify-center rounded border-2 text-xs font-bold ${
+    checked ? "border-emerald-700 bg-emerald-50 text-emerald-700" : "border-navy-700/60"
+  }`;
+  if (!onCheck || checked) {
+    return (
+      <span className={box} aria-label={checked ? "erledigt" : undefined} role={checked ? "img" : undefined}>
+        {checked ? "✓" : ""}
+      </span>
+    );
+  }
+  return (
+    <button
+      type="button"
+      onClick={onCheck}
+      aria-label={label}
+      title={label}
+      className={`${box} cursor-pointer hover:border-emerald-700 hover:bg-emerald-50`}
+    />
+  );
 }
 
 function DailyPlan() {
@@ -50,7 +74,27 @@ function DailyPlan() {
     `/api/calendar/events?start=${day}T00:00:00&end=${isoDate(addDays(new Date(`${day}T12:00:00`), 1))}T00:00:00`,
   );
 
-  const error = appointments.error ?? callbacks.error ?? events.error;
+  const [actionError, setActionError] = useState<string | null>(null);
+  const error = actionError ?? appointments.error ?? callbacks.error ?? events.error;
+
+  async function run(action: () => Promise<unknown>, reload: () => Promise<void>) {
+    setActionError(null);
+    try {
+      await action();
+      await reload();
+    } catch (err) {
+      setActionError(err instanceof ApiError ? err.message : "Fehler");
+    }
+  }
+
+  function finishAppointment(a: Appointment) {
+    if (!window.confirm(`Termin von ${a.customer_name} (${a.service_type}) als erledigt markieren?`)) return;
+    void run(() => api.post(`/api/appointments/${a.id}/status`, { status: "erledigt" }), appointments.reload);
+  }
+
+  function finishCallback(c: Callback) {
+    void run(() => api.patch(`/api/callbacks/${c.id}`, { status: "erledigt" }), callbacks.reload);
+  }
   const loading = !appointments.data || !callbacks.data || !events.data;
 
   const dayAppointments = (appointments.data ?? [])
@@ -147,7 +191,11 @@ function DailyPlan() {
                         <Badge tone={APPOINTMENT_STATUS[a.status].tone}>{APPOINTMENT_STATUS[a.status].label}</Badge>
                       </td>
                       <td className="py-3 text-center">
-                        <Checkbox />
+                        <Checkbox
+                          checked={a.status === "erledigt"}
+                          onCheck={a.status === "bestaetigt" ? () => finishAppointment(a) : undefined}
+                          label={`Termin ${a.customer_name} als erledigt markieren`}
+                        />
                       </td>
                     </tr>
                   ))}
@@ -202,7 +250,10 @@ function DailyPlan() {
                       </td>
                       <td className="py-3 pr-3 text-navy-800">{c.preferred_time ?? "–"}</td>
                       <td className="py-3 text-center">
-                        <Checkbox />
+                        <Checkbox
+                          onCheck={() => finishCallback(c)}
+                          label={`Rückruf ${c.name} als erledigt markieren`}
+                        />
                       </td>
                     </tr>
                   ))}

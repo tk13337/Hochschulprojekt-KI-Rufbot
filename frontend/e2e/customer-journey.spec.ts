@@ -437,3 +437,100 @@ test("E2E-13: Admin wählt die Leistungen, die die KI direkt verbindlich buchen 
     .filter({ has: page.getByRole("heading", { name: "Direktbuchung durch die KI" }) })
     .screenshot({ path: "test-results/direktbuchung.png" });
 });
+
+test("E2E-14: Rückrufe nach Tag filtern, erledigte nach Rückfrage löschen", async ({ page }) => {
+  const api = await apiAsStaff();
+  const ids: number[] = [];
+  for (const name of ["Aufräum Eins", "Aufräum Zwei"]) {
+    const res = await api.post("/api/callbacks", { data: { name, phone: "0461 5550999", reason: "Aufräumtest" } });
+    expect(res.status(), await res.text()).toBe(201);
+    ids.push((await res.json()).id);
+  }
+  await api.patch(`/api/callbacks/${ids[0]}`, { data: { status: "erledigt" } });
+  await api.dispose();
+
+  await login(page);
+  await page.goto("/dashboard/rueckrufe");
+  const filter = page.getByRole("group", { name: "Nach Tag filtern" });
+  await filter.getByRole("button", { name: "Heute" }).click();
+  await expect(page.getByText("Aufräum Eins")).toBeVisible();
+  await expect(page.getByText("Aufräum Zwei")).toBeVisible();
+
+  // Gestern ist nichts eingegangen
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  const iso = `${yesterday.getFullYear()}-${String(yesterday.getMonth() + 1).padStart(2, "0")}-${String(yesterday.getDate()).padStart(2, "0")}`;
+  await page.getByLabel("Eingegangen am").fill(iso);
+  await expect(page.getByText("An diesem Tag sind keine Rückrufwünsche eingegangen.")).toBeVisible();
+  await filter.getByRole("button", { name: "Heute" }).click();
+
+  // Abbrechen löscht nichts
+  page.once("dialog", (d) => void d.dismiss());
+  await page.getByRole("button", { name: /Erledigte löschen \(\d+\)/ }).click();
+  await expect(page.getByText("Aufräum Eins")).toBeVisible();
+
+  // Bestätigen löscht nur Erledigte
+  page.once("dialog", (d) => {
+    expect(d.message()).toContain("Wirklich löschen?");
+    void d.accept();
+  });
+  await page.getByRole("button", { name: /Erledigte löschen \(\d+\)/ }).click();
+  await expect(page.getByText("Aufräum Eins")).toBeHidden();
+  await expect(page.getByText("Aufräum Zwei")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Erledigte löschen (0)" })).toBeDisabled();
+
+  // Einzeln löschen, sobald abgearbeitet
+  await page.getByLabel(`Status von Rückruf ${ids[1]}`).selectOption("erledigt");
+  page.once("dialog", (d) => void d.accept());
+  await page.getByRole("button", { name: "Rückrufwunsch Aufräum Zwei löschen" }).click();
+  await expect(page.getByText("Aufräum Zwei")).toBeHidden();
+  await page.screenshot({ path: "test-results/rueckrufe-aufraeumen.png", fullPage: true });
+});
+
+test("E2E-15: Termine im Tagesplan und im Kalender als erledigt abhaken", async ({ page }) => {
+  const day = new Date();
+  day.setDate(day.getDate() + 4);
+  while (day.getDay() === 0 || day.getDay() === 6) day.setDate(day.getDate() + 1);
+  const iso = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, "0")}-${String(day.getDate()).padStart(2, "0")}`;
+
+  const api = await apiAsStaff();
+  // 8:00 und 11:00 belegt das Seed-Skript nie (Sperrzeiten zur halben Stunde, siehe backend/app/seed.py)
+  for (const [name, hour] of [
+    ["Abhak Plan", "08"],
+    ["Abhak Kalender", "11"],
+  ]) {
+    const res = await api.post("/api/appointments", {
+      data: {
+        customer_name: name,
+        customer_phone: "0461 5550888",
+        service_type: "Ölwechsel",
+        requested_start: `${iso}T${hour}:00:00`,
+      },
+    });
+    expect(res.status(), await res.text()).toBe(201);
+    const { id } = await res.json();
+    expect((await api.post(`/api/appointments/${id}/status`, { data: { status: "bestaetigt" } })).ok()).toBeTruthy();
+  }
+  await api.dispose();
+
+  await login(page);
+  await page.goto("/dashboard/tagesplan");
+  await page.getByLabel("Datum").fill(iso);
+  const row = page.getByRole("row", { name: /Abhak Plan/ });
+  await expect(row).toContainText("Bestätigt");
+  page.once("dialog", (d) => void d.accept());
+  await row.getByRole("button", { name: "Termin Abhak Plan als erledigt markieren" }).click();
+  await expect(row).toContainText("Erledigt");
+  await expect(row.getByRole("img", { name: "erledigt" })).toBeVisible();
+
+  await page.goto("/dashboard/kalender");
+  const done = page.locator("li").filter({ hasText: "Ölwechsel – Abhak Plan" });
+  await expect(done).toContainText("✓ erledigt");
+  const open = page.locator("li").filter({ hasText: "Ölwechsel – Abhak Kalender" });
+  await expect(open).toContainText("bestätigt");
+  page.once("dialog", (d) => void d.accept());
+  await open.getByRole("button", { name: /als erledigt markieren/ }).click();
+  await expect(open).toContainText("✓ erledigt");
+  await expect(open.getByRole("button", { name: /als erledigt markieren/ })).toHaveCount(0);
+  await page.screenshot({ path: "test-results/kalender-erledigt.png", fullPage: true });
+});

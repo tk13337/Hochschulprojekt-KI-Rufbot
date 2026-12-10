@@ -128,10 +128,10 @@ bei dem sie gefunden wurden.
 
 Die automatisierten Tests decken alle drei Ebenen ab:
 - 93 Unit-Tests im Backend und 25 im Frontend
-- 144 Komponententests (115 im Backend, 29 im Frontend)
-- 30 Akzeptanztests (17 Gesprächsszenarien und 13 Browser-Abläufe)
+- 148 Komponententests (119 im Backend, 29 im Frontend)
+- 32 Akzeptanztests (17 Gesprächsszenarien und 15 Browser-Abläufe)
 
-Alle 292 Tests bestehen, im Backend sind 94 % der Anweisungen abgedeckt. Die Tests laufen bei jeder
+Alle 298 Tests bestehen, im Backend sind 95 % der Anweisungen abgedeckt. Die Tests laufen bei jeder
 Änderung automatisch in GitHub Actions. Sie sind wiederholbar, weil sie mit frischer Testdatenbank,
 festen Testdaten und ohne echte externe Dienste laufen.
 

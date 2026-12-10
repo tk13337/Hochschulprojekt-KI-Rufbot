@@ -1,10 +1,13 @@
 """Rückrufwünsche im Dashboard: anlegen, bearbeiten, Status ändern, löschen (mit Verlauf)."""
 
+from datetime import date
+
 from fastapi import APIRouter, status
 
 from app.api.deps import CurrentUser, DbSession
 from app.models.enums import CallbackStatus
 from app.schemas.callback import CallbackCreate, CallbackRead, CallbackUpdate
+from app.schemas.common import BulkDelete, BulkDeleteResult
 from app.services import activity_service, callback_service
 from app.services.labels import CALLBACK_STATUS
 
@@ -20,9 +23,15 @@ FIELD_LABELS = {
 
 
 @router.get("", response_model=list[CallbackRead])
-def list_callbacks(db: DbSession, _: CurrentUser, status: CallbackStatus | None = None):
-    """Alle Rückrufwünsche, neueste zuerst; optional nach Status gefiltert."""
-    return callback_service.list_callbacks(db, status)
+def list_callbacks(db: DbSession, _: CurrentUser, status: CallbackStatus | None = None, day: date | None = None):
+    """Alle Rückrufwünsche, neueste zuerst; optional nach Status und Eingangstag gefiltert."""
+    return callback_service.list_callbacks(db, status, day)
+
+
+@router.post("/delete-finished", response_model=BulkDeleteResult)
+def delete_finished_callbacks(data: BulkDelete, db: DbSession, _: CurrentUser):
+    """Löscht mehrere erledigte Rückrufwünsche samt Verlauf."""
+    return BulkDeleteResult(deleted=callback_service.delete_finished(db, data.ids))
 
 
 @router.post("", response_model=CallbackRead, status_code=status.HTTP_201_CREATED)

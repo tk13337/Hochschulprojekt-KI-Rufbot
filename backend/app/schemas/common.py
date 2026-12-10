@@ -3,7 +3,7 @@
 from typing import Annotated
 
 from email_validator import EmailNotValidError, validate_email
-from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, StringConstraints
+from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, Field, StringConstraints
 
 from app.services.phone import normalize_phone
 
@@ -44,3 +44,15 @@ PhoneNumber = Annotated[str, StringConstraints(strip_whitespace=True, max_length
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=120)]
 ShortText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=300)]
 LongText = Annotated[str, StringConstraints(strip_whitespace=True, max_length=5000)]
+
+
+class BulkDelete(BaseModel):
+    """IDs der Vorgänge, die gemeinsam gelöscht werden sollen (Aufräumen erledigter Vorgänge)."""
+
+    ids: list[int] = Field(min_length=1, max_length=500)
+
+
+class BulkDeleteResult(BaseModel):
+    """Anzahl der gelöschten Vorgänge."""
+
+    deleted: int

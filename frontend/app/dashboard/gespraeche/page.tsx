@@ -1,8 +1,8 @@
 "use client";
 
 /**
- * Gespräche: Liste mit Filtern und Suche, Detailansicht mit Zusammenfassung und Verlauf,
- * manuelles Erfassen von Telefonaten und CSV-Export. `?open=<id>` öffnet ein Gespräch direkt.
+ * Gespräche: Liste mit Filtern (auch nach Tag) und Suche, Detailansicht mit Zusammenfassung und Verlauf,
+ * manuelles Erfassen von Telefonaten, CSV-Export und Löschen erledigter Gespräche (US-28, US-29). `?open=<id>` öffnet ein Gespräch direkt.
  */
 
 import { type FormEvent, useState } from "react";
@@ -23,6 +23,8 @@ import {
 } from "@/components/ui";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { ExportButton } from "@/components/ExportButton";
+import { DayFilter } from "@/components/lists/DayFilter";
+import { DeleteFinishedButton, DeleteRowButton } from "@/components/lists/DeleteButtons";
 import { OpenFromUrl } from "@/components/search/OpenFromUrl";
 import { CustomerLink } from "@/components/search/CustomerLink";
 import { LIVE_REFRESH_MS, useApi } from "@/hooks/useApi";
@@ -35,9 +37,11 @@ export default function ConversationsPage() {
   const [category, setCategory] = useState("");
   const [status, setStatus] = useState("");
   const [search, setSearch] = useState("");
-  const list = useApi<ConversationListItem[]>(`/api/conversations${query({ category, status, q: search })}`, {
+  const [day, setDay] = useState("");
+  const list = useApi<ConversationListItem[]>(`/api/conversations${query({ category, status, q: search, day })}`, {
     refreshMs: LIVE_REFRESH_MS,
   });
+  const finishedIds = (list.data ?? []).filter((c) => c.status === "erledigt").map((c) => c.id);
   const [openId, setOpenId] = useState<number | null>(null);
   const [creating, setCreating] = useState(false);
 
@@ -84,11 +88,17 @@ export default function ConversationsPage() {
             ))}
           </select>
         </div>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <DayFilter label="Datum" value={day} onChange={setDay} />
+          <DeleteFinishedButton kind="conversations" ids={finishedIds} finishedText="erledigt" onDone={list.reload} />
+        </div>
         {list.error && <Alert>{list.error}</Alert>}
         {list.loading && <Loading />}
         {list.data && list.data.length === 0 && <EmptyState>Keine Gespräche gefunden.</EmptyState>}
         {list.data && list.data.length > 0 && (
-          <Table head={["Datum", "Uhrzeit", "Anrufer / Telefon", "Anliegen", "Kategorie", "Zusammenfassung", "Status"]}>
+          <Table
+            head={["Datum", "Uhrzeit", "Anrufer / Telefon", "Anliegen", "Kategorie", "Zusammenfassung", "Status", ""]}
+          >
             {list.data.map((c) => (
               <tr key={c.id} className="cursor-pointer hover:bg-navy-50" onClick={() => setOpenId(c.id)}>
                 <td className="whitespace-nowrap px-3 py-2">{formatDate(c.started_at)}</td>
@@ -104,6 +114,16 @@ export default function ConversationsPage() {
                 <td className="max-w-xs px-3 py-2 text-navy-700">{truncate(c.summary, 70)}</td>
                 <td className="px-3 py-2">
                   <StatusBadge kind="conversation" status={c.status} />
+                </td>
+                <td className="px-3 py-2 text-right">
+                  {c.status === "erledigt" && (
+                    <DeleteRowButton
+                      kind="conversations"
+                      id={c.id}
+                      label={c.caller_name ?? `#${c.id}`}
+                      onDone={list.reload}
+                    />
+                  )}
                 </td>
               </tr>
             ))}

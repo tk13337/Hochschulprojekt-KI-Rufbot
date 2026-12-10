@@ -1,9 +1,12 @@
 """Gespräche (Sprach-KI und manuell erfasste Telefonate) anzeigen, erfassen, bearbeiten, löschen."""
 
+from datetime import date
+
 from fastapi import APIRouter, status
 
 from app.api.deps import CurrentUser, DbSession
 from app.models.enums import ConversationCategory, ConversationStatus
+from app.schemas.common import BulkDelete, BulkDeleteResult
 from app.schemas.conversation import (
     ConversationCreate,
     ConversationListItem,
@@ -22,9 +25,16 @@ def list_conversations(
     category: ConversationCategory | None = None,
     status: ConversationStatus | None = None,
     q: str | None = None,
+    day: date | None = None,
 ):
-    """Gesprächsliste mit Filter nach Kategorie, Status und Suchbegriff."""
-    return conversation_service.list_conversations(db, category=category, status=status, q=q)
+    """Gesprächsliste mit Filter nach Kategorie, Status, Suchbegriff und Tag."""
+    return conversation_service.list_conversations(db, category=category, status=status, q=q, day=day)
+
+
+@router.post("/delete-finished", response_model=BulkDeleteResult)
+def delete_finished_conversations(data: BulkDelete, db: DbSession, _: CurrentUser):
+    """Löscht mehrere erledigte Gespräche; daraus entstandene Anfragen bleiben erhalten."""
+    return BulkDeleteResult(deleted=conversation_service.delete_finished(db, data.ids))
 
 
 @router.post("", response_model=ConversationRead, status_code=status.HTTP_201_CREATED)
