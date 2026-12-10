@@ -27,7 +27,7 @@ enthält:
 |---|---|
 | High-Level-Struktur (Module, Konnektoren) und Verhalten modelliert | Systemkontext, Verteilung, Bausteinsicht (Komponenten und Konnektoren), Laufzeitsicht (Sequenzdiagramme) |
 | Detailebene: Struktur (Klassendiagramme) und Verhalten (Aktivitäts-/Sequenzdiagramme) | Detailentwurf (Klassen-, Zustands-, Aktivitätsdiagramm), Datenmodell (ER), Laufzeitsicht |
-| Architekturwahl begründet | Architekturtreiber, Architekturentscheidungen (12 ADRs mit Alternativen und Literatur) |
+| Architekturwahl begründet | Architekturtreiber, Architekturentscheidungen (13 ADRs mit Alternativen und Literatur) |
 | Traceability Anforderung → Realisierung | Rückverfolgbarkeit Anforderung → Realisierung |
 | Schnittstellen klar definiert | Schnittstellen (Prinzipien und alle Endpunkte mit Zugriffsschutz) |
 | Notation konsistent und korrekt | Wahl der Modelltypen; alle Diagramme in UML bzw. ER-Notation, aus dem Code abgeleitet |
@@ -196,7 +196,7 @@ Dashboard, die Statusseite und den Cron-Job. Dieselbe Trennung macht das System 
 Anbieter testbar.
 
 Die Architektur ist in Kontext-, Verteilungs-, Baustein- und Laufzeitsicht modelliert. Der
-Detailentwurf umfasst Klassen, Zustände, Aktivitäten, Datenmodell und Schnittstellen. Zwölf ADRs
+Detailentwurf umfasst Klassen, Zustände, Aktivitäten, Datenmodell und Schnittstellen. Dreizehn ADRs
 begründen die Entscheidungen mit Alternativen und Literatur.
 
 Bekannte Grenzen sind:

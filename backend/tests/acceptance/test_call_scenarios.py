@@ -148,7 +148,7 @@ def test_at07_caller_changes_proposed_appointment(client, voice_session, staff_h
         "create_appointment_request",
         customer_name="Paul Test",
         customer_phone="0461 123456",
-        service_type="Reifenwechsel",
+        service_type="Inspektion",
         requested_start=first.isoformat(),
     )
     new_start = first + timedelta(hours=4)

@@ -22,8 +22,9 @@ erreichen niemanden, Termine und Aufträge gehen verloren, und die Mitarbeitende
 ständig vom Telefon unterbrochen.
 
 **Ziel:** Ein KI-Telefonassistent beantwortet Standardfragen, nimmt Terminanfragen und Rückrufwünsche
-strukturiert auf und übergibt sie in ein Dashboard. Mitarbeitende entscheiden über Termine; der
-Assistent bestätigt nie selbst einen Termin.
+strukturiert auf und übergibt sie in ein Dashboard. Mitarbeitende entscheiden über Termine. Nur
+Routineleistungen, die die Werkstatt ausdrücklich freigegeben hat (z. B. Reifen- und Ölwechsel), bucht
+der Assistent bei freiem Zeitfenster direkt verbindlich (US-26).
 
 | Im Umfang | Nicht im Umfang (bewusst) |
 |---|---|
@@ -144,18 +145,20 @@ Priorität nach MoSCoW: **M** = Muss, **S** = Soll, **K** = Kann. „Tests“ ve
 |---|---|---|---|---|---|---|---|
 | US-01 | Als **Anrufende/r** möchte ich Fragen zu Öffnungszeiten, Leistungen und Preisen sofort beantwortet bekommen, damit ich nicht warten oder zurückgerufen werden muss. | 1. Antwort stammt aus der Wissensbasis. 2. „Wann habt ihr samstags offen?“ → „Samstag 8:00 bis 12:00 Uhr“. 3. Deaktivierte Einträge werden nicht verwendet. | Häufigste Anrufgründe sind Standardfragen; sie binden Personal. | SH-3, SH-2 | Produktidee Team ⚑ | M | AT-01, AT-02, UT-KB-*, CT-PUB-03 |
 | US-02 | Als **Anrufende/r** möchte ich, dass die KI nichts erfindet, damit ich mich auf Auskünfte verlassen kann. | 1. Ohne Treffer meldet das Tool `found=false` mit der Anweisung, nichts zu erfinden. 2. KI bietet stattdessen einen Rückruf an. | Falsche Preise/Zusagen schaden Vertrauen und können rechtliche Folgen haben. | SH-3, SH-1 | Team (Risikoanalyse) ⚑ | M | AT-06, UT-KB-07 |
-| US-03 | Als **Anrufende/r** möchte ich per Sprache einen Werkstatttermin anfragen, damit ich auch außerhalb der Bürozeiten einen Termin bekomme. | 1. KI nennt nur freie Fenster innerhalb der Öffnungszeiten. 2. Anfrage wird mit Status „vorgeschlagen“ gespeichert, **nicht bestätigt**. 3. Zeitfenster ist reserviert (keine Doppelbuchung). 4. KI nennt die Vorgangsnummer. | Kernnutzen: Aufträge nicht verlieren. Bestätigung bleibt beim Menschen, da nur er die Werkstattlage kennt. | SH-3, SH-1 | Produktidee Team ⚑ | M | AT-03, AT-08, CT-APPT-02/03, CT-TOOL-04/05 |
-| US-04 | Als **Anrufende/r** möchte ich einen vorgeschlagenen Termin im selben Gespräch ändern können. | 1. Reservierung wird verschoben, altes Fenster wird frei. 2. Nur Anfragen aus dem eigenen Gespräch sind änderbar. | Natürliche Gesprächsführung („doch lieber Dienstag“). | SH-3 | Team ⚑ | S | AT-07, CT-TOOL-06 |
+| US-03 | Als **Anrufende/r** möchte ich per Sprache einen Werkstatttermin anfragen, damit ich auch außerhalb der Bürozeiten einen Termin bekomme. | 1. KI nennt nur freie Fenster innerhalb der Öffnungszeiten. 2. Anfrage wird mit Status „vorgeschlagen“ gespeichert, **nicht bestätigt** – Ausnahme: freigegebene Routineleistungen (US-26). 3. Zeitfenster ist reserviert (keine Doppelbuchung). 4. KI nennt die Vorgangsnummer. | Kernnutzen: Aufträge nicht verlieren. Bestätigung bleibt beim Menschen, da nur er die Werkstattlage kennt. | SH-3, SH-1 | Produktidee Team ⚑ | M | AT-03, AT-08, CT-APPT-02/03, CT-TOOL-04/05 |
+| US-04 | Als **Anrufende/r** möchte ich einen vorgeschlagenen oder direkt gebuchten Termin im selben Gespräch ändern können. | 1. Reservierung wird verschoben, altes Fenster wird frei. 2. Nur Termine aus dem eigenen Gespräch sind änderbar. 3. Ein direkt gebuchter Termin bleibt verbindlich. | Natürliche Gesprächsführung („doch lieber Dienstag“). | SH-3 | Team ⚑ | S | AT-07, AT-14, CT-TOOL-06 |
 | US-05 | Als **Anrufende/r** möchte ich um einen Rückruf bitten, wenn die KI nicht helfen kann. | 1. Name, gültige Telefonnummer und Grund sind Pflicht. 2. Unvollständige Nummer → Nachfrage, nichts gespeichert. 3. Rückruf erscheint als „offen“. | Komplexe Anliegen brauchen einen Menschen; kein Anliegen darf verloren gehen. | SH-3, SH-2 | Produktidee Team ⚑ | M | AT-04, AT-05, CT-CB-02 |
 | US-06 | Als **Kunde** möchte ich den Status meines Termins online prüfen, damit ich nicht anrufen muss. | 1. Vorgangsnummer + Telefonnummer zeigen Status und Termin. 2. Keine persönlichen Daten in der Antwort. 3. Falsche Kombination → gleiche Meldung wie unbekannt. 4. Durchprobieren wird begrenzt. | Entlastet das Telefon; Sicherheit gegen Ausspähen. | SH-3, SH-4 | Team ⚑ | S | CT-STATUS-01..03, FE-CT-STATUS-01/02, E2E-03 |
 | US-07 | Als **Kunde** möchte ich meinen Termin selbst absagen oder einen anderen wünschen. | 1. Absage nur nach Rückfrage; Zeitfenster wird frei; Bestätigungsmail. 2. Änderungswunsch wird vorgemerkt, bisheriger Termin bleibt. 3. Erledigte/abgelehnte Termine nicht änderbar. | Freie Fenster können neu vergeben werden; weniger No-Shows. | SH-3, SH-1 | Team ⚑ | S | CT-SELF-01..08, E2E-03, E2E-04 |
+| US-26 | Als **Anrufende/r** möchte ich einen Reifen- oder Ölwechsel sofort verbindlich buchen, damit ich nicht auf eine Bestätigung warten muss. | 1. Direkt gebucht wird nur, wenn die Leistung in den Einstellungen freigegeben ist (Standard: Reifenwechsel, Ölwechsel), das Zeitfenster frei ist und weder Leistung noch Notiz auf ein Problem hinweisen (z. B. Geräusch, Defekt, Unfall). 2. Sonst bleibt es eine Anfrage (US-03). 3. Der Termin steht als „bestätigt“ im Dashboard und im Kalender; mit E-Mail-Adresse geht eine Bestätigung raus. 4. Der Verlauf zeigt „direkt verbindlich gebucht“ durch den KI-Assistenten. 5. Admins wählen die freigegebenen Leistungen im Dashboard aus; leere Auswahl schaltet die Direktbuchung ab. | Routinearbeiten sind planbar; Kunden wollen sofort Sicherheit, Mitarbeitende sparen das Bestätigen. Die Werkstatt behält die Kontrolle über den Umfang. | SH-3, SH-2, SH-1 | Team-Entscheidung 10.12.2026 | S | AT-11..14, AT-16, UT-RTN-01..04, CT-SET-06 |
+| US-27 | Als **Anrufende/r** möchte ich erfahren, welche Reifengröße für mein Modell üblich ist. | 1. Für 14 gängige Modelle stehen übliche Größen je Generation in der Wissensbasis, mit Quelle recherchiert. 2. Jede Antwort verweist auf Fahrzeugschein (Feld 15.1/15.2) bzw. Reifenflanke als verbindliche Angabe. 3. Für andere Modelle nennt die KI keine Größe, sondern erklärt, wo man sie abliest. 4. Fragen zum Reifenwechsel selbst finden weiterhin Preis und Ablauf. | Häufige Frage vor dem Reifenkauf oder -wechsel; spart Rückrufe. Falsche Größen wären teuer, deshalb nur „üblich“ mit Verweis auf die verbindliche Quelle. | SH-3 | Team-Entscheidung 10.12.2026 | K | AT-15, AT-15b |
 
 ### Epic E2 – Bearbeitung im Dashboard (Werkstattsicht)
 
 | ID | User Story | Akzeptanzkriterien | Rationale | SH | Herkunft | Prio | Tests |
 |---|---|---|---|---|---|---|---|
 | US-08 | Als **Mitarbeiter/in** möchte ich alle Terminanfragen mit Status sehen und filtern. | 1. Liste neueste zuerst, Filter nach Status. 2. Aktualisiert sich alle 30 s ohne Neuladen. | Überblick über offene Arbeit. | SH-2 | Produktidee Team ⚑ | M | CT-APPT-11, E2E-02 |
-| US-09 | Als **Mitarbeiter/in** möchte ich ein Zeitfenster vorschlagen und Termine bestätigen, ablehnen oder als erledigt markieren. | 1. Übergänge nur laut Zustandsmodell (Abschnitt 8). 2. Kein „bestätigt“ ohne Zeitfenster. 3. Ablehnen/Absagen gibt das Fenster frei. 4. Doppelbuchung → Fehlermeldung. | Verbindliche Zusage nur durch Menschen; Kalender bleibt konsistent. | SH-2, SH-1 | Produktidee Team ⚑ | M | CT-APPT-05..08, UT-APPT-01/02, E2E-02 |
+| US-09 | Als **Mitarbeiter/in** möchte ich ein Zeitfenster vorschlagen und Termine bestätigen, ablehnen oder als erledigt markieren. | 1. Übergänge nur laut Zustandsmodell (Abschnitt 8). 2. Kein „bestätigt“ ohne Zeitfenster. 3. Ablehnen/Absagen gibt das Fenster frei. 4. Doppelbuchung → Fehlermeldung. | Verbindliche Zusage durch Menschen (Ausnahme: freigegebene Routineleistungen, US-26); Kalender bleibt konsistent. | SH-2, SH-1 | Produktidee Team ⚑ | M | CT-APPT-05..08, UT-APPT-01/02, E2E-02 |
 | US-10 | Als **Mitarbeiter/in** möchte ich den Kunden beim Bestätigen/Ablehnen per E-Mail informieren können. | 1. Vorschau vor dem Senden. 2. Versand nur mit Häkchen und E-Mail-Adresse. 3. Jeder Versuch wird protokolliert (gesendet/simuliert/fehlgeschlagen). 4. Mail enthält Link zur Statusseite. | Kunde weiß verbindlich Bescheid; Nachweis bei Rückfragen. | SH-2, SH-3 | Team ⚑ | S | CT-NOTIF-01..08, FE-CT-NOTIF-01..04, MT-MAIL-01 |
 | US-11 | Als **Kunde** möchte ich am Vortag an meinen Termin erinnert werden. | 1. Nur bestätigte Termine am Folgetag mit E-Mail. 2. Jede Erinnerung nur einmal. 3. Automatischer Lauf täglich, geschützt durch Geheimnis. | Weniger vergessene Termine. | SH-3, SH-1 | Team ⚑ | K | REM-01..04 |
 | US-12 | Als **Mitarbeiter/in** möchte ich Rückrufwünsche als in Bearbeitung/erledigt markieren. | 1. Status offen → in Bearbeitung → erledigt. 2. Telefonnummer ist anklickbar. 3. Zähler in der Seitenleiste. | Kein Rückruf geht verloren. | SH-2 | Produktidee Team ⚑ | M | CT-CB-01, E2E-11 |
@@ -185,7 +188,7 @@ Priorität nach MoSCoW: **M** = Muss, **S** = Soll, **K** = Kann. „Tests“ ve
 | ID | Kategorie | Anforderung (messbar) | Rationale | Herkunft | Tests / Nachweis |
 |---|---|---|---|---|---|
 | NFR-01 | Transparenz | Vor jedem Gespräch wird angezeigt, dass eine KI antwortet; die KI stellt sich als KI-Assistent vor. | Ehrlichkeit gegenüber Anrufenden; EU-KI-Verordnung Art. 50 (Transparenzpflicht) | SH-4, Team | E2E-01, Systemprompt „Transparenz“ |
-| NFR-02 | Verlässlichkeit | Die KI bestätigt nie selbst einen Termin und nennt keine Information außerhalb der Wissensbasis. | Haftung, Vertrauen | Team | AT-03, AT-06, CT-APPT-02 |
+| NFR-02 | Verlässlichkeit | Die KI bestätigt einen Termin nur bei einer von der Werkstatt freigegebenen Routineleistung mit freiem Zeitfenster und ohne Hinweis auf ein Problem (US-26), sonst nie. Sie nennt keine Information außerhalb der Wissensbasis. | Haftung, Vertrauen | Team | AT-03, AT-06, AT-12, AT-13, UT-RTN-03/04, CT-APPT-02 |
 | NFR-03 | Datenschutz | Datensparsamkeit: Gesprächsverläufe standardmäßig nicht gespeichert; Löschung abgeschlossener Vorgänge nach 90 Tagen; Statusseite zeigt keine persönlichen Daten. | DSGVO Art. 5 (Datenminimierung, Speicherbegrenzung) | SH-4 | CT-VOICE-06, RET-01..03, CT-STATUS-01 |
 | NFR-04 | Sicherheit | Alle internen Endpunkte nur mit Anmeldung; Passwörter gehasht; Login-Bremse (10 Versuche/10 min); API-Schlüssel nie im Browser; Sicherheits-Header. | Schutz von Kundendaten und Kosten | SH-1, SH-4 | CT-AUTH-*, SEC-01/02, CT-SET-04, CT-VOICE-04 |
 | NFR-05 | Missbrauchsschutz | Höchstens 10 Gesprächsstarts pro Stunde und IP; Statusseite gegen Durchprobieren begrenzt. | Gesprächsguthaben der Sprach-KI kostet Geld | SH-1, SH-6 | CT-VOICE-05, CT-STATUS-03 |
@@ -200,7 +203,7 @@ Priorität nach MoSCoW: **M** = Muss, **S** = Soll, **K** = Kann. „Tests“ ve
 ## 7. Gesprächsszenarien
 
 Die Szenarien beschreiben typische Anrufe und sind 1:1 als Akzeptanztests umgesetzt
-(`backend/tests/acceptance/test_call_scenarios.py`). Der Systemprompt der KI steht in
+(`backend/tests/acceptance/test_call_scenarios.py`, `test_direct_booking.py`, `test_tire_sizes.py`). Der Systemprompt der KI steht in
 [`voice-agent/prompts/rufbot_system_prompt.md`](../../voice-agent/prompts/rufbot_system_prompt.md).
 
 | ID | Szenario | Erwartetes Verhalten | Test |
@@ -213,6 +216,9 @@ Die Szenarien beschreiben typische Anrufe und sind 1:1 als Akzeptanztests umgese
 | GS-06 | Frage, die die Wissensbasis nicht kennt | Nichts erfinden, Rückruf anbieten | AT-06 |
 | GS-07 | Termin im Gespräch umentscheiden | Reservierung verschieben | AT-07 |
 | GS-08 | Gewünschtes Fenster schon belegt | Alternativen anbieten | AT-08 |
+| GS-09 | Reifenwechsel am Donnerstag gewünscht, Fenster frei | Termin sofort verbindlich, Vorgangsnummer, ggf. Bestätigungsmail | AT-11 |
+| GS-10 | Reifenwechsel, „ein Reifen verliert Luft“ | Nur Anfrage – ein Mitarbeiter entscheidet | AT-12 |
+| GS-11 | „Ich habe einen Golf, welche Reifengröße brauche ich?“ | Übliche Größen nennen, auf Fahrzeugschein verweisen | AT-15 |
 
 ---
 
@@ -224,7 +230,7 @@ stateDiagram-v2
     [*] --> vorgeschlagen: Anfrage mit Zeitfenster (KI oder Dashboard)
     offen --> vorgeschlagen: Mitarbeiter schlägt Zeitfenster vor
     vorgeschlagen --> offen: Zeitfenster entfernt
-    vorgeschlagen --> bestaetigt: Mitarbeiter bestätigt
+    vorgeschlagen --> bestaetigt: Mitarbeiter bestätigt / KI bei freigegebener Routineleistung
     offen --> abgelehnt
     vorgeschlagen --> abgelehnt
     bestaetigt --> abgelehnt
@@ -238,6 +244,8 @@ stateDiagram-v2
 ```
 
 Regel: Bei **abgelehnt**, **storniert** und Rückkehr zu **offen** wird das Zeitfenster freigegeben.
+Den Übergang nach **bestaetigt** löst ein Mitarbeiter aus. Einzige Ausnahme ist die Direktbuchung (US-26): Die KI
+bestätigt direkt nach dem Reservieren, wenn die Leistung freigegeben ist und nichts auf ein Problem hindeutet.
 Festgelegt in `backend/app/services/appointment_service.py` (`ALLOWED_TRANSITIONS`), identisch im
 Frontend geprüft (FE-UT-LBL-01).
 

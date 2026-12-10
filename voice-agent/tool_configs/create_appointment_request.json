@@ -1,7 +1,7 @@
 {
   "type": "client",
   "name": "create_appointment_request",
-  "description": "Speichert eine Terminanfrage. Erst aufrufen, wenn Name, Telefonnummer und gewünschte Leistung bekannt sind. Wenn der Anrufer ein konkretes freies Zeitfenster gewählt hat, requested_start angeben. Das Ergebnis ist eine ANFRAGE, keine verbindliche Buchung.",
+  "description": "Speichert einen Terminwunsch. Erst aufrufen, wenn Name, Telefonnummer und gewünschte Leistung bekannt sind. Wenn der Anrufer ein konkretes freies Zeitfenster gewählt hat, requested_start angeben. Routineleistungen (z. B. Reifenwechsel, Ölwechsel) bucht das System bei freiem Zeitfenster direkt verbindlich, wenn die Werkstatt das freigegeben hat; dann ist confirmed true. Sonst ist es eine ANFRAGE, die ein Mitarbeiter bestätigt. Sag dem Anrufer genau das, was im Feld message steht.",
   "expects_response": true,
   "parameters": {
     "type": "object",
@@ -20,7 +20,7 @@
       },
       "service_type": {
         "type": "string",
-        "description": "z. B. 'Inspektion', 'Reifenwechsel'."
+        "description": "Nur die Leistung, z. B. 'Inspektion', 'Reifenwechsel'. Mehrere Leistungen alle nennen."
       },
       "preferred_period": {
         "type": "string",
@@ -32,7 +32,7 @@
       },
       "notes": {
         "type": "string",
-        "description": "Weitere Angaben, z. B. Fahrzeugmodell oder Problem."
+        "description": "Weitere Angaben, z. B. Fahrzeugmodell, Reifengröße oder ein geschildertes Problem."
       }
     },
     "required": [

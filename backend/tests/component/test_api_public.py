@@ -16,7 +16,7 @@ def test_public_knowledge_lists_active_entries_without_keywords(client) -> None:
     res = client.get("/api/public/knowledge")
     assert res.status_code == 200
     entries = res.json()
-    assert len(entries) == 35  # 18 Grundeinträge + 17 Leistungsdetails und neue Leistungen
+    assert len(entries) == 50  # 18 Grundeinträge + 17 Leistungsdetails + 15 Einträge zu Reifengrößen
     assert set(entries[0]) == {"id", "category", "title", "content"}
     assert {"leistungen", "preise", "faq"} <= {e["category"] for e in entries}
 

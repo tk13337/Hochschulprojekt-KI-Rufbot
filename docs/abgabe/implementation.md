@@ -140,8 +140,10 @@ Zustandsautomat einer Terminanfrage::
       └──────► abgelehnt ◄───────────┘
                 (vorgeschlagen ──► offen: Zeitfenster freigeben)
 
-* Nur ein Mitarbeiter kann ``bestaetigt`` setzen – der Bot erzeugt höchstens
-  ``vorgeschlagen`` (Kunde hat ein freies Zeitfenster gewählt).
+* Grundsätzlich setzt ein Mitarbeiter ``bestaetigt`` – der Bot erzeugt ``vorgeschlagen`` (Kunde hat
+  ein freies Zeitfenster gewählt). Ausnahme: Routineleistungen, die die Werkstatt in den Einstellungen
+  freigegeben hat, bestätigt der Bot direkt (``auto_confirm_routine``, Regeln in ``routine_services``).
+* Ein vorgeschlagenes oder bestätigtes Zeitfenster ist im Kalender belegt.
 """
 ```
 

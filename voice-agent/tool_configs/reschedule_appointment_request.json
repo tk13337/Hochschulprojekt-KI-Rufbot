@@ -1,7 +1,7 @@
 {
   "type": "client",
   "name": "reschedule_appointment_request",
-  "description": "Ändert das Zeitfenster einer in DIESEM Gespräch angelegten Terminanfrage.",
+  "description": "Ändert das Zeitfenster eines in DIESEM Gespräch angelegten Termins (Anfrage oder direkt gebuchter Routinetermin).",
   "expects_response": true,
   "parameters": {
     "type": "object",

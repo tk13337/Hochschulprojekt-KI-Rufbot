@@ -127,6 +127,13 @@ function CompanyForm({
   const setField = (key: keyof CompanySettings) => (e: { target: { value: string } }) =>
     setForm({ ...form, [key]: e.target.value });
 
+  function toggleService(key: string, on: boolean) {
+    const selected = new Set(form.auto_confirm_services);
+    if (on) selected.add(key);
+    else selected.delete(key);
+    setForm({ ...form, auto_confirm_services: [...selected] });
+  }
+
   function setDay(day: string, range: [string, string] | null) {
     const hours: OpeningHours = { ...form.opening_hours, [day]: range ? [range] : [] };
     setForm({ ...form, opening_hours: hours });
@@ -137,9 +144,10 @@ function CompanyForm({
     setError(null);
     setSaved(false);
     try {
-      const { id: _id, updated_at: _u, ...payload } = form;
+      const { id: _id, updated_at: _u, routine_service_choices: _c, ...payload } = form;
       void _id;
       void _u;
+      void _c;
       await api.put("/api/settings/company", {
         ...payload,
         appointment_slot_minutes: Number(form.appointment_slot_minutes),
@@ -255,6 +263,25 @@ function CompanyForm({
                 </span>
               </span>
             </label>
+          </div>
+        </Card>
+        <Card title="Direktbuchung durch die KI">
+          <p className="mb-3 text-sm text-navy-700">
+            Bei diesen Routineleistungen bucht die KI einen Termin sofort verbindlich, wenn das gewählte Zeitfenster
+            frei ist. Alle anderen Termine bleiben Anfragen, die ein Mitarbeiter bestätigt. Schildert der Anrufer ein
+            Problem (z. B. Geräusch, Defekt, Unfall), entscheidet ebenfalls ein Mitarbeiter.
+          </p>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {form.routine_service_choices.map(({ key, label }) => (
+              <label key={key} className="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={form.auto_confirm_services.includes(key)}
+                  onChange={(e) => toggleService(key, e.target.checked)}
+                />
+                {label}
+              </label>
+            ))}
           </div>
         </Card>
       </fieldset>

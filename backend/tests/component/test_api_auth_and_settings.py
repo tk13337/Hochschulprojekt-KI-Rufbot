@@ -94,3 +94,18 @@ def test_public_company_info_without_login(client) -> None:
     res = client.get("/api/public/company")
     assert res.status_code == 200
     assert res.json()["is_demo_data"] is False
+
+
+def test_set_06_direct_booking_services_validated(client, admin_headers) -> None:
+    """CT-SET-06: Auswahl der direkt buchbaren Leistungen – Standard, Auswahlliste, Prüfung unbekannter Werte."""
+    data = client.get("/api/settings/company", headers=admin_headers).json()
+    assert data["auto_confirm_services"] == ["reifenwechsel", "oelwechsel"]
+    assert {c["key"] for c in data["routine_service_choices"]} >= {"reifenwechsel", "oelwechsel", "inspektion"}
+
+    data["auto_confirm_services"] = ["oelwechsel", "inspektion", "oelwechsel"]
+    res = client.put("/api/settings/company", json=data, headers=admin_headers)
+    assert res.status_code == 200
+    assert res.json()["auto_confirm_services"] == ["oelwechsel", "inspektion"]
+
+    data["auto_confirm_services"] = ["motorinstandsetzung"]
+    assert client.put("/api/settings/company", json=data, headers=admin_headers).status_code == 422

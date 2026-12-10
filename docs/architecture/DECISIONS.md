@@ -11,13 +11,14 @@ werden unten angehängt. Eine Entscheidung wird nicht gelöscht, sondern durch e
 | ADR-03 | Sprach-KI als Dienst (ElevenLabs), Tools über unser Backend | angenommen |
 | ADR-04 | Web-Anruf im Browser statt echter Telefonnummer | angenommen |
 | ADR-05 | Externe Dienste hinter Schnittstellen, Demo-Modus ohne Schlüssel | angenommen |
-| ADR-06 | Terminanfrage statt Buchung, Bestätigung durch Menschen | angenommen |
+| ADR-06 | Terminanfrage statt Buchung, Bestätigung durch Menschen | angenommen, durch ADR-13 eingeschränkt |
 | ADR-07 | Hosting auf Vercel + Neon (Free-Tarife) | angenommen |
 | ADR-08 | Zustandslose Anmeldung mit JWT, getrennter Token für Gespräche | angenommen |
 | ADR-09 | Rate-Limit im Speicher je Instanz | angenommen (mit bekannter Grenze) |
 | ADR-10 | Eine Zeitzone: Firmenzeit Europe/Berlin | angenommen |
 | ADR-11 | Datensparsamkeit: kein Transkript standardmäßig, 90-Tage-Löschfrist | angenommen |
 | ADR-12 | Wissenssuche ohne Vektordatenbank | angenommen |
+| ADR-13 | Direktbuchung freigegebener Routineleistungen | angenommen |
 
 ---
 
@@ -201,6 +202,34 @@ Kosten wären höher und die Ergebnisse schwerer zu testen.
 - (−) Synonyme müssen als Schlüsselwörter gepflegt werden.
 
 ---
+
+## ADR-13 – Direktbuchung freigegebener Routineleistungen
+
+**Kontext:** ADR-06 lässt jeden Termin von einem Mitarbeiter bestätigen. Für Routinearbeiten wie
+Reifen- oder Ölwechsel ist das unnötig: Dauer und Material sind planbar, und Anrufende wollen sofort
+Sicherheit. Gleichzeitig darf die KI keine Zusage geben, die die Werkstatt nicht halten kann.
+
+**Entscheidung:** Die KI bucht verbindlich, wenn drei Bedingungen erfüllt sind:
+1. Die Leistung ist in den Einstellungen freigegeben (`CompanySettings.auto_confirm_services`,
+   Standard: Reifenwechsel und Ölwechsel).
+2. Das gewählte Zeitfenster ist frei und reserviert.
+3. Weder die Leistung noch die Notiz deuten auf ein Problem hin (z. B. Geräusch, Defekt, Unfall).
+
+Die Prüfung liegt im Backend (`routine_services.is_auto_confirmable`, `appointment_service.auto_confirm_routine`),
+nicht im Prompt. Im Zweifel bleibt es eine Anfrage. Die KI erfährt das Ergebnis über das Feld `confirmed`
+und sagt dem Anrufer nur, was im Ergebnis steht.
+
+**Alternativen:**
+- Feste Liste im Code: Die Werkstatt könnte den Umfang nicht selbst steuern.
+- Entscheidung durch das Sprachmodell: nicht prüfbar und nicht testbar; Regeln gehören ins Backend (ADR-03).
+
+**Konsequenzen:**
+- (+) Sofortige Zusage für Routinearbeiten, weniger Arbeit im Dashboard. Abschalten mit einem Klick.
+- (+) Dieselben Regeln wie bisher: Zustandsautomat, Reservierung, Doppelbuchungsschutz, Bestätigungsmail.
+- (−) Die Erkennung arbeitet mit Wortstämmen. Ungewöhnliche Formulierungen führen zu einer Anfrage statt
+  einer Buchung. Das ist die sichere Richtung.
+- (−) Weitere Arbeiten, die nicht auf ein Problem hindeuten („Ölwechsel und Scheibenwischer“), werden mit
+  gebucht. Die Werkstatt sieht sie im Termin.
 
 ## Literatur
 

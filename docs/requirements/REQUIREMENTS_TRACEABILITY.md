@@ -12,7 +12,7 @@ Pfade sind relativ zum Repository. `be/` = `backend/app/`, `fe/` = `frontend/`.
 | US-01 Auskunft | Idee ⚑ | Wissenssuche, Tool | `be/services/knowledge_service.py`, `be/voice/tools.py` (`search_knowledge`) | `fe/components/voice/VoiceDemo.tsx` | AT-01, AT-02, UT-KB-01..20 |
 | US-02 Nichts erfinden | Team ⚑ | Tool, Systemprompt | `be/voice/tools.py`; `voice-agent/prompts/rufbot_system_prompt.md` | – | AT-06 |
 | US-03 Termin anfragen | Idee ⚑ | Terminanfragen, Kalender, Tool | `be/services/appointment_service.py`, `calendar_service.py`, `be/voice/tools.py` | `VoiceDemo.tsx` | AT-03, AT-08, CT-APPT-02/03, CT-TOOL-04 |
-| US-04 Im Gespräch ändern | Team ⚑ | Tool | `be/voice/tools.py` (`reschedule_appointment_request`) | – | AT-07, CT-TOOL-06 |
+| US-04 Im Gespräch ändern | Team ⚑ | Tool | `be/voice/tools.py` (`reschedule_appointment_request`) | – | AT-07, AT-14, CT-TOOL-06 |
 | US-05 Rückrufwunsch | Idee ⚑ | Rückrufe, Telefonnummern | `be/services/callback_service.py`, `phone.py` | – | AT-04, AT-05, CT-CB-02, UT-PHONE |
 | US-06 Statusseite | Team ⚑ | Öffentliche API | `be/api/routes/public.py` | `fe/app/(site)/termin/page.tsx`, `components/site/StatusCheck.tsx` | CT-STATUS-01..03, FE-CT-STATUS-01..05, E2E-03 |
 | US-07 Absagen/Ändern | Team ⚑ | Öffentliche API, Terminanfragen | `be/api/routes/public.py`, `appointment_service.py` (`change_status`, `record_change_request`) | `StatusCheck.tsx` | CT-SELF-01..08, E2E-03, E2E-04 |
@@ -30,12 +30,14 @@ Pfade sind relativ zum Repository. `be/` = `backend/app/`, `fe/` = `frontend/`.
 | US-19 Wissensbasis pflegen | Idee ⚑ | Wissensbasis | `be/api/routes/knowledge.py`, `knowledge_service.py` | `fe/app/dashboard/wissensbasis/page.tsx` | CT-KB-01/02, CT-PUB-02/03 |
 | US-20 Benutzerverwaltung | DEF-016 | Benutzer | `be/services/user_service.py`, `be/api/routes/auth.py` | `components/settings/UserManagement.tsx` | USR-01..06, E2E-06 |
 | US-21 Eigenes Passwort | Team 09.12. | Benutzer | `user_service.py` | `components/settings/OwnAccount.tsx` | USR-07, E2E-07 |
-| US-22 Firmendaten | Idee ⚑ | Einstellungen | `be/services/company_service.py`, `be/api/routes/settings.py` | `fe/app/dashboard/einstellungen/page.tsx` | CT-SET-01..05 |
+| US-22 Firmendaten | Idee ⚑ | Einstellungen | `be/services/company_service.py`, `be/api/routes/settings.py` | `fe/app/dashboard/einstellungen/page.tsx` | CT-SET-01..06 |
 | US-23 Statistik | Team 09.12. | Auswertung | `be/services/analytics_service.py` | `fe/app/dashboard/statistik/page.tsx`, `components/charts/BarCharts.tsx` | AN-01..06, E2E-05 |
 | US-24 CSV-Export | Team 09.12. | Export | `be/services/export_service.py`, `be/api/routes/export.py` | `components/ExportButton.tsx` | EXP-01..04, E2E-08 |
 | US-25 Webseite | Team ⚑ | Webseite | `be/api/routes/public.py` | `fe/app/(site)/*`, `components/site/*` | FE-CT-WEB-01..11, CT-PUB-01..04, E2E-01 |
+| US-26 Direktbuchung Routineleistungen | Team 10.12. | Terminanfragen, Einstellungen, Tool | `be/services/routine_services.py`, `appointment_service.py` (`auto_confirm_routine`, `rebook_routine`), `be/voice/tools.py`, `be/models/company.py` (`auto_confirm_services`) | `fe/app/dashboard/einstellungen/page.tsx` | AT-11..14, AT-16, UT-RTN-01..04, CT-SET-06, E2E-13 |
+| US-27 Reifengrößen | Team 10.12. | Wissensbasis | `be/seed_knowledge_tires.py`, `knowledge_service.py` | Webseite (FAQ) | AT-15, AT-15b, CT-PUB-02 |
 | NFR-01 Transparenz | SH-4 | Webseite, Prompt | Systemprompt „Transparenz“ | `components/site/CallWidget.tsx` | E2E-01, FE-CT-WEB-* |
-| NFR-02 Verlässlichkeit | Team | Tools, Zustandsautomat | `be/voice/tools.py`, `appointment_service.py` | – | AT-03, AT-06, CT-APPT-02 |
+| NFR-02 Verlässlichkeit | Team | Tools, Zustandsautomat, Routineregeln | `be/voice/tools.py`, `appointment_service.py`, `routine_services.py` | – | AT-03, AT-06, AT-12, AT-13, UT-RTN-03/04, CT-APPT-02 |
 | NFR-03 Datenschutz | SH-4 | Löschfrist, Statusseite | `be/services/retention_service.py`, `be/api/routes/public.py` | `fe/lib/privacy.ts` | RET-01..03, CT-STATUS-01, CT-VOICE-06, EXP-03 |
 | NFR-04 Sicherheit | SH-1/4 | Querschnitt | `be/core/security.py`, `be/api/deps.py`, `be/main.py` | `fe/lib/api.ts` | CT-AUTH-01..06, SEC-01/02, CT-SET-04, CT-VOICE-04 |
 | NFR-05 Missbrauch | SH-1 | Rate-Limit | `be/core/rate_limit.py` | – | CT-VOICE-05, CT-STATUS-03, UT-RL-01 |
@@ -44,14 +46,14 @@ Pfade sind relativ zum Repository. `be/` = `backend/app/`, `fe/` = `frontend/`.
 | NFR-08 Wartbarkeit | SH-5/6 | – | ruff-Konfiguration `backend/pyproject.toml` | ESLint, Prettier | CI-Workflow |
 | NFR-09 Austauschbarkeit | SH-6 | Provider | `get_voice_provider`, `get_email_provider` | – | CT-VOICE-01, CT-NOTIF-07 |
 
-**Abdeckung:** Alle 25 User Stories und 9 von 10 NFR sind durch mindestens einen automatisierten Test
+**Abdeckung:** Alle 27 User Stories und 9 von 10 NFR sind durch mindestens einen automatisierten Test
 abgesichert. NFR-10 (Antwortzeit) ist noch nicht gemessen ⚑.
 
 ## 2. Vorgaben des Professors → Nachweis
 
 | PR | Kurz | Nachweis im Repository | Stand |
 |---|---|---|---|
-| PR-01..04 | Anforderungen, Detail, Rationale, mehrere Formen | [PRODUCT_REQUIREMENTS.md](PRODUCT_REQUIREMENTS.md): 25 User Stories, 10 NFR, Use-Case-Diagramm, Use-Case-Beschreibungen, Gesprächsszenarien, Zustandsdiagramm | erfüllt |
+| PR-01..04 | Anforderungen, Detail, Rationale, mehrere Formen | [PRODUCT_REQUIREMENTS.md](PRODUCT_REQUIREMENTS.md): 27 User Stories, 10 NFR, Use-Case-Diagramm, Use-Case-Beschreibungen, Gesprächsszenarien, Zustandsdiagramm | erfüllt |
 | PR-05 | Kundenfeedback | `docs/feedback/FEEDBACK_LOG.md` (Vorlage) | **Team** |
 | PR-06, PR-11 | Traceability | dieses Dokument | erfüllt (Feedback-IDs ⚑) |
 | PR-07..10 | Architektur, Entwurf, Begründung, Prinzipien | [ARCHITECTURE.md](../architecture/ARCHITECTURE.md), [DECISIONS.md](../architecture/DECISIONS.md) | erfüllt |
