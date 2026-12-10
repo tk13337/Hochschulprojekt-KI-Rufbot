@@ -2,7 +2,7 @@
 
 from datetime import datetime
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import AliasPath, BaseModel, Field, model_validator
 
 from app.models.enums import (
     AppointmentStatus,
@@ -105,6 +105,7 @@ class AppointmentRead(ORMModel):
     conversation_id: int | None
     customer_name: str
     customer_phone: str
+    customer_number: str | None = Field(default=None, validation_alias=AliasPath("customer", "number"))  # K-10001
     customer_email: str | None
     reference_code: str | None
     service_type: str

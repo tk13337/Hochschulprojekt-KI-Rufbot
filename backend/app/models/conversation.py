@@ -13,6 +13,7 @@ from app.models.enums import ConversationCategory, ConversationChannel, Conversa
 if TYPE_CHECKING:
     from app.models.appointment import AppointmentRequest
     from app.models.callback import CallbackRequest
+    from app.models.customer import Customer
 
 
 class Conversation(TimestampMixin, Base):
@@ -46,4 +47,8 @@ class Conversation(TimestampMixin, Base):
     )
     callback_requests: Mapped[list["CallbackRequest"]] = relationship(
         back_populates="conversation", passive_deletes=True
+    )
+    # Kunde zur Telefonnummer (nur lesend; gepflegt von customer_sync, ADR-15)
+    customer: Mapped["Customer | None"] = relationship(
+        primaryjoin="foreign(Conversation.caller_phone) == Customer.phone", viewonly=True, lazy="selectin"
     )

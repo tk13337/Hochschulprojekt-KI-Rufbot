@@ -79,6 +79,8 @@ export interface Appointment {
   conversation_id: number | null;
   customer_name: string;
   customer_phone: string;
+  /** Kundennummer, z. B. „K-10001“ */
+  customer_number: string | null;
   customer_email: string | null;
   reference_code: string | null;
   service_type: string;
@@ -101,6 +103,7 @@ export interface Callback {
   conversation_id: number | null;
   name: string;
   phone: string;
+  customer_number: string | null;
   reason: string;
   preferred_time: string | null;
   staff_note: string | null;
@@ -116,6 +119,7 @@ export interface ConversationListItem {
   category: ConversationCategory;
   caller_name: string | null;
   caller_phone: string | null;
+  customer_number: string | null;
   concern: string | null;
   summary: string | null;
   started_at: string;
@@ -284,6 +288,7 @@ export interface SearchHit {
 export interface CustomerHit {
   phone: string;
   name: string;
+  number: string | null;
   contacts: number;
 }
 
@@ -296,12 +301,39 @@ export interface SearchResult {
 export interface CustomerHistory {
   phone: string;
   name: string;
+  number: string | null;
   email: string | null;
   first_contact: string | null;
   appointments: number;
   callbacks: number;
   conversations: number;
   timeline: SearchHit[];
+}
+
+/** Kunde in der Kundenübersicht (US-32). */
+export interface CustomerSummary {
+  number: string;
+  phone: string;
+  name: string;
+  email: string | null;
+  first_contact: string;
+  last_contact: string;
+  appointments: number;
+  callbacks: number;
+  conversations: number;
+  open_items: number;
+  next_appointment: string | null;
+}
+
+export type CustomerFilter = "alle" | "offen" | "stamm" | "neu";
+export type CustomerSort = "letzter_kontakt" | "name" | "nummer" | "kontakte";
+
+export interface CustomerOverview {
+  total: number;
+  with_open: number;
+  regulars: number;
+  new_customers: number;
+  customers: CustomerSummary[];
 }
 
 /** Eintrag im Verlauf „wer hat was wann“. */

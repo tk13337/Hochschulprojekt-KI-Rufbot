@@ -1,8 +1,8 @@
 """Suche über Terminanfragen, Rückrufe und Gespräche sowie Kundenhistorie.
 
-Ein „Kunde“ ist im System keine eigene Tabelle: Kontakte werden über die normalisierte
-Telefonnummer (z. B. ``+49461123456``) zusammengeführt. Das genügt für einen Betrieb
-und vermeidet doppelte Datenhaltung (Datensparsamkeit).
+Kontakte werden über die normalisierte Telefonnummer (z. B. ``+49461123456``) einem Kunden
+zugeordnet. Die Kundentabelle mit der Kundennummer pflegt ``app.models.customer_sync`` (ADR-15);
+die Suche findet Kunden auch über ihre Nummer (``K-10001``).
 """
 
 import re
@@ -11,8 +11,9 @@ from datetime import datetime
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
-from app.models import AppointmentRequest, CallbackRequest, Conversation
+from app.models import AppointmentRequest, CallbackRequest, Conversation, Customer
 from app.schemas.search import CustomerHistory, CustomerHit, SearchHit, SearchResult
+from app.services.customer_service import find_by_phone, parse_number
 from app.services.phone import InvalidPhoneNumberError, normalize_phone
 
 PER_KIND = 6
@@ -77,7 +78,10 @@ def search(db: Session, query: str) -> SearchResult:
     """Sucht in Terminanfragen, Rückrufen und Gesprächen; leitet daraus passende Kunden ab."""
     q = query.strip()
     pattern = _like(q)
-    phone = _phone_fragment(q)
+    # Kundennummer (K-10001): Kontakte dieses Kunden über seine Telefonnummer finden
+    number_id = parse_number(q)
+    by_number = db.get(Customer, number_id) if number_id else None
+    phone = by_number.phone.lstrip("+") if by_number else _phone_fragment(q)
     phone_like = _like(phone) if phone else None
 
     def with_phone(column, *others):
@@ -121,12 +125,17 @@ def search(db: Session, query: str) -> SearchResult:
 
     # Kunden aus den Treffern ableiten (eine Zeile je Telefonnummer, neuester Name)
     names: dict[str, str] = {}
+    if by_number:
+        names[by_number.phone] = by_number.name or "Unbekannter Anrufer"
     for h in hits:
         if h.phone and h.phone not in names and h.title != "Unbekannter Anrufer":
             names[h.phone] = h.title
-    customers = [
-        CustomerHit(phone=p, name=n, contacts=_count_contacts(db, p)) for p, n in list(names.items())[:MAX_CUSTOMERS]
-    ]
+    customers = []
+    for p, n in list(names.items())[:MAX_CUSTOMERS]:
+        known = find_by_phone(db, p)
+        customers.append(
+            CustomerHit(phone=p, name=n, number=known.number if known else None, contacts=_count_contacts(db, p))
+        )
     return SearchResult(query=q, customers=customers, hits=hits)
 
 
@@ -154,8 +163,10 @@ def customer_history(db: Session, phone: str) -> CustomerHistory | None:
 
     latest_email = max((a for a in appts if a.customer_email), key=lambda a: a.created_at, default=None)
     first: datetime | None = min((h.timestamp for h in timeline), default=None)
+    known = find_by_phone(db, phone)
     return CustomerHistory(
         phone=phone,
+        number=known.number if known else None,
         name=named[0] if named else "Unbekannter Anrufer",
         email=latest_email.customer_email if latest_email else None,
         first_contact=first,

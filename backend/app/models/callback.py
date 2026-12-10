@@ -10,6 +10,7 @@ from app.models.enums import CallbackStatus
 
 if TYPE_CHECKING:
     from app.models.conversation import Conversation
+    from app.models.customer import Customer
 
 
 class CallbackRequest(TimestampMixin, Base):
@@ -27,3 +28,7 @@ class CallbackRequest(TimestampMixin, Base):
     status: Mapped[CallbackStatus] = mapped_column(enum_type(CallbackStatus), default=CallbackStatus.OFFEN, index=True)
 
     conversation: Mapped["Conversation | None"] = relationship(back_populates="callback_requests")
+    # Kunde zur Telefonnummer (nur lesend; gepflegt von customer_sync, ADR-15)
+    customer: Mapped["Customer | None"] = relationship(
+        primaryjoin="foreign(CallbackRequest.phone) == Customer.phone", viewonly=True, lazy="selectin"
+    )

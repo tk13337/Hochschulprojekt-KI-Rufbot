@@ -27,6 +27,7 @@ import { DayFilter } from "@/components/lists/DayFilter";
 import { DeleteFinishedButton, DeleteRowButton } from "@/components/lists/DeleteButtons";
 import { OpenFromUrl } from "@/components/search/OpenFromUrl";
 import { CustomerLink } from "@/components/search/CustomerLink";
+import { CustomerNumber } from "@/components/search/CustomerNumber";
 import { LIVE_REFRESH_MS, useApi } from "@/hooks/useApi";
 import { ApiError, api, query } from "@/lib/api";
 import { formatDate, formatDateTime, formatSlot, formatTime, truncate } from "@/lib/format";
@@ -104,7 +105,9 @@ export default function ConversationsPage() {
                 <td className="whitespace-nowrap px-3 py-2">{formatDate(c.started_at)}</td>
                 <td className="px-3 py-2">{formatTime(c.started_at)}</td>
                 <td className="px-3 py-2">
-                  <div>{c.caller_name ?? "Unbekannt"}</div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {c.caller_name ?? "Unbekannt"} <CustomerNumber value={c.customer_number} />
+                  </div>
                   <div className="text-xs text-navy-700">{c.caller_phone ?? "keine Nummer"}</div>
                 </td>
                 <td className="px-3 py-2">{truncate(c.concern, 50)}</td>
@@ -206,6 +209,11 @@ function ConversationDetail({ id, onClose, onChanged }: { id: number; onClose: (
           </DetailRow>
           <DetailRow label="Kategorie">{CATEGORY_LABELS[c.category]}</DetailRow>
           <DetailRow label="Anrufer">{c.caller_name ?? "–"}</DetailRow>
+          {c.customer_number && (
+            <DetailRow label="Kundennummer">
+              <CustomerNumber value={c.customer_number} />
+            </DetailRow>
+          )}
           <DetailRow label="Telefon">
             {c.caller_phone ?? "–"}
             <CustomerLink phone={c.caller_phone} />

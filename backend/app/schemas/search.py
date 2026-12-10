@@ -22,6 +22,7 @@ class CustomerHit(BaseModel):
 
     phone: str
     name: str
+    number: str | None = None  # Kundennummer, z. B. K-10001
     contacts: int  # Anzahl Gespräche + Terminanfragen + Rückrufe
 
 
@@ -38,6 +39,7 @@ class CustomerHistory(BaseModel):
 
     phone: str
     name: str
+    number: str | None = None  # Kundennummer, z. B. K-10001
     email: str | None
     first_contact: datetime | None
     appointments: int

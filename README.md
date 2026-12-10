@@ -31,7 +31,8 @@ Zugangsdaten für das Dashboard gibt das Team auf Anfrage heraus; sie stehen nic
 **Für Mitarbeitende (Dashboard)**
 - Übersicht mit Kennzahlen, Gespräche mit Zusammenfassung, Terminanfragen, Rückrufwünsche, Kalender
 - Listen nach Tag filtern, abgearbeitete Vorgänge einzeln oder gesammelt löschen (mit Rückfrage)
-- Suche (Strg+K) über Kunden, Telefonnummern und Vorgangsnummern; Kundenhistorie je Telefonnummer
+- Kundenübersicht mit fester Kundennummer (K-10001 …), Filtern für offene Vorgänge, Stamm- und Neukunden
+- Suche (Strg+K) über Kunden, Kundennummern, Telefonnummern und Vorgangsnummern; Kundenhistorie je Kunde
 - Verlauf „wer hat was wann“ an jeder Terminanfrage und jedem Rückrufwunsch
 - Live-Hinweise bei neuen Anfragen (optional mit Ton und Desktop-Benachrichtigung)
 - Tagesplan zum Ausdrucken und Abhaken (Termine und Rückrufe als erledigt markieren), Statistik, CSV-Export für Excel

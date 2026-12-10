@@ -263,6 +263,37 @@ für `@media screen`. Alle Text-/Flächenpaare haben einen Kontrast von mindeste
 - (−) Farben außerhalb der Variablen (feste Hex-Werte) werden nicht umgedeutet. Die Illustrationen der
   Webseite bleiben deshalb hell; sie wirken im Dunkelmodus wie Bilder.
 
+## ADR-15 – Kundentabelle mit fester Kundennummer, automatisch gepflegt
+
+**Kontext:** Bisher war ein „Kunde“ keine eigene Tabelle: Suche und Kundenhistorie fassten Gespräche,
+Terminanfragen und Rückrufwünsche über die normalisierte Telefonnummer zusammen (Datensparsamkeit).
+Jetzt soll jeder Kunde eine feste Kundennummer bekommen und es soll eine Kundenübersicht mit Filtern
+geben (US-32). Eine Nummer, die sich aus der Sortierung ergibt, wäre nicht fest: Sie würde sich ändern,
+sobald ein älterer Kunde gelöscht wird.
+
+**Entscheidung:** Neue Tabelle `customers` (eine Zeile je normalisierter Telefonnummer, mit Name und E-Mail
+des letzten Kontakts). Die Kundennummer ist `K-` + (10000 + id); die id wird nie wiederverwendet
+(`AUTOINCREMENT` in SQLite, Sequenz in PostgreSQL). Die Tabelle wird nicht von Hand gepflegt, sondern von
+zwei SQLAlchemy-Ereignissen (`app/models/customer_sync.py`): Vor dem Schreiben legt `before_flush` zu jeder
+neuen oder geänderten Telefonnummer den Kunden an bzw. aktualisiert Name und E-Mail; nach dem Schreiben
+löscht `after_flush` Kunden, zu denen kein Kontakt mehr existiert. So greift die Regel überall – beim
+Bot, im Dashboard, beim gesammelten Löschen und bei der Löschfrist –, ohne dass jeder Service daran denken
+muss. Termin, Rückruf und Gespräch lesen die Nummer über eine reine Lese-Beziehung auf die Telefonnummer.
+Die Migration übernimmt bestehende Kontakte in der Reihenfolge des ersten Kontakts.
+
+**Alternativen:**
+- Weiter ohne Tabelle, Nummer zur Laufzeit berechnen: keine feste Nummer (siehe Kontext).
+- Fremdschlüssel `customer_id` in den drei Tabellen: sauberer, aber jede Stelle, die Kontakte anlegt oder
+  die Telefonnummer ändert, müsste angepasst werden; ändert man nur die Nummer, bliebe der alte Bezug stehen.
+- Kunden von Mitarbeitenden anlegen lassen: zusätzlicher Arbeitsschritt; Anrufer melden sich spontan.
+
+**Konsequenzen:**
+- (+) Feste, kurze Nummer für Rückfragen; Übersicht und Suche über drei gruppierte Abfragen statt je Kunde.
+- (+) Keine Änderung an Bot-Werkzeugen oder Services; Datensparsamkeit bleibt: kein Kunde ohne Kontakt.
+- (−) Die Ereignisse greifen nur bei Änderungen über die ORM-Sitzung. Massen-SQL (`update()`/`delete()`
+  direkt auf den Tabellen) muss die Kundentabelle selbst berücksichtigen.
+- (−) Gleiche Person mit zwei Telefonnummern ergibt zwei Kunden (wie bisher in der Kundenhistorie).
+
 ## Literatur
 
 - Bass, L., Clements, P., Kazman, R. (2021): *Software Architecture in Practice*, 4. Aufl., Addison-Wesley.

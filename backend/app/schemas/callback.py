@@ -2,7 +2,7 @@
 
 from datetime import datetime
 
-from pydantic import BaseModel, Field
+from pydantic import AliasPath, BaseModel, Field
 
 from app.models.enums import CallbackStatus
 from app.schemas.common import Name, ORMModel, PhoneNumber
@@ -36,6 +36,7 @@ class CallbackRead(ORMModel):
     conversation_id: int | None
     name: str
     phone: str
+    customer_number: str | None = Field(default=None, validation_alias=AliasPath("customer", "number"))  # K-10001
     reason: str
     preferred_time: str | None
     staff_note: str | None
