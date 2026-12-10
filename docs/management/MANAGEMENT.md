@@ -86,12 +86,12 @@ Kurze Zyklen mit Feedback sind dafür besser geeignet als ein Wasserfall-Plan.
 
 | Datum | Inkrement | Commits | Ergebnis |
 |---|---|---|---|
-| 02.12. | Backend, Datenmodell, API, Bot-Tools, Tests | `6dba968` | 98 Backend-Tests, erste Testrunde mit 9 Fehlschlägen → DEF-001..004 |
-| 02.12. | Sprach-KI und Dashboard | `6e0bd2d`, `ce3d343`, `fa3cd84`, `495b4fb` | Erstes echtes Gespräch (MT-VOICE-01) → DEF-008..011 |
-| 02.12. | Online-Betrieb | `ca6a0a7`, `e3b69bf`, `7b45444` | Vercel + Neon |
-| 08.12. | Stabilisierung Sprach-KI, Webseite, E-Mails | `e3f982f` … `7c9013d` | DEF-012..015 |
-| 09.12. | Selbstbedienung, Datenschutz, Statistik, Benutzer, Export, Suche, Verlauf | `a5a84d3` … `9c15d86` | 204 + 54 + 12 Tests |
-| 09.12. | Doku, Coding-Standards, CI | `27d3ca9`, `8a79e67` | CI grün |
+| 02.12. | Backend, Datenmodell, API, Bot-Tools, Tests | `8851f32` | 98 Backend-Tests, erste Testrunde mit 9 Fehlschlägen → DEF-001..004 |
+| 02.12. | Sprach-KI und Dashboard | `b404ca0`, `b394181`, `be5d899`, `8700849` | Erstes echtes Gespräch (MT-VOICE-01) → DEF-008..011 |
+| 02.12. | Online-Betrieb | `8cbd7a6`, `6f24977`, `0d58162` | Vercel + Neon |
+| 08.12. | Stabilisierung Sprach-KI, Webseite, E-Mails | `5948ab2` … `5c220a1` | DEF-012..015 |
+| 09.12. | Selbstbedienung, Datenschutz, Statistik, Benutzer, Export, Suche, Verlauf | `c2fa055` … `0a2c313` | 204 + 54 + 12 Tests |
+| 09.12. | Doku, Coding-Standards, CI | `cb3a9b2`, `b8f502b` | CI grün |
 | 10.12. | Abgabedokumente | (dieser Stand) | Anforderungen, Architektur, Tests, Management |
 
 ### 3.3 Planabweichungen ⚑

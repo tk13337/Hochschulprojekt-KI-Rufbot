@@ -81,25 +81,25 @@ Generierte Dateien (`package-lock.json`, Bilder) sind nicht mitgezählt.
 
 | Datum | Commit | Person | Nachricht |
 |---|---|---|---|
-| 2026-12-09 | `8a79e67` | tk13337 | Fix CI: tests use company time zone, generate Next.js route types before tsc |
-| 2026-12-09 | `27d3ca9` | tk13337 | Docs and code standards: README, coding guidelines, docstrings, CI |
-| 2026-12-09 | `9c15d86` | tk13337 | Search, customer history, activity log, live alerts, daily plan |
-| 2026-12-09 | `a380bf6` | tk13337 | Statistics, reminder e-mails, user management, CSV export, dashboard redesign |
-| 2026-12-09 | `b50818e` | tk13337 | Remove demo labels from website and dashboard; staff login in site header |
-| 2026-12-09 | `c1ae9a9` | tk13337 | Stage 1 for v1.0: privacy, retention, security hardening, end-to-end tests |
-| 2026-12-09 | `a5a84d3` | tk13337 | Customer self-service, richer knowledge base, new website and dashboard design |
-| 2026-12-08 | `7c9013d` | tk13337 | Activate real e-mail notifications via Brevo; isolate tests from real services |
-| 2026-12-08 | `3d45a1d` | tk13337 | Notify customers about appointment decisions (e-mail via Brevo, status page) |
-| 2026-12-08 | `3ba1c77` | tk13337 | Add public company website with floating call button |
-| 2026-12-08 | `145acc2` | tk13337 | Let the agent end the call itself after saying goodbye (end_call) |
-| 2026-12-08 | `de74677` | tk13337 | Explain voice disconnects instead of silently hanging up (DEF-013) |
-| 2026-12-08 | `e3f982f` | tk13337 | Fix crash when ending a voice conversation (DEF-012) |
-| 2026-12-02 | `7b45444` | tk13337 | Deploy online: Vercel frontend + backend with Neon PostgreSQL |
-| 2026-12-02 | `e3b69bf` | tk13337 | init_remote_db: derive direct Neon connection from pooled string, UTF-8 BOM for PowerShell 5.1 |
-| 2026-12-02 | `ca6a0a7` | tk13337 | Prepare online deployment on Vercel with Neon PostgreSQL |
-| 2026-12-02 | `495b4fb` | tk13337 | Fix defects from first real voice test (MT-VOICE-01) |
-| 2026-12-02 | `fa3cd84` | tk13337 | Deploy ElevenLabs agent and fix two integration defects |
-| 2026-12-02 | `ce3d343` | tk13337 | Add frontend dashboard and ElevenLabs web voice demo |
-| 2026-12-02 | `6e0bd2d` | tk13337 | Implement ElevenLabs voice agent integration (backend + agent config) |
-| 2026-12-02 | `6dba968` | tk13337 | Add backend: data model, REST API, agent tools, seed data and tests |
-| 2026-12-02 | `a6d1f80` | tk13337 | Initial project setup: requirements analysis, gitignore, env template |
+| 2026-12-09 | `b8f502b` | tk13337 | Fix CI: tests use company time zone, generate Next.js route types before tsc |
+| 2026-12-09 | `cb3a9b2` | tk13337 | Docs and code standards: README, coding guidelines, docstrings, CI |
+| 2026-12-09 | `0a2c313` | tk13337 | Search, customer history, activity log, live alerts, daily plan |
+| 2026-12-09 | `ef506cd` | tk13337 | Statistics, reminder e-mails, user management, CSV export, dashboard redesign |
+| 2026-12-09 | `dcc2a02` | tk13337 | Remove demo labels from website and dashboard; staff login in site header |
+| 2026-12-09 | `2ed0491` | tk13337 | Stage 1 for v1.0: privacy, retention, security hardening, end-to-end tests |
+| 2026-12-09 | `c2fa055` | tk13337 | Customer self-service, richer knowledge base, new website and dashboard design |
+| 2026-12-08 | `5c220a1` | tk13337 | Activate real e-mail notifications via Brevo; isolate tests from real services |
+| 2026-12-08 | `80474d4` | tk13337 | Notify customers about appointment decisions (e-mail via Brevo, status page) |
+| 2026-12-08 | `68f5680` | tk13337 | Add public company website with floating call button |
+| 2026-12-08 | `1d738ce` | tk13337 | Let the agent end the call itself after saying goodbye (end_call) |
+| 2026-12-08 | `78abc36` | tk13337 | Explain voice disconnects instead of silently hanging up (DEF-013) |
+| 2026-12-08 | `5948ab2` | tk13337 | Fix crash when ending a voice conversation (DEF-012) |
+| 2026-12-02 | `0d58162` | tk13337 | Deploy online: Vercel frontend + backend with Neon PostgreSQL |
+| 2026-12-02 | `6f24977` | tk13337 | init_remote_db: derive direct Neon connection from pooled string, UTF-8 BOM for PowerShell 5.1 |
+| 2026-12-02 | `8cbd7a6` | tk13337 | Prepare online deployment on Vercel with Neon PostgreSQL |
+| 2026-12-02 | `8700849` | tk13337 | Fix defects from first real voice test (MT-VOICE-01) |
+| 2026-12-02 | `be5d899` | tk13337 | Deploy ElevenLabs agent and fix two integration defects |
+| 2026-12-02 | `b394181` | tk13337 | Add frontend dashboard and ElevenLabs web voice demo |
+| 2026-12-02 | `b404ca0` | tk13337 | Implement ElevenLabs voice agent integration (backend + agent config) |
+| 2026-12-02 | `8851f32` | tk13337 | Add backend: data model, REST API, agent tools, seed data and tests |
+| 2026-12-02 | `0f791ee` | tk13337 | Initial project setup: requirements analysis, gitignore, env template |
