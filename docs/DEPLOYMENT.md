@@ -110,4 +110,4 @@ Legt alle Tabellen an und lädt die NordWerk-Testdaten. Das Admin-Passwort der O
 
 - **Kaltstart:** Neon pausiert die Datenbank nach 5 Minuten Inaktivität; die erste Anfrage danach dauert etwas länger.
 - **Missbrauchsschutz:** Das Limit für Gesprächsstarts (10 pro Stunde und IP) gilt je Function-Instanz, nicht global.
-- **Automatische Deployments:** Jeder Push auf `main` deployt beide Projekte neu.
+- **Deployments von Hand:** Ein Push auf `main` startet nur die CI. Online geht eine neue Version erst mit `npx vercel deploy --prod` im Ordner `backend` und danach `frontend` (siehe oben); vorher ggf. `scripts/migrate_remote_db.ps1`.

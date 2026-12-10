@@ -20,6 +20,9 @@ export default function SettingsPage() {
   const company = useApi<CompanySettings>("/api/settings/company");
   const integrations = useApi<IntegrationStatus>("/api/settings/integrations");
   const isAdmin = me.data?.role === "admin";
+  // Liegt hier statt im Formular: Nach dem Speichern wird das Formular mit den neuen Daten
+  // neu aufgebaut (key = updated_at) – ein Zustand im Formular ginge dabei verloren.
+  const [saved, setSaved] = useState(false);
 
   return (
     <>
@@ -41,7 +44,12 @@ export default function SettingsPage() {
           key={company.data.updated_at}
           initial={company.data}
           readOnly={!isAdmin}
-          onSaved={company.reload}
+          saved={saved}
+          onSaveStart={() => setSaved(false)}
+          onSaved={async () => {
+            await company.reload();
+            setSaved(true);
+          }}
         />
       )}
 
@@ -114,15 +122,18 @@ export default function SettingsPage() {
 function CompanyForm({
   initial,
   readOnly,
+  saved,
+  onSaveStart,
   onSaved,
 }: {
   initial: CompanySettings;
   readOnly: boolean;
+  saved: boolean;
+  onSaveStart: () => void;
   onSaved: () => Promise<void>;
 }) {
   const [form, setForm] = useState(initial);
   const [error, setError] = useState<string | null>(null);
-  const [saved, setSaved] = useState(false);
 
   const setField = (key: keyof CompanySettings) => (e: { target: { value: string } }) =>
     setForm({ ...form, [key]: e.target.value });
@@ -142,7 +153,7 @@ function CompanyForm({
   async function submit(e: FormEvent) {
     e.preventDefault();
     setError(null);
-    setSaved(false);
+    onSaveStart();
     try {
       const { id: _id, updated_at: _u, routine_service_choices: _c, ...payload } = form;
       void _id;
@@ -152,7 +163,6 @@ function CompanyForm({
         ...payload,
         appointment_slot_minutes: Number(form.appointment_slot_minutes),
       });
-      setSaved(true);
       await onSaved();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Fehler");
