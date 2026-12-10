@@ -19,6 +19,7 @@ werden unten angehängt. Eine Entscheidung wird nicht gelöscht, sondern durch e
 | ADR-11 | Datensparsamkeit: kein Transkript standardmäßig, 90-Tage-Löschfrist | angenommen |
 | ADR-12 | Wissenssuche ohne Vektordatenbank | angenommen |
 | ADR-13 | Direktbuchung freigegebener Routineleistungen | angenommen |
+| ADR-14 | Dunkelmodus über umgedeutete Farbvariablen | angenommen |
 
 ---
 
@@ -231,6 +232,34 @@ und sagt dem Anrufer nur, was im Ergebnis steht.
 - (−) Weitere Arbeiten, die nicht auf ein Problem hindeuten („Ölwechsel und Scheibenwischer“), werden mit
   gebucht. Die Werkstatt sieht sie im Termin.
 
+## ADR-14 – Dunkelmodus über umgedeutete Farbvariablen
+
+**Kontext:** Das Dashboard soll einen dunklen Modus bekommen (US-31). Die Oberfläche nutzt rund
+400 Tailwind-Farbklassen in über 20 Dateien (`bg-white`, `text-navy-700`, `border-navy-100` …).
+Druckansicht (Tagesplan) und Firmen-Webseite sollen unverändert hell bleiben.
+
+**Entscheidung:** Tailwind 4 liest jede Farbe aus einer CSS-Variablen (`--color-navy-700` usw.).
+Im Bereich `.dash-theme` (Dashboard, Login-Karte) werden diese Variablen bei `data-theme="dark"`
+umgedeutet: Flächenfarben werden dunkel, Schriftfarben hell (`frontend/app/globals.css`). Flächen,
+die schon im hellen Modus dunkel sind (Primär-Button, Begrüßungskasten, Tooltip, Seitenleiste),
+tragen die Klasse `brand-surface` und behalten ihre Farben. Ein kleines Skript im `<head>` setzt
+`data-theme` vor dem ersten Zeichnen aus der gespeicherten Wahl oder der Systemeinstellung
+(Vorgehen nach der Next.js-Anleitung „Preventing flash before hydration“). Die Regeln gelten nur
+für `@media screen`. Alle Text-/Flächenpaare haben einen Kontrast von mindestens 4,5 : 1 (WCAG 2.1, 1.4.3).
+
+**Alternativen:**
+- `dark:`-Klassen an jeder Komponente: übliche Tailwind-Lösung, aber rund 400 zusätzliche Klassen
+  und leicht zu vergessen, wenn neue Seiten entstehen.
+- Bibliothek wie `next-themes`: zusätzliche Abhängigkeit für wenige Zeilen eigenen Code.
+- Wahl serverseitig im Cookie: würde das statische Vorrendern aller Seiten verhindern.
+
+**Konsequenzen:**
+- (+) Neue Seiten im Dashboard sind ohne Zusatzaufwand dunkel-tauglich, solange sie die Projektfarben nutzen.
+- (+) Druck und Webseite bleiben unberührt; keine neue Abhängigkeit.
+- (−) Eine Farbe hat je nach Modus zwei Rollen. Wer eine neue dunkle Fläche mit weißer Schrift baut,
+  muss `brand-surface` setzen, sonst kehrt sich die Fläche im Dunkelmodus um.
+- (−) Farben außerhalb der Variablen (feste Hex-Werte) werden nicht umgedeutet.
+
 ## Literatur
 
 - Bass, L., Clements, P., Kazman, R. (2021): *Software Architecture in Practice*, 4. Aufl., Addison-Wesley.
@@ -246,3 +275,4 @@ und sagt dem Anrufer nur, was im Ergebnis steht.
 - Saltzer, J. H., Schroeder, M. D. (1975): „The Protection of Information in Computer Systems“, *Proceedings of the IEEE* 63(9).
 - Jones, M., Bradley, J., Sakimura, N. (2015): RFC 7519 „JSON Web Token (JWT)“, IETF.
 - Verordnung (EU) 2016/679 (DSGVO), Art. 5, 25; Verordnung (EU) 2024/1689 (KI-Verordnung), Art. 50.
+- W3C (2018): *Web Content Accessibility Guidelines (WCAG) 2.1*, Erfolgskriterium 1.4.3 „Kontrast (Minimum)“.

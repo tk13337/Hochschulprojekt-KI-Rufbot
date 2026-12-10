@@ -102,7 +102,7 @@ export default function DashboardHome() {
 
   return (
     <>
-      <div className="mb-8 overflow-hidden rounded-3xl bg-navy-900 text-white shadow-xl shadow-navy-900/20">
+      <div className="brand-surface mb-8 overflow-hidden rounded-3xl bg-navy-900 text-white shadow-xl shadow-navy-900/20">
         <div className="relative px-6 py-8 sm:px-10">
           <div
             aria-hidden="true"

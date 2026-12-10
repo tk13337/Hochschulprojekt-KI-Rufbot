@@ -169,7 +169,7 @@ export function ColumnChart({
 
           {active && hover !== null && (
             <div
-              className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-lg bg-navy-950 px-2.5 py-1.5 text-xs text-white shadow-lg"
+              className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap brand-surface rounded-lg bg-navy-950 px-2.5 py-1.5 text-xs text-white shadow-lg"
               style={{
                 left: `${((hover + 0.5) / data.length) * 100}%`,
                 top: pos(active.value),

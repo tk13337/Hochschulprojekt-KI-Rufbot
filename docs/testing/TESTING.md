@@ -33,11 +33,11 @@
 | **Unit** (Backend) | Einzelne Regeln ohne Server: Statusautomat, Kalender-Überschneidung, Telefonnummern, Wissenssuche, Routineleistungen, Konfiguration | pytest | `backend/tests/unit/` | 93 |
 | **Unit** (Frontend) | Hilfsfunktionen: API-Fehlermeldungen, Formatierung, Status-Labels, Leistungskatalog, Sprach-Fehlertexte | Vitest | `frontend/tests/unit/` | 25 |
 | **Komponente** (Backend) | REST-API mit echter (Test-)Datenbank: Endpunkte, Rechte, Validierung, Datenbankzustand | pytest + FastAPI TestClient + SQLite im Speicher | `backend/tests/component/` | 119 |
-| **Komponente** (Frontend) | React-Komponenten im simulierten Browser: Dialoge, Statusseite, Sprachwidget, Webseite | Vitest + Testing Library + jsdom | `frontend/tests/component/` | 29 |
+| **Komponente** (Frontend) | React-Komponenten im simulierten Browser: Dialoge, Statusseite, Sprachwidget, Webseite, Dunkelmodus | Vitest + Testing Library + jsdom | `frontend/tests/component/` | 31 |
 | **Akzeptanz** (Gesprächsszenarien) | Komplette Gesprächsabläufe mit den Bot-Tools, wie sie die Sprach-KI aufruft | pytest | `backend/tests/acceptance/` | 17 |
 | **End-to-End / Akzeptanz** (Browser) | Ganze Abläufe aus Nutzersicht im echten Browser: Webseite, Dashboard, Statusseite | Playwright + Microsoft Edge | `frontend/e2e/` | 15 |
 | **Manuell** | Echte Sprachgespräche, echter E-Mail-Versand | Protokoll | `MANUAL_TEST_LOG.md` | 5 |
-| | | | **Automatisiert gesamt** | **298** |
+| | | | **Automatisiert gesamt** | **300** |
 
 Parametrisierte Tests (z. B. alle 30 Kombinationen des Statusautomaten in UT-APPT-02) zählen pytest einzeln.
 
@@ -242,6 +242,7 @@ Der Code jedes Tests steht in der genannten Datei; die ID steht im Testnamen ode
 | FE-CT-NOTIF-01..04 | Benachrichtigungsdialog und -protokoll | Vorschau, Empfänger, Häkchen steuert Versand; Fehlergrund sichtbar |
 | FE-CT-STATUS-01..05 | Statusseite | Status anzeigen; Absage nur nach Rückfrage; Direktlink füllt nur Vorgangsnummer |
 | FE-CT-WEB-01..11 | Webseite, Navigation, Leistungsseiten, Anruf-Widget | Inhalte aus Firmendaten und Wissensbasis; Widget öffnet/schließt; ohne KI kundengerechter Hinweis |
+| FE-CT-THEME-01/02 | Umschalter Hell/Dunkel; gespeicherte Wahl beim Laden | `data-theme` wechselt, Wahl im Browser gespeichert, `aria-pressed` stimmt; Start-Skript setzt die gespeicherte Wahl vor React (US-31) |
 
 ---
 
@@ -249,13 +250,13 @@ Der Code jedes Tests steht in der genannten Datei; die ID steht im Testnamen ode
 
 ### Letzte Läufe
 
-CI-Lauf auf GitHub Actions: Nr. 48552419005 (Commit `21977e1`), alle drei Jobs grün.
+CI-Lauf auf GitHub Actions: Nr. 48557359549 (Commit `3f5d101`), alle drei Jobs grün.
 
 | Ebene | Bestanden | Fehlgeschlagen | Wo ausgeführt |
 |---|---|---|---|
-| Backend: Unit + Komponente + Akzeptanz | 229 | 0 | lokal 10.12.2026 (Windows 11, Python 3.15); GitHub Actions 10.12.2026, Lauf 48552419005, mit damals 225 Tests (Ubuntu, Python 3.13) |
-| Frontend: Unit + Komponente | 54 | 0 | lokal 10.12.2026; GitHub Actions 10.12.2026 (Node 22) |
-| End-to-End (Browser) | 15 | 0 | lokal 10.12.2026, drei Läufe in Folge (Edge); GitHub Actions 10.12.2026 mit damals 13 Tests (Edge) |
+| Backend: Unit + Komponente + Akzeptanz | 229 | 0 | lokal 10.12.2026 (Windows 11, Python 3.15); GitHub Actions 10.12.2026, Lauf 48557359549 (Ubuntu, Python 3.13) |
+| Frontend: Unit + Komponente | 56 | 0 | lokal 10.12.2026; GitHub Actions 10.12.2026 mit damals 54 Tests (Node 22) |
+| End-to-End (Browser) | 15 | 0 | lokal 10.12.2026 (Edge), zuletzt nach Einbau des Dunkelmodus; GitHub Actions 10.12.2026 (Edge) |
 | Lint/Format/Typen | ruff, ESLint, Prettier, TypeScript ohne Befund | – | GitHub Actions 09.12.2026 |
 
 **Testabdeckung Backend:** 95 % der Anweisungen (`pytest --cov=app`). Am niedrigsten: `app/seed.py` (51 %,
@@ -268,7 +269,8 @@ Einspielen der Testdaten), `app/database/session.py` (81 %, Pfade nur für den O
 | 02.12.2026 | 98 (erster Lauf: 89 bestanden, 9 fehlgeschlagen → DEF-001..004) | – | – | DEFECT_LOG, Commit `6dba968` |
 | 10.12.2026 (vormittags) | 204 | 54 | 12 | CI-Lauf 48424620596 |
 | 10.12.2026 (Direktbuchung, Reifengrößen) | 225 | 54 | 13 | CI-Lauf 48552419005 |
-| 10.12.2026 (Tagesfilter, Löschen, Abhaken) | 229 | 54 | 15 | lokale Läufe oben |
+| 10.12.2026 (Tagesfilter, Löschen, Abhaken) | 229 | 54 | 15 | CI-Lauf 48557359549 |
+| 10.12.2026 (Dunkelmodus) | 229 | 56 | 15 | lokale Läufe oben |
 
 ### Gefundene Fehler
 
