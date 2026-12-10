@@ -51,7 +51,7 @@ Kurze Zyklen mit Feedback sind dafür besser geeignet als ein Wasserfall-Plan.
 |---|---|---|
 | Versionsverwaltung mit Git/GitHub | Nachvollziehbarkeit „wer, wann, was“ (PR-20) | Historie, [PROJECT_STATISTICS.md](PROJECT_STATISTICS.md) |
 | Continuous Integration | Fehler früh finden; „es läuft bei mir“ vermeiden (Fowler 2006) | `.github/workflows/ci.yml`; DEF-023 durch CI gefunden |
-| Automatisierte Tests auf mehreren Ebenen | Regressionen verhindern (Testpyramide, Cohn 2009) | [TESTING.md](../testing/TESTING.md): 301 automatisierte Tests |
+| Automatisierte Tests auf mehreren Ebenen | Regressionen verhindern (Testpyramide, Cohn 2009) | [TESTING.md](../testing/TESTING.md): 308 automatisierte Tests |
 | Regressionstest je Fehler | Fehler kommen nicht wieder | DEFECT_LOG: Spalte „Nachtest“ |
 | Fehlerprotokoll | Fehler mit Ursache und Lösung dokumentieren (PR-18/19) | [DEFECT_LOG.md](../testing/DEFECT_LOG.md), 23 Einträge |
 | Coding-Standards, automatisch geprüft | Einheitlicher, lesbarer Code (PR-14) | [CODING_GUIDELINES.md](../CODING_GUIDELINES.md), ruff/ESLint/Prettier in CI |
@@ -141,7 +141,7 @@ Commits aller Mitglieder).
 | Automatisierte Tests | 270 (204 Backend, 54 Frontend, 12 Browser) |
 | Testabdeckung Backend | 95 % |
 | Dokumentierte Fehler | 23, alle behoben |
-| Architekturentscheidungen | 14 ADR |
+| Architekturentscheidungen | 15 ADR |
 | User Stories / NFR | 25 / 10 |
 
 ## 6. Risiken

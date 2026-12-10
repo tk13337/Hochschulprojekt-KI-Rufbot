@@ -117,7 +117,7 @@ export function GlobalSearch() {
         role="combobox"
         aria-expanded={showResults}
         aria-controls="global-search-results"
-        placeholder="Kunde, Telefon, Vorgangsnummer …"
+        placeholder="Kunde, Kundennr., Telefon, Vorgangsnr. …"
         className="w-full rounded-xl border border-navy-100 bg-navy-50/60 py-2 pl-10 pr-14 text-sm text-navy-950 placeholder:text-navy-700/50 transition focus:border-navy-700 focus:bg-white focus:outline-none focus:ring-4 focus:ring-navy-700/10"
         value={q}
         onChange={(e) => {
@@ -167,6 +167,7 @@ export function GlobalSearch() {
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-semibold text-navy-950">{c.name}</span>
                       <span className="block text-xs text-navy-700">
+                        {c.number ? `${c.number} · ` : ""}
                         {c.phone} · {c.contacts} {c.contacts === 1 ? "Kontakt" : "Kontakte"}
                       </span>
                     </span>

@@ -32,12 +32,12 @@
 |---|---|---|---|---|
 | **Unit** (Backend) | Einzelne Regeln ohne Server: Statusautomat, Kalender-Überschneidung, Telefonnummern, Wissenssuche, Routineleistungen, Konfiguration | pytest | `backend/tests/unit/` | 93 |
 | **Unit** (Frontend) | Hilfsfunktionen: API-Fehlermeldungen, Formatierung, Status-Labels, Leistungskatalog, Sprach-Fehlertexte | Vitest | `frontend/tests/unit/` | 25 |
-| **Komponente** (Backend) | REST-API mit echter (Test-)Datenbank: Endpunkte, Rechte, Validierung, Datenbankzustand | pytest + FastAPI TestClient + SQLite im Speicher | `backend/tests/component/` | 119 |
-| **Komponente** (Frontend) | React-Komponenten im simulierten Browser: Dialoge, Statusseite, Sprachwidget, Webseite, Dunkelmodus | Vitest + Testing Library + jsdom | `frontend/tests/component/` | 32 |
+| **Komponente** (Backend) | REST-API mit echter (Test-)Datenbank: Endpunkte, Rechte, Validierung, Datenbankzustand | pytest + FastAPI TestClient + SQLite im Speicher | `backend/tests/component/` | 124 |
+| **Komponente** (Frontend) | React-Komponenten im simulierten Browser: Dialoge, Statusseite, Sprachwidget, Webseite, Dunkelmodus, Kundenübersicht | Vitest + Testing Library + jsdom | `frontend/tests/component/` | 34 |
 | **Akzeptanz** (Gesprächsszenarien) | Komplette Gesprächsabläufe mit den Bot-Tools, wie sie die Sprach-KI aufruft | pytest | `backend/tests/acceptance/` | 17 |
 | **End-to-End / Akzeptanz** (Browser) | Ganze Abläufe aus Nutzersicht im echten Browser: Webseite, Dashboard, Statusseite | Playwright + Microsoft Edge | `frontend/e2e/` | 15 |
 | **Manuell** | Echte Sprachgespräche, echter E-Mail-Versand | Protokoll | `MANUAL_TEST_LOG.md` | 5 |
-| | | | **Automatisiert gesamt** | **301** |
+| | | | **Automatisiert gesamt** | **308** |
 
 Parametrisierte Tests (z. B. alle 30 Kombinationen des Statusautomaten in UT-APPT-02) zählen pytest einzeln.
 
@@ -158,6 +158,11 @@ Der Code jedes Tests steht in der genannten Datei; die ID steht im Testnamen ode
 | CT-CAL-01 / -02 | Sperrzeit anlegen; Termin als Sperrzeit löschen | Fenster nicht mehr frei; Löschen verweigert |
 | CT-CAL-03 | Termin bestätigen und erledigen, Kalender abrufen (`test_cleanup.py`) | Eintrag mit `appointment_status` „erledigt“; Sperrzeiten ohne Status |
 | CT-DAY-01 | Listen mit `?day=` (Rückruf von gestern, Gespräch von gestern, Termin mit und ohne Zeitfenster) | Nur Einträge des Tages; Termin ohne Zeitfenster bei keinem Tag; ungültiges Datum 422 |
+| CT-CUST-01 | Erster Kontakt (Termin), zweiter mit anderer Schreibweise, anderer Kunde, Gespräch; nur Statuswechsel (`test_customers.py`) | K-10001 für alle Kontakte derselben Nummer, K-10002 für den anderen; Name des letzten Kontakts, E-Mail bleibt; Status ändert nichts |
+| CT-CUST-02 | Übersicht mit bestätigtem Termin, offenem und erledigtem Rückruf, 60 Tage altem Kunden | Kennzahlen 2/1/1/1; Zählung je Kunde; nächster Termin; Filter offen/stamm/neu; Suche nach Name, K-Nummer, Nummer, Telefon; Sortierungen; 422; 401 |
+| CT-CUST-03 | Letzten Kontakt löschen, dann gleiche Nummer erneut | Kunde gelöscht; neue Nummer K-10002 (keine Wiederverwendung) |
+| CT-CUST-04 | Telefonnummer einer Terminanfrage ändern | Kontakt gehört zum neuen Kunden; verwaister Kunde gelöscht |
+| CT-CUST-05 | Suche nach „K-10001“, Kundenhistorie | Kunde mit Nummer und 2 Kontakten, beide Vorgänge als Treffer; Historie enthält `number` |
 | CT-DEL-01 | Erledigten und offenen Rückruf gemeinsam löschen; danach nur den erledigten; erledigtes/offenes Gespräch | 409 und nichts gelöscht; dann `deleted: 1`, offener bleibt; offenes Gespräch 409 |
 | CT-DEL-02 | Abgelehnte und vorgeschlagene Terminanfrage gemeinsam löschen; leere Liste; ohne Login | 409 „noch nicht abgeschlossen“; danach nur abgelehnte gelöscht, zweiter Versuch 404; 422; 401 |
 
@@ -242,6 +247,7 @@ Der Code jedes Tests steht in der genannten Datei; die ID steht im Testnamen ode
 | FE-CT-NOTIF-01..04 | Benachrichtigungsdialog und -protokoll | Vorschau, Empfänger, Häkchen steuert Versand; Fehlergrund sichtbar |
 | FE-CT-STATUS-01..05 | Statusseite | Status anzeigen; Absage nur nach Rückfrage; Direktlink füllt nur Vorgangsnummer |
 | FE-CT-WEB-01..11 | Webseite, Navigation, Leistungsseiten, Anruf-Widget | Inhalte aus Firmendaten und Wissensbasis; Widget öffnet/schließt; ohne KI kundengerechter Hinweis |
+| FE-CT-CUST-01..02 | Kundenübersicht (US-32) | Kennzahlen, Kundennummer, „1 offen“, Link zur Kundenhistorie; Filterkachel und Suche gehen als `filter`/`q` an die API, Kachel ist `aria-pressed` |
 | FE-CT-THEME-01..03 | Umschalter Hell/Dunkel; gespeicherte Wahl beim Laden; Umschalter in der Kopfzeile der Webseite | `data-theme` wechselt, Wahl im Browser gespeichert, `aria-pressed` stimmt; Start-Skript setzt die gespeicherte Wahl vor React; Webseite bietet den Umschalter an (US-31) |
 
 ---
@@ -254,8 +260,8 @@ CI-Lauf auf GitHub Actions: Nr. 48598506450 (Commit `4af3833`), alle drei Jobs g
 
 | Ebene | Bestanden | Fehlgeschlagen | Wo ausgeführt |
 |---|---|---|---|
-| Backend: Unit + Komponente + Akzeptanz | 229 | 0 | lokal 10.12.2026 (Windows 11, Python 3.15); GitHub Actions 10.12.2026, Lauf 48598506450 (Ubuntu, Python 3.13) |
-| Frontend: Unit + Komponente | 57 | 0 | lokal 10.12.2026; GitHub Actions 10.12.2026 mit damals 56 Tests (Node 22) |
+| Backend: Unit + Komponente + Akzeptanz | 234 | 0 | lokal 10.12.2026 (Windows 11, Python 3.15), nach der Kundenübersicht; GitHub Actions 10.12.2026, Lauf 48598506450 mit damals 229 Tests (Ubuntu, Python 3.13) |
+| Frontend: Unit + Komponente | 59 | 0 | lokal 10.12.2026, nach der Kundenübersicht; GitHub Actions 10.12.2026 mit damals 56 Tests (Node 22) |
 | End-to-End (Browser) | 15 | 0 | lokal 10.12.2026 (Edge), zuletzt nach dem Dunkelmodus der Webseite; GitHub Actions 10.12.2026 (Edge) |
 | Lint/Format/Typen | ruff, ESLint, Prettier, TypeScript ohne Befund | – | GitHub Actions 09.12.2026 |
 
@@ -271,7 +277,8 @@ Einspielen der Testdaten), `app/database/session.py` (81 %, Pfade nur für den O
 | 10.12.2026 (Direktbuchung, Reifengrößen) | 225 | 54 | 13 | CI-Lauf 48552419005 |
 | 10.12.2026 (Tagesfilter, Löschen, Abhaken) | 229 | 54 | 15 | CI-Lauf 48557359549 |
 | 10.12.2026 (Dunkelmodus Dashboard) | 229 | 56 | 15 | CI-Lauf 48598506450 |
-| 10.12.2026 (Dunkelmodus Webseite) | 229 | 57 | 15 | lokale Läufe oben |
+| 10.12.2026 (Dunkelmodus Webseite) | 229 | 57 | 15 | lokale Läufe |
+| 10.12.2026 (Kundenübersicht, Kundennummer) | 234 | 59 | 15 | lokale Läufe oben |
 
 ### Gefundene Fehler
 

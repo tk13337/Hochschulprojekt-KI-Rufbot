@@ -42,7 +42,7 @@ Erfüllung ist im Anhang nachgewiesen.
 
 | Kriterium (Kursbeschreibung §7.1 und §8) | Wo in diesem Dokument |
 |---|---|
-| Anforderungen so detailliert, dass Außenstehende sie verstehen und umsetzen könnten; mehr als 10–12 abstrakte User Stories | Funktionale Anforderungen: 31 User Stories mit messbaren Akzeptanzkriterien; Use-Case-Beschreibungen; Glossar |
+| Anforderungen so detailliert, dass Außenstehende sie verstehen und umsetzen könnten; mehr als 10–12 abstrakte User Stories | Funktionale Anforderungen: 32 User Stories mit messbaren Akzeptanzkriterien; Use-Case-Beschreibungen; Glossar |
 | Rationale (Warum gibt es die Anforderung?) | Feld „Rationale“ jeder User Story und jeder nichtfunktionalen Anforderung |
 | Geeignete Notation; Anforderungen testbar | Vorgehen → Notation und Dokumentationsformen; Spalte „Tests“ je Anforderung |
 | Stakeholder klar; Pre-Traceability inkl. Feedback-Herkunft | Stakeholder; Felder „SH“ und „Herkunft“ je Anforderung; Rückverfolgbarkeit |
@@ -184,7 +184,7 @@ Termin anfragen, Terminanfrage bearbeiten und Selbstbedienung über die Statusse
 
 # Funktionale Anforderungen (User Stories)
 
-Die 31 User Stories sind in drei Epics gegliedert:
+Die 32 User Stories sind in drei Epics gegliedert:
 - E1: Kundensicht im Gespräch mit der KI
 - E2: Bearbeitung im Dashboard
 - E3: Verwaltung und Auswertung
@@ -240,7 +240,7 @@ für `frontend/`.
 
 Die Anforderungen an den KI-Rufbot sind in sechs Formen dokumentiert, die sich ergänzen:
 - Use-Case-Diagramm und Use-Case-Beschreibungen
-- 31 User Stories
+- 32 User Stories
 - 10 nichtfunktionale Anforderungen
 - 11 Gesprächsszenarien
 - ein Zustandsmodell

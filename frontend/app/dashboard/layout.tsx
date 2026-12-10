@@ -22,6 +22,7 @@ import {
   IconMenu,
   IconPhoneBack,
   IconTrend,
+  IconUsers,
 } from "@/components/ui/icons";
 import { LIVE_REFRESH_MS } from "@/hooks/useApi";
 import { getAlertSettings } from "@/lib/alertSettings";
@@ -43,6 +44,7 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
       { href: "/dashboard/gespraeche", label: "Gespräche", icon: IconChat },
       { href: "/dashboard/termine", label: "Terminanfragen", icon: IconInbox, count: (s) => s.appointments_open },
       { href: "/dashboard/rueckrufe", label: "Rückrufwünsche", icon: IconPhoneBack, count: (s) => s.callbacks_open },
+      { href: "/dashboard/kunden", label: "Kunden", icon: IconUsers },
       { href: "/dashboard/kalender", label: "Kalender", icon: IconCalendar },
       { href: "/dashboard/tagesplan", label: "Tagesplan", icon: IconPrinter },
       { href: "/dashboard/statistik", label: "Statistik", icon: IconTrend },
@@ -299,7 +301,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
           <p className="hidden shrink-0 text-sm text-navy-700 lg:block">
             <span className="hidden xl:inline">Mitarbeiterbereich / </span>
             <span className="font-semibold text-navy-900">
-              {current?.label ?? (pathname.startsWith("/dashboard/kunde") ? "Kundenhistorie" : "Dashboard")}
+              {current?.label ?? (pathname === "/dashboard/kunde" ? "Kundenhistorie" : "Dashboard")}
             </span>
           </p>
           <div className="flex flex-1 justify-center">

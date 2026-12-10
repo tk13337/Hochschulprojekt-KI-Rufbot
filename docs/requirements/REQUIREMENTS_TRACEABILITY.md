@@ -40,6 +40,7 @@ Pfade sind relativ zum Repository. `be/` = `backend/app/`, `fe/` = `frontend/`.
 | US-29 Erledigte löschen | Team 10.12. | Listen | `delete_finished` in den drei Services, Routen `…/delete-finished` | `components/lists/DeleteButtons.tsx` | CT-DEL-01/02, E2E-14 |
 | US-30 Erledigt abhaken | Team 10.12. | Kalender, Tagesplan, Zustandsautomat | `be/schemas/calendar.py` (`appointment_status`), `appointment_service.change_status` | `components/calendar/CalendarView.tsx`, `fe/app/dashboard/tagesplan/page.tsx` | CT-CAL-03, E2E-15 |
 | US-31 Dunkelmodus | Team 10.12. | Webseite, Dashboard, Login | – (nur Frontend) | `fe/lib/theme.ts`, `components/theme/ThemeToggle.tsx`, `fe/app/globals.css` (`.app-theme`), `fe/app/layout.tsx`, `components/site/SiteShell.tsx` | FE-CT-THEME-01..03 |
+| US-32 Kundenübersicht, Kundennummer | Team 10.12. | Dashboard „Kunden“, Listen, Suche, Kundenhistorie | `GET /api/customers/overview`; `customer_number` in Termin/Rückruf/Gespräch | `be/app/models/customer.py`, `customer_sync.py`, `services/customer_service.py`, `fe/app/dashboard/kunden/page.tsx` | CT-CUST-01..05, FE-CT-CUST-01..02 |
 | NFR-01 Transparenz | SH-4 | Webseite, Prompt | Systemprompt „Transparenz“ | `components/site/CallWidget.tsx` | E2E-01, FE-CT-WEB-* |
 | NFR-02 Verlässlichkeit | Team | Tools, Zustandsautomat, Routineregeln | `be/voice/tools.py`, `appointment_service.py`, `routine_services.py` | – | AT-03, AT-06, AT-12, AT-13, UT-RTN-03/04, CT-APPT-02 |
 | NFR-03 Datenschutz | SH-4 | Löschfrist, Statusseite | `be/services/retention_service.py`, `be/api/routes/public.py` | `fe/lib/privacy.ts` | RET-01..03, CT-STATUS-01, CT-VOICE-06, EXP-03 |
@@ -50,14 +51,14 @@ Pfade sind relativ zum Repository. `be/` = `backend/app/`, `fe/` = `frontend/`.
 | NFR-08 Wartbarkeit | SH-5/6 | – | ruff-Konfiguration `backend/pyproject.toml` | ESLint, Prettier | CI-Workflow |
 | NFR-09 Austauschbarkeit | SH-6 | Provider | `get_voice_provider`, `get_email_provider` | – | CT-VOICE-01, CT-NOTIF-07 |
 
-**Abdeckung:** Alle 31 User Stories und 9 von 10 NFR sind durch mindestens einen automatisierten Test
+**Abdeckung:** Alle 32 User Stories und 9 von 10 NFR sind durch mindestens einen automatisierten Test
 abgesichert. NFR-10 (Antwortzeit) ist noch nicht gemessen ⚑.
 
 ## 2. Vorgaben des Professors → Nachweis
 
 | PR | Kurz | Nachweis im Repository | Stand |
 |---|---|---|---|
-| PR-01..04 | Anforderungen, Detail, Rationale, mehrere Formen | [PRODUCT_REQUIREMENTS.md](PRODUCT_REQUIREMENTS.md): 31 User Stories, 10 NFR, Use-Case-Diagramm, Use-Case-Beschreibungen, Gesprächsszenarien, Zustandsdiagramm | erfüllt |
+| PR-01..04 | Anforderungen, Detail, Rationale, mehrere Formen | [PRODUCT_REQUIREMENTS.md](PRODUCT_REQUIREMENTS.md): 32 User Stories, 10 NFR, Use-Case-Diagramm, Use-Case-Beschreibungen, Gesprächsszenarien, Zustandsdiagramm | erfüllt |
 | PR-05 | Kundenfeedback | `docs/feedback/FEEDBACK_LOG.md` (Vorlage) | **Team** |
 | PR-06, PR-11 | Traceability | dieses Dokument | erfüllt (Feedback-IDs ⚑) |
 | PR-07..10 | Architektur, Entwurf, Begründung, Prinzipien | [ARCHITECTURE.md](../architecture/ARCHITECTURE.md), [DECISIONS.md](../architecture/DECISIONS.md) | erfüllt |

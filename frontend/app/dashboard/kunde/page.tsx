@@ -9,9 +9,10 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 
+import { CustomerNumber } from "@/components/search/CustomerNumber";
 import { HitBadge } from "@/components/search/HitBadge";
 import { Alert, Card, EmptyState, Loading, PageHeader } from "@/components/ui";
-import { IconCalendar, IconChat, IconInbox, IconMail, IconPhone, IconPhoneBack } from "@/components/ui/icons";
+import { IconCalendar, IconChat, IconInbox, IconMail, IconPhone, IconPhoneBack, IconUser } from "@/components/ui/icons";
 import { useApi } from "@/hooks/useApi";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { KIND_LABELS, hitHref } from "@/lib/links";
@@ -44,11 +45,26 @@ function History() {
 
   return (
     <>
-      <PageHeader title={data.name} description="Kundenhistorie – alle Kontakte zu dieser Telefonnummer." />
+      <PageHeader
+        title={data.name}
+        description={`Kundenhistorie${data.number ? ` · Kundennummer ${data.number}` : ""} – alle Kontakte zu dieser Telefonnummer.`}
+        actions={
+          <Link href="/dashboard/kunden" className="text-sm font-semibold text-bordeaux-700 hover:underline">
+            ← Alle Kunden
+          </Link>
+        }
+      />
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
         <Card title="Kontaktdaten">
           <ul className="space-y-3 text-sm">
+            {data.number && (
+              <li className="flex items-center gap-3">
+                <IconUser className="h-5 w-5 text-navy-700" />
+                <span className="text-navy-900">Kundennummer</span>
+                <CustomerNumber value={data.number} />
+              </li>
+            )}
             <li className="flex items-center gap-3">
               <IconPhone className="h-5 w-5 text-navy-700" />
               <a href={`tel:${data.phone}`} className="font-medium text-navy-900 hover:underline">

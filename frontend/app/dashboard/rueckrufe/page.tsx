@@ -15,6 +15,7 @@ import { DayFilter } from "@/components/lists/DayFilter";
 import { DeleteFinishedButton, DeleteRowButton } from "@/components/lists/DeleteButtons";
 import { OpenFromUrl } from "@/components/search/OpenFromUrl";
 import { CustomerLink } from "@/components/search/CustomerLink";
+import { CustomerNumber } from "@/components/search/CustomerNumber";
 import { LIVE_REFRESH_MS, useApi } from "@/hooks/useApi";
 import { ApiError, api, query } from "@/lib/api";
 import { formatDateTime } from "@/lib/format";
@@ -88,7 +89,9 @@ export default function CallbacksPage() {
               <tr key={cb.id} className="align-top">
                 <td className="whitespace-nowrap px-3 py-2">{formatDateTime(cb.created_at)}</td>
                 <td className="px-3 py-2">
-                  <div>{cb.name}</div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {cb.name} <CustomerNumber value={cb.customer_number} />
+                  </div>
                   <a href={`tel:${cb.phone}`} className="text-xs text-bordeaux-700 hover:underline">
                     {cb.phone}
                   </a>

@@ -2,7 +2,7 @@
 
 from datetime import datetime
 
-from pydantic import BaseModel, Field
+from pydantic import AliasPath, BaseModel, Field
 
 from app.models.enums import ConversationCategory, ConversationChannel, ConversationStatus
 from app.schemas.appointment import AppointmentRead
@@ -43,6 +43,7 @@ class ConversationListItem(ORMModel):
     category: ConversationCategory
     caller_name: str | None
     caller_phone: str | None
+    customer_number: str | None = Field(default=None, validation_alias=AliasPath("customer", "number"))  # K-10001
     concern: str | None
     summary: str | None
     started_at: datetime

@@ -12,6 +12,7 @@ from app.models.enums import AppointmentStatus
 if TYPE_CHECKING:
     from app.models.calendar_event import CalendarEvent
     from app.models.conversation import Conversation
+    from app.models.customer import Customer
     from app.models.notification import Notification
 
 
@@ -48,6 +49,10 @@ class AppointmentRequest(TimestampMixin, Base):
     )
 
     conversation: Mapped["Conversation | None"] = relationship(back_populates="appointment_requests")
+    # Kunde zur Telefonnummer (nur lesend; gepflegt von customer_sync, ADR-15)
+    customer: Mapped["Customer | None"] = relationship(
+        primaryjoin="foreign(AppointmentRequest.customer_phone) == Customer.phone", viewonly=True, lazy="selectin"
+    )
     calendar_event: Mapped["CalendarEvent | None"] = relationship(
         back_populates="appointment_request", cascade="all, delete-orphan", uselist=False
     )
