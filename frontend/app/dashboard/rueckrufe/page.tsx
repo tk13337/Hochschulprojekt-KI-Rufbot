@@ -22,6 +22,7 @@ import { formatDateTime } from "@/lib/format";
 import { CALLBACK_STATUS } from "@/lib/labels";
 import type { Callback, CallbackStatus } from "@/lib/types";
 
+/** Seite „Rückrufwünsche“ (Aufbau siehe Kopfkommentar). */
 export default function CallbacksPage() {
   const [status, setStatus] = useState("");
   const [day, setDay] = useState("");

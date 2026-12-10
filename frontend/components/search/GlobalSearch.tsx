@@ -24,6 +24,7 @@ const KIND_ICONS: Record<SearchHitKind, typeof IconChat> = {
   conversation: IconChat,
 };
 
+/** Suchfeld in der Kopfzeile (Strg+K) über Kunden, Terminanfragen, Rückrufe und Gespräche (US-14). */
 export function GlobalSearch() {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);

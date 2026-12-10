@@ -19,6 +19,7 @@ export const RATING_TEXT: Record<ConversationQuality["rating"], string> = {
   nicht_bewertet: "Nicht bewertet",
 };
 
+/** Farbiges Etikett für das Ergebnis einer Prüfung (ok, Hinweis, Problem …). */
 export function ResultBadge({ result }: { result: QualityResult }) {
   const s = RESULT_STYLE[result];
   return (
@@ -31,6 +32,7 @@ export function ResultBadge({ result }: { result: QualityResult }) {
   );
 }
 
+/** Bewertung eines Gesprächs mit den fünf Einzelprüfungen und ihrer Begründung. */
 export function QualityChecks({ quality }: { quality: ConversationQuality }) {
   if (quality.rating === "nicht_bewertet") {
     return <p className="text-sm text-navy-700">{quality.reason ?? "Nicht bewertet."}</p>;

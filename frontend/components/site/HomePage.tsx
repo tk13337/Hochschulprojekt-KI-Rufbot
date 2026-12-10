@@ -65,6 +65,7 @@ function useLegacyStatusLink() {
   }, [router]);
 }
 
+/** Inhalt der Startseite: Einstieg, Leistungen, Ablauf und Öffnungszeiten. */
 export function HomePage() {
   useLegacyStatusLink();
   const site = useSite();

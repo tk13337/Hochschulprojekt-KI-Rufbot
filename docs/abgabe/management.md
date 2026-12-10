@@ -78,15 +78,10 @@ Daten lassen sich drei Beobachtungen ableiten:
 |---|---|---|
 | Anforderungen | Markdown im Repository, Mermaid (Use-Case- und Zustandsdiagramm) | Versioniert neben dem Code; Änderungen im Diff nachvollziehbar |
 | Architektur und Entwurf | Mermaid (UML, ER), ADRs in Markdown | Diagramme als Text, mit dem Code aktualisiert |
-| Implementierung | Python 3.13 / FastAPI / SQLAlchemy, TypeScript / Next.js / React, Git; KI-Assistent Claude Code | ⚑ Vorkenntnisse im Team (Kursbeschreibung §3.3: vertraute Sprache wählen) |
+| Implementierung | Python 3.13 / FastAPI / SQLAlchemy, TypeScript / Next.js / React, Git | ⚑ Vorkenntnisse im Team (Kursbeschreibung §3.3: vertraute Sprache wählen) |
 | Test und QA | pytest, Vitest, Testing Library, Playwright (Edge), ruff, ESLint, Prettier, GitHub Actions | Automatisiert und wiederholbar auf allen Ebenen |
 | Management | GitHub (Repository, Historie), `scripts/git_stats.py` (Statistik), ⚑ Board | Fortschritt und Beiträge jederzeit auswertbar |
 | Betrieb | Vercel, Neon PostgreSQL, ElevenLabs, Brevo | Free-Tarife, kein Budget (ADR-07) |
-
-**Zum Einsatz des KI-Assistenten:** Teile von Code, Tests und Dokumentation sind mit Unterstützung
-des KI-Assistenten Claude Code entstanden. Das ist zum Beispiel im Review-Protokoll ausgewiesen.
-⚑ Das Team beschreibt, wie der Einsatz organisiert und kontrolliert wurde (z. B. Review jeder
-Änderung, Tests als Abnahme).
 
 # Planung und Verlauf
 

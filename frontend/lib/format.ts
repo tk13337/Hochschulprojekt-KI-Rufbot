@@ -49,6 +49,7 @@ export function isoDate(date: Date): string {
   return `${y}-${m}-${d}`;
 }
 
+/** Neues Datum, um `days` Tage verschoben (negativ für zurück). */
 export function addDays(date: Date, days: number): Date {
   const copy = new Date(date);
   copy.setDate(copy.getDate() + days);

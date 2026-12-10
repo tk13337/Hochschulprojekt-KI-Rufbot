@@ -31,6 +31,7 @@ function IllustrationPanel({
   );
 }
 
+/** Übersicht aller Leistungen aus Katalog und Wissensbasis. */
 export function ServicesOverview() {
   const site = useSite();
   return (
@@ -139,6 +140,7 @@ function sectionIcon(heading: string) {
   return IconCheck;
 }
 
+/** Detailansicht einer Leistung mit Preis und Beschreibung aus der Wissensbasis. */
 export function ServiceDetail({ slug }: { slug: string }) {
   const site = useSite();
   const def = findServiceDefinition(slug);

@@ -23,6 +23,7 @@ const noSubscribe = () => () => {};
 const referenceFromLink = () => (new URLSearchParams(window.location.search).get("vorgang") ?? "").slice(0, 16);
 const noLinkOnServer = () => "";
 
+/** Formular der Statusseite: Vorgangsnummer und Telefonnummer prüfen, dann Termin anzeigen, ändern oder absagen. */
 export function StatusCheck() {
   const linkedReference = useSyncExternalStore(noSubscribe, referenceFromLink, noLinkOnServer);
   const [typedReference, setReference] = useState<string | null>(null);

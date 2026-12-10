@@ -8,13 +8,14 @@ Die Bewertung wird beim Lesen berechnet und ist deshalb immer aktuell.
 """
 
 from collections import Counter
+from dataclasses import dataclass
 from datetime import datetime, timedelta
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
 from app.core.time import now_local
-from app.models import Conversation
+from app.models import AppointmentRequest, CallbackRequest, Conversation, ConversationToolCall
 from app.models.enums import ConversationCategory, ConversationChannel, ConversationStatus
 from app.schemas.quality import (
     CheckStats,
@@ -61,99 +62,126 @@ def _quote(texts: list[str]) -> str:
     return ", ".join(f"„{t}“" for t in texts)
 
 
+@dataclass
+class _Facts:
+    """Aus einem Gespräch abgeleitete Angaben, die alle fünf Prüfungen gemeinsam nutzen."""
+
+    conv: Conversation
+    logged: bool
+    searches: list[ConversationToolCall]
+    missed: list[str]
+    appt_calls: list[ConversationToolCall]
+    failed_appt: list[str]
+    appts: list[AppointmentRequest]
+    callbacks: list[CallbackRequest]
+    aborted: bool
+
+    @classmethod
+    def of(cls, conv: Conversation) -> "_Facts":
+        """Sammelt Werkzeug-Aufrufe, Fehlversuche und entstandene Vorgänge eines Gesprächs."""
+        calls = list(conv.tool_calls)
+        searches = [c for c in calls if c.tool == "search_knowledge"]
+        appt_calls = [c for c in calls if c.tool == "create_appointment_request"]
+        return cls(
+            conv=conv,
+            logged=bool(calls),
+            searches=searches,
+            missed=[c.detail or "(ohne Text)" for c in searches if not c.ok],
+            appt_calls=appt_calls,
+            failed_appt=[
+                ERROR_TEXT.get(c.detail or "", c.detail or "unbekannter Fehler") for c in appt_calls if not c.ok
+            ],
+            appts=list(conv.appointment_requests),
+            callbacks=list(conv.callback_requests),
+            aborted=conv.summary == STALE_SUMMARY,
+        )
+
+
+def _check_concern(f: _Facts) -> QualityCheck:
+    """Prüfung 1: Wurde das Anliegen erkannt und dokumentiert?"""
+    if f.conv.concern and not f.aborted:
+        return _check("anliegen", "ok", f"{CATEGORY_TEXT[f.conv.category]}: {f.conv.concern}")
+    return _check("anliegen", "problem", "Kein Gesprächsabschluss – das Anliegen wurde nicht dokumentiert.")
+
+
+def _check_answer(f: _Facts) -> QualityCheck:
+    """Prüfung 2: Wurden Sachfragen mit Belegen aus der Wissensbasis beantwortet?"""
+    total, missed = len(f.searches), len(f.missed)
+    if not f.logged:
+        return _check("antwort", "unbekannt", NO_LOG)
+    if total and not missed:
+        return _check("antwort", "ok", f"Antwort aus der Wissensbasis belegt ({total} Suche(n)).")
+    if total and missed < total:
+        return _check("antwort", "hinweis", f"{total - missed} von {total} Fragen belegt beantwortet.")
+    if total and f.callbacks:
+        return _check("antwort", "hinweis", "Keine Information vorhanden – ehrlich gesagt, Rückruf aufgenommen.")
+    if total:
+        return _check("antwort", "problem", "Keine Frage konnte aus der Wissensbasis beantwortet werden.")
+    if f.conv.category == ConversationCategory.ALLGEMEINE_FRAGE:
+        return _check("antwort", "problem", "Sachfrage ohne Nachschlagen in der Wissensbasis beantwortet.")
+    return _check("antwort", "nicht_zutreffend", "Keine Sachfrage im Gespräch.")
+
+
+def _check_appointment(f: _Facts) -> QualityCheck:
+    """Prüfung 3: Wurde ein Terminwunsch als Terminanfrage gespeichert, und mit wie vielen Fehlversuchen?"""
+    if not (f.conv.category == ConversationCategory.TERMINWUNSCH or f.appt_calls or f.appts):
+        return _check("termin", "nicht_zutreffend", "Kein Terminwunsch.")
+    failures = f"{len(f.failed_appt)} Fehlversuch(en): {', '.join(f.failed_appt)}"
+    if not f.appts:
+        text = "Terminwunsch erkannt, aber keine Terminanfrage gespeichert"
+        return _check("termin", "problem", text + (f" ({failures})" if f.failed_appt else "") + ".")
+    a = f.appts[0]
+    text = f"Terminanfrage {a.reference_code or f'#{a.id}'} ({a.service_type}) "
+    text += "mit Zeitfenster aufgenommen" if a.requested_start else "ohne konkretes Zeitfenster aufgenommen"
+    if f.failed_appt:
+        return _check("termin", "hinweis", f"{text}, erst nach {failures}.")
+    return _check("termin", "ok", text + ".")
+
+
+def _check_handover(f: _Facts) -> QualityCheck:
+    """Prüfung 4: Muss ein Mitarbeiter übernehmen (Rückruf, unbestätigter Termin, Abbruch, offene Frage)?"""
+    booked_direct = any(c.ok and c.detail == "direkt_gebucht" for c in f.appt_calls)
+    reasons = []
+    if f.callbacks:
+        reasons.append("Rückrufwunsch aufgenommen")
+    if f.appts and not booked_direct:
+        reasons.append("Terminanfrage muss bestätigt werden")
+    if f.aborted:
+        reasons.append("Gespräch abgebrochen")
+    elif not reasons and f.conv.status == ConversationStatus.OFFEN:
+        steps = f.conv.next_steps
+        reasons.append(f"nächste Schritte: {steps}" if steps else "Anliegen nicht abschließend geklärt")
+    if reasons:
+        return _check("uebernahme", "hinweis", "Mitarbeiter muss übernehmen – " + "; ".join(reasons) + ".")
+    return _check("uebernahme", "ok", "Von der KI vollständig erledigt.")
+
+
+def _check_knowledge(f: _Facts) -> QualityCheck:
+    """Prüfung 5: Enthielt die Wissensbasis Antworten auf alle gestellten Fragen?"""
+    if not f.logged:
+        return _check("wissen", "unbekannt", NO_LOG)
+    if not f.searches:
+        return _check("wissen", "nicht_zutreffend", "Keine Wissensfrage gestellt.")
+    if not f.missed:
+        return _check("wissen", "ok", "Alle Fragen waren in der Wissensbasis enthalten.")
+    return _check("wissen", "problem", f"Keine Information zu: {_quote(f.missed)}.")
+
+
+CHECKS = (_check_concern, _check_answer, _check_appointment, _check_handover, _check_knowledge)
+
+
 def evaluate(conv: Conversation) -> ConversationQuality:
-    """Bewertet ein Gespräch anhand der Werkzeug-Aufrufe und der entstandenen Vorgänge."""
+    """Bewertet ein Gespräch anhand der Werkzeug-Aufrufe und der entstandenen Vorgänge.
+
+    Manuell erfasste und noch laufende Gespräche werden nicht bewertet. Sonst ergibt jede der fünf
+    Prüfungen ein Ergebnis; ein einziges „problem“ führt zur Gesamtbewertung „pruefen“.
+    """
     if conv.channel == ConversationChannel.MANUELL:
         return ConversationQuality(rating="nicht_bewertet", reason="Manuell erfasst – kein KI-Gespräch.", checks=[])
     if conv.status == ConversationStatus.LAUFEND:
         return ConversationQuality(rating="nicht_bewertet", reason="Das Gespräch läuft noch.", checks=[])
-
-    calls = list(conv.tool_calls)
-    logged = bool(calls)
-    searches = [c for c in calls if c.tool == "search_knowledge"]
-    missed = [c.detail or "(ohne Text)" for c in searches if not c.ok]
-    appt_calls = [c for c in calls if c.tool == "create_appointment_request"]
-    failed_appt = [ERROR_TEXT.get(c.detail or "", c.detail or "unbekannter Fehler") for c in appt_calls if not c.ok]
-    appts = list(conv.appointment_requests)
-    callbacks = list(conv.callback_requests)
-    aborted = conv.summary == STALE_SUMMARY
-    checks: list[QualityCheck] = []
-
-    # 1. Anliegen erkannt
-    if conv.concern and not aborted:
-        checks.append(_check("anliegen", "ok", f"{CATEGORY_TEXT[conv.category]}: {conv.concern}"))
-    else:
-        checks.append(_check("anliegen", "problem", "Kein Gesprächsabschluss – das Anliegen wurde nicht dokumentiert."))
-
-    # 2. Passende Antwort
-    if not logged:
-        checks.append(_check("antwort", "unbekannt", NO_LOG))
-    elif searches and not missed:
-        checks.append(_check("antwort", "ok", f"Antwort aus der Wissensbasis belegt ({len(searches)} Suche(n))."))
-    elif searches and len(missed) < len(searches):
-        checks.append(
-            _check(
-                "antwort", "hinweis", f"{len(searches) - len(missed)} von {len(searches)} Fragen belegt beantwortet."
-            )
-        )
-    elif searches:
-        if callbacks:
-            checks.append(
-                _check("antwort", "hinweis", "Keine Information vorhanden – ehrlich gesagt, Rückruf aufgenommen.")
-            )
-        else:
-            checks.append(_check("antwort", "problem", "Keine Frage konnte aus der Wissensbasis beantwortet werden."))
-    elif conv.category == ConversationCategory.ALLGEMEINE_FRAGE:
-        checks.append(_check("antwort", "problem", "Sachfrage ohne Nachschlagen in der Wissensbasis beantwortet."))
-    else:
-        checks.append(_check("antwort", "nicht_zutreffend", "Keine Sachfrage im Gespräch."))
-
-    # 3. Termin korrekt aufgenommen
-    if not (conv.category == ConversationCategory.TERMINWUNSCH or appt_calls or appts):
-        checks.append(_check("termin", "nicht_zutreffend", "Kein Terminwunsch."))
-    elif appts:
-        a = appts[0]
-        text = f"Terminanfrage {a.reference_code or f'#{a.id}'} ({a.service_type}) "
-        text += "mit Zeitfenster aufgenommen" if a.requested_start else "ohne konkretes Zeitfenster aufgenommen"
-        if failed_appt:
-            text += f", erst nach {len(failed_appt)} Fehlversuch(en): {', '.join(failed_appt)}"
-            checks.append(_check("termin", "hinweis", text + "."))
-        else:
-            checks.append(_check("termin", "ok", text + "."))
-    else:
-        text = "Terminwunsch erkannt, aber keine Terminanfrage gespeichert"
-        if failed_appt:
-            text += f" ({len(failed_appt)} Fehlversuch(e): {', '.join(failed_appt)})"
-        checks.append(_check("termin", "problem", text + "."))
-
-    # 4. Musste ein Mitarbeiter übernehmen?
-    booked_direct = any(c.ok and c.detail == "direkt_gebucht" for c in appt_calls)
-    reasons = []
-    if callbacks:
-        reasons.append("Rückrufwunsch aufgenommen")
-    if appts and not booked_direct:
-        reasons.append("Terminanfrage muss bestätigt werden")
-    if aborted:
-        reasons.append("Gespräch abgebrochen")
-    elif not reasons and conv.status == ConversationStatus.OFFEN:
-        reasons.append(
-            f"nächste Schritte: {conv.next_steps}" if conv.next_steps else "Anliegen nicht abschließend geklärt"
-        )
-    if reasons:
-        checks.append(_check("uebernahme", "hinweis", "Mitarbeiter muss übernehmen – " + "; ".join(reasons) + "."))
-    else:
-        checks.append(_check("uebernahme", "ok", "Von der KI vollständig erledigt."))
-
-    # 5. Wissensbasis ausreichend
-    if not logged:
-        checks.append(_check("wissen", "unbekannt", NO_LOG))
-    elif not searches:
-        checks.append(_check("wissen", "nicht_zutreffend", "Keine Wissensfrage gestellt."))
-    elif not missed:
-        checks.append(_check("wissen", "ok", "Alle Fragen waren in der Wissensbasis enthalten."))
-    else:
-        checks.append(_check("wissen", "problem", f"Keine Information zu: {_quote(missed)}."))
-
+    facts = _Facts.of(conv)
+    checks = [check(facts) for check in CHECKS]
     rating = "pruefen" if any(c.result == "problem" for c in checks) else "gut"
     return ConversationQuality(rating=rating, checks=checks)
 

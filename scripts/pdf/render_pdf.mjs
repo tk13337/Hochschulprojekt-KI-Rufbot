@@ -57,8 +57,10 @@ async function fillPageNumbers(page) {
   const found = {};
   for (const { target, num, title } of entries) {
     const probe = norm(`${num} ${title}`).slice(0, 40);
+    // Code in Überschriften (z. B. Pfade in Klammern) liest pdftotext teils anders -> zusätzlich nur bis zur Klammer suchen
+    const short = norm(`${num} ${title.split("(")[0]}`).slice(0, 40);
     for (let i = Math.max(cursor, 0); i < pages.length; i++) {
-      if (pages[i].includes(probe)) {
+      if (pages[i].includes(probe) || pages[i].includes(short)) {
         found[target] = i + 1;
         cursor = i;
         break;

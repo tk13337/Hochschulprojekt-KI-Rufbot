@@ -273,7 +273,8 @@ def render(md_text: str) -> tuple[str, list[tuple[int, str, str]], list[tuple[st
             tok.attrSet("id", anchor)
             inline.children = md.parseInline((f"{number}  " if number else "") + title)[0].children
             if level <= 3:
-                toc.append((level, number, title, anchor))
+                # Inhaltsverzeichnis ohne Markdown-Code-Zeichen (`N` -> N), wie in der Überschrift dargestellt
+                toc.append((level, number, title.replace("`", ""), anchor))
             last_heading = title
         elif tok.type == "inline":
             last_text = tok.content

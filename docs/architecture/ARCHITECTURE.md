@@ -3,7 +3,7 @@
 **Projekt:** KI-Rufbot · **Stand:** 10.12.2026
 **Autorinnen/Autoren:** _(Team trägt Namen und Anteile in % ein)_
 **Bezug:** PR-07 bis PR-10 (Aufgabenstellung), Bewertungskategorie „Architektur & Entwurf“
-**Entscheidungen mit Begründung:** [DECISIONS.md](DECISIONS.md) (ADR-01 … ADR-12)
+**Entscheidungen mit Begründung:** [DECISIONS.md](DECISIONS.md) (ADR-01 … ADR-16)
 
 Alle Diagramme sind aus dem tatsächlichen Code abgeleitet (Stand Commit `b8f502b`) und in Mermaid
 geschrieben, damit sie zusammen mit dem Code versioniert werden und auf GitHub direkt sichtbar sind.
@@ -423,7 +423,7 @@ erDiagram
 Alle Tabellen haben zusätzlich `created_at` und `updated_at` (`TimestampMixin`). Das Schema entsteht
 nur über Alembic-Migrationen (`backend/migrations/versions/`). `ACTIVITY_LOG` hat bewusst keinen
 Fremdschlüssel, weil ein Eintrag zu zwei verschiedenen Tabellen gehören kann. Das Löschen übernehmen
-die Services (siehe REVIEW_LOG RV-02 Nr. 1, Test ACT-04).
+die Services (abgesichert durch Test ACT-04).
 
 ## 6. Klassenentwurf zentraler Teile
 

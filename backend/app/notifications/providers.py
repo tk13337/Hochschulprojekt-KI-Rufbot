@@ -38,7 +38,9 @@ class EmailProvider(Protocol):
 
     name: str
 
-    def send(self, to_email: str, to_name: str, subject: str, text: str) -> SendResult: ...
+    def send(self, to_email: str, to_name: str, subject: str, text: str) -> SendResult:
+        """Verschickt eine Text-E-Mail; wirft ``NotificationSendError``, wenn der Versand scheitert."""
+        ...
 
 
 class DemoEmailProvider:
@@ -47,6 +49,7 @@ class DemoEmailProvider:
     name = "demo"
 
     def send(self, to_email: str, to_name: str, subject: str, text: str) -> SendResult:
+        """Verschickt nichts und meldet den Versand als simuliert."""
         return SendResult(simulated=True)
 
 
@@ -56,11 +59,13 @@ class BrevoEmailProvider:
     name = "brevo"
 
     def __init__(self, api_key: str, sender_email: str, sender_name: str, client: httpx.Client | None = None):
+        """API-Schlüssel und Absender; ``client`` kann in Tests durch einen simulierten ersetzt werden."""
         self._api_key = api_key
         self._sender = {"email": sender_email, "name": sender_name[:70]}
         self._client = client
 
     def send(self, to_email: str, to_name: str, subject: str, text: str) -> SendResult:
+        """Schickt die E-Mail über die Brevo-API und liefert die Nachrichten-ID zurück."""
         payload = {
             "sender": self._sender,
             "to": [{"email": to_email, "name": to_name[:70]}],

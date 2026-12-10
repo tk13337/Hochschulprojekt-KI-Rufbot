@@ -1,5 +1,11 @@
 "use client";
 
+/**
+ * Rahmen des Mitarbeiter-Dashboards: Seitenleiste mit Navigation und Zählern offener Vorgänge,
+ * Kopfzeile mit Suche (Strg+K), Hell/Dunkel-Umschalter und Live-Hinweisen. Ohne gültige Anmeldung
+ * wird auf die Login-Seite umgeleitet.
+ */
+
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { type ComponentType, type ReactNode, type SVGProps, useEffect, useState, useSyncExternalStore } from "react";

@@ -70,15 +70,15 @@ Termine und Rückrufe funktionieren unabhängig davon.
 
 | Bereich | Dateien | Zeilen |
 |---|---|---|
-| Backend-Anwendung (`backend/app`, Python) | 76 | 5 426 |
-| Backend-Tests (`backend/tests`) | 26 | 2 410 |
-| Datenbank-Migrationen (`backend/migrations/versions`) | 6 | – |
-| Frontend-Anwendung (`frontend/app`, `components`, `lib`, TypeScript) | 59 | 8 623 |
-| Frontend-Tests (`frontend/tests`, `frontend/e2e`) | 12 | 1 482 |
+| Backend-Anwendung (`backend/app`, Python) | 87 | 6 684 |
+| Backend-Tests (`backend/tests`) | 32 | 2 991 |
+| Datenbank-Migrationen (`backend/migrations/versions`) | 8 | – |
+| Frontend-Anwendung (`frontend/app`, `components`, `lib`, TypeScript) | 70 | 9 839 |
+| Frontend-Tests (`frontend/tests`, `frontend/e2e`) | 15 | 1 792 |
 
 Der Code ist auf viele kleine Dateien mit je einer Aufgabe verteilt. Die größten Dateien sind die
-Seite der Terminanfragen im Dashboard (486 Zeilen) und die Tool-Definitionen der Sprach-KI
-(432 Zeilen). Keine Datei enthält mehr als einen Fachbereich.
+Tool-Definitionen der Sprach-KI (525 Zeilen) und die Seite der Terminanfragen im Dashboard
+(520 Zeilen). Keine Datei enthält mehr als einen Fachbereich.
 
 # Konsistenz mit der Architektur
 
@@ -113,14 +113,15 @@ Anforderung die realisierenden Dateien.
 - **Backend:** Jedes Modul, jede öffentliche Klasse und jede öffentliche Funktion hat einen
   Docstring. Er beschreibt die Aufgabe und, wo nicht offensichtlich, Ein- und Ausgaben, Fehlerfälle
   und Nebenwirkungen.
-- **Durchsetzung:** ruff prüft die Regeln D100, D101 und D103 bei jedem Push. Ein fehlender
-  Docstring lässt die CI fehlschlagen.
-- **Prüfung der Inhalte:** Ob die Docstrings mit dem Code übereinstimmen, wurde in einer Inspektion
-  geprüft (Review RV-01 in der Testdokumentation).
-- **Frontend:** Alle 9 Hilfsmodule in `lib/` und 38 der 50 Seiten und Komponenten beginnen mit
-  einem Kopfkommentar zu Aufgabe und Zusammenspiel. Die übrigen sind reine Darstellung ohne eigene
-  Logik. Typen in `lib/types.ts` dokumentieren die
-  Datenformate der API.
+- **Durchsetzung:** ruff prüft die Regeln D100, D101, D102, D103 und D107 (Module, Klassen,
+  Methoden, Funktionen, Konstruktoren) bei jedem Push. Ein fehlender Docstring lässt die CI fehlschlagen.
+- **Prüfung der Inhalte:** Ob die Docstrings mit dem Code übereinstimmen, wurde stichprobenartig
+  gegen den Quelltext geprüft (Checkliste C der Review-Richtlinien).
+- **Frontend:** Jede Datei in `app/`, `components/` und `lib/` beschreibt ihre Aufgabe in einem
+  Kommentar, und jede exportierte Funktion, Komponente und Klasse hat einen eigenen Kommentar
+  `/** … */`. Ausgenommen sind nur die Symbole in `components/ui/icons.tsx`, deren Name sie
+  vollständig beschreibt (`IconCalendar` …). ESLint prüft das mit der Regel `jsdoc/require-jsdoc`
+  bei jedem Push. Typen in `lib/types.ts` dokumentieren die Datenformate der API.
 - **Kommentare im Code** erklären das *Warum* (z. B. Schutz vor Datenlecks, Grund für eine Grenze),
   nicht das *Was*.
 
@@ -193,7 +194,7 @@ bei jedem Push automatisch:
 | Formatierung (Frontend) | Prettier (`npm run format:check`) | CI rot |
 | Verhalten | pytest, Vitest, Playwright | CI rot |
 
-Der letzte vollständige CI-Lauf (Nr. 48424620596, Commit `b8f502b`) war in allen drei Jobs grün.
+Der letzte vollständige CI-Lauf (Nr. 48610733218, Commit `1680576`) war in allen drei Jobs grün.
 
 # Versionsverwaltung und Beiträge
 
@@ -205,7 +206,7 @@ Der letzte vollständige CI-Lauf (Nr. 48424620596, Commit `b8f502b`) war in alle
 
 <!-- include: ../management/PROJECT_STATISTICS.md | from: Bereiche | level: 2 -->
 
-**Einordnung:** Laut Git stammen alle Commits von einem Konto und verteilen sich auf drei Tage. Das
+**Einordnung:** Laut Git stammen alle Commits von einem Konto und verteilen sich auf vier Tage. Das
 erfüllt das Kriterium „kontinuierliche Commits, auf mehrere Teammitglieder verteilt“ bisher nicht.
 ⚑ Das Team ergänzt, wie die Arbeit tatsächlich verteilt war und welche Beiträge außerhalb der
 Commits entstanden sind. Die vollständige Statistik und ihre Bewertung stehen im Management-Dokument.

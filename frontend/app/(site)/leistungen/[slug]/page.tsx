@@ -11,12 +11,16 @@ export function generateStaticParams() {
   return SERVICE_CATALOG.map((s) => ({ slug: s.slug }));
 }
 
+/** Seitentitel und Beschreibung der jeweiligen Leistung für Browser und Suchmaschinen. */
 export async function generateMetadata({ params }: PageProps<"/leistungen/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   return { title: findServiceDefinition(slug)?.name ?? "Leistung" };
 }
 
-// Zugriff auf die Adressparameter innerhalb von <Suspense>: der Seitenwechsel bleibt sofort (Instant Navigation)
+/**
+ * Detailseite einer Leistung. Zugriff auf die Adressparameter innerhalb von <Suspense>:
+ * der Seitenwechsel bleibt sofort (Instant Navigation).
+ */
 export default function Page({ params }: PageProps<"/leistungen/[slug]">) {
   return (
     <Suspense fallback={<PageLoading />}>

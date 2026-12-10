@@ -51,7 +51,7 @@ Kurze Zyklen mit Feedback sind dafür besser geeignet als ein Wasserfall-Plan.
 |---|---|---|
 | Versionsverwaltung mit Git/GitHub | Nachvollziehbarkeit „wer, wann, was“ (PR-20) | Historie, [PROJECT_STATISTICS.md](PROJECT_STATISTICS.md) |
 | Continuous Integration | Fehler früh finden; „es läuft bei mir“ vermeiden (Fowler 2006) | `.github/workflows/ci.yml`; DEF-023 durch CI gefunden |
-| Automatisierte Tests auf mehreren Ebenen | Regressionen verhindern (Testpyramide, Cohn 2009) | [TESTING.md](../testing/TESTING.md): 315 automatisierte Tests |
+| Automatisierte Tests auf mehreren Ebenen | Regressionen verhindern (Testpyramide, Cohn 2009) | [TESTING.md](../testing/TESTING.md): 316 automatisierte Tests |
 | Regressionstest je Fehler | Fehler kommen nicht wieder | DEFECT_LOG: Spalte „Nachtest“ |
 | Fehlerprotokoll | Fehler mit Ursache und Lösung dokumentieren (PR-18/19) | [DEFECT_LOG.md](../testing/DEFECT_LOG.md), 23 Einträge |
 | Coding-Standards, automatisch geprüft | Einheitlicher, lesbarer Code (PR-14) | [CODING_GUIDELINES.md](../CODING_GUIDELINES.md), ruff/ESLint/Prettier in CI |
@@ -92,7 +92,9 @@ Kurze Zyklen mit Feedback sind dafür besser geeignet als ein Wasserfall-Plan.
 | 08.12. | Stabilisierung Sprach-KI, Webseite, E-Mails | `5948ab2` … `5c220a1` | DEF-012..015 |
 | 09.12. | Selbstbedienung, Datenschutz, Statistik, Benutzer, Export, Suche, Verlauf | `c2fa055` … `0a2c313` | 204 + 54 + 12 Tests |
 | 09.12. | Doku, Coding-Standards, CI | `cb3a9b2`, `b8f502b` | CI grün |
-| 10.12. | Abgabedokumente | (dieser Stand) | Anforderungen, Architektur, Tests, Management |
+| 10.12. | Abgabedokumente | `5b6f0c0`, `7333441` | Anforderungen, Architektur, Tests, Management |
+| 10.12. | Direktbuchung, Reifengrößen, Tagesfilter, Löschen, Abhaken | `eeb8e81` … `295e300` | 229 + 54 + 15 Tests |
+| 10.12. | Dunkelmodus, Kundenübersicht, KI-Qualitätsprüfung | `4af3833` … `1680576` | 238 + 62 + 15 Tests, CI grün |
 
 ### 3.3 Planabweichungen ⚑
 
@@ -128,7 +130,7 @@ Automatisch erzeugt: [PROJECT_STATISTICS.md](PROJECT_STATISTICS.md) (`python scr
 Die Statistik zeigt Commits und Zeilen je Person, den Verlauf je Tag, die Bereiche, die Art der
 Commits und die Hauptbeitragenden je Datei.
 
-**Ehrliche Einordnung:** Laut Git stammen alle 22 Commits von einem Konto (tk13337) an 3 Tagen. Die
+**Ehrliche Einordnung:** Laut Git stammen alle 35 Commits von einem Konto (tk13337) an 4 Tagen. Die
 Kursbeschreibung verlangt kontinuierliche Commits, die auf das Team verteilt sind (PR-21). ⚑ Das Team
 erklärt hier, wie die Arbeit tatsächlich verteilt war, z. B. Pair-Programming, Präsentationen,
 Feedback-Gespräche, Tests und Recherche. Es legt auch fest, was es bis zur Abgabe noch ändert (eigene
@@ -136,13 +138,13 @@ Commits aller Mitglieder).
 
 | Kennzahl | Wert (10.12.2026) |
 |---|---|
-| Commits | 22 |
-| Zeilen Code und Doku (ohne generierte Dateien) | ca. 22 700 hinzugefügt |
-| Automatisierte Tests | 270 (204 Backend, 54 Frontend, 12 Browser) |
+| Commits | 35 |
+| Zeilen Code und Doku (ohne generierte Dateien) | ca. 31 000 hinzugefügt |
+| Automatisierte Tests | 316 (239 Backend, 62 Frontend, 15 Browser) |
 | Testabdeckung Backend | 95 % |
 | Dokumentierte Fehler | 23, alle behoben |
 | Architekturentscheidungen | 16 ADR |
-| User Stories / NFR | 25 / 10 |
+| User Stories / NFR | 33 / 10 |
 
 ## 6. Risiken
 

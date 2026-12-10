@@ -16,6 +16,7 @@ import type { CalendarEvent, TimeSlot } from "@/lib/types";
 
 const DAY_NAMES = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
 
+/** Wochen- und Tageskalender mit Terminen und Sperrzeiten. */
 export function CalendarView() {
   const [start, setStart] = useState(() => new Date());
   const from = isoDate(start);

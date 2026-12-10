@@ -27,13 +27,16 @@ Interval = tuple[datetime, datetime]
 class BusyTimeProvider(Protocol):
     """Schnittstelle für Quellen belegter Zeiten (lokal, Google, …)."""
 
-    def busy_intervals(self, db: Session, start: datetime, end: datetime) -> list[Interval]: ...
+    def busy_intervals(self, db: Session, start: datetime, end: datetime) -> list[Interval]:
+        """Liefert alle belegten Zeiträume, die sich mit [start, end) überschneiden."""
+        ...
 
 
 class LocalCalendarProvider:
     """Belegte Zeiten aus der lokalen Datenbank."""
 
     def busy_intervals(self, db: Session, start: datetime, end: datetime) -> list[Interval]:
+        """Belegte Zeiten aus Terminen und Sperrzeiten der eigenen Datenbank."""
         return [(e.start, e.end) for e in find_overlapping_events(db, start, end)]
 
 

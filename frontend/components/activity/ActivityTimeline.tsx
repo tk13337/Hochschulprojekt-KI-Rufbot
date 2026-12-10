@@ -27,6 +27,7 @@ function initials(name: string): string {
     .join("");
 }
 
+/** Verlauf „wer hat was wann“ zu einer Terminanfrage oder einem Rückruf (US-15). */
 export function ActivityTimeline({
   kind,
   id,

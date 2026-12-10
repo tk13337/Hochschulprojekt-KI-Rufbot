@@ -61,6 +61,7 @@ function ProjectNotice() {
   );
 }
 
+/** Inhalt des Impressums. */
 export function ImprintPage() {
   return (
     <>
@@ -98,6 +99,7 @@ export function ImprintPage() {
   );
 }
 
+/** Inhalt der Datenschutzerklärung, u. a. zur Sprach-KI. */
 export function PrivacyPage() {
   return (
     <>

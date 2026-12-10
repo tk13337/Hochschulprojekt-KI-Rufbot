@@ -15,6 +15,7 @@ import { ApiError, api } from "@/lib/api";
 import { WEEKDAYS } from "@/lib/labels";
 import type { CompanySettings, IntegrationStatus, OpeningHours, User } from "@/lib/types";
 
+/** Seite „Einstellungen“ (Aufbau siehe Kopfkommentar). */
 export default function SettingsPage() {
   const me = useApi<User>("/api/auth/me");
   const company = useApi<CompanySettings>("/api/settings/company");

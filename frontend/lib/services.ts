@@ -130,6 +130,7 @@ export function buildServices(entries: PublicKnowledgeEntry[]): ServiceView[] {
   return SERVICE_CATALOG.map((def) => buildService(def, entries)).filter((s): s is ServiceView => s !== null);
 }
 
+/** Leistung aus dem Katalog zu einer Adresse (`slug`), sonst undefined. */
 export function findServiceDefinition(slug: string): ServiceDefinition | undefined {
   return SERVICE_CATALOG.find((s) => s.slug === slug);
 }

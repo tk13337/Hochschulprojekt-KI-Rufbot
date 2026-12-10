@@ -29,7 +29,9 @@ class VoiceProvider(Protocol):
 
     name: str
 
-    def is_configured(self) -> bool: ...
+    def is_configured(self) -> bool:
+        """True, wenn alle Zugangsdaten für den Anbieter vorhanden sind."""
+        ...
 
     def create_client_credentials(self) -> dict[str, Any]:
         """Kurzlebige Zugangsdaten, mit denen der Browser das Gespräch startet (nie der API-Key selbst)."""
@@ -42,14 +44,17 @@ class ElevenLabsProvider:
     name = "elevenlabs"
 
     def __init__(self, api_key: str, agent_id: str, client: httpx.Client | None = None):
+        """API-Schlüssel (bleibt auf dem Server) und Agent-ID; ``client`` ist in Tests austauschbar."""
         self._api_key = api_key
         self._agent_id = agent_id
         self._client = client
 
     def is_configured(self) -> bool:
+        """True, wenn API-Schlüssel und Agent-ID gesetzt sind."""
         return bool(self._api_key and self._agent_id)
 
     def create_client_credentials(self) -> dict[str, Any]:
+        """Holt bei ElevenLabs ein kurzlebiges Gesprächs-Token; Fehler als ``VoiceProviderError``."""
         if not self.is_configured():
             raise VoiceProviderError(
                 "Die Sprach-KI ist nicht eingerichtet: ELEVENLABS_API_KEY und ELEVENLABS_AGENT_ID fehlen."
@@ -81,9 +86,11 @@ class OpenAIRealtimeProvider:
     name = "openai"
 
     def is_configured(self) -> bool:
+        """Immer False: dieser Anbieter kann keine Gespräche starten."""
         return False
 
     def create_client_credentials(self) -> dict[str, Any]:
+        """Wirft immer ``VoiceProviderError`` mit verständlicher Meldung."""
         raise VoiceProviderError("Der Anbieter OpenAI Realtime ist vorbereitet, aber noch nicht implementiert.")
 
 
@@ -93,9 +100,11 @@ class DisabledProvider:
     name = "demo"
 
     def is_configured(self) -> bool:
+        """Immer False: dieser Anbieter kann keine Gespräche starten."""
         return False
 
     def create_client_credentials(self) -> dict[str, Any]:
+        """Wirft immer ``VoiceProviderError`` mit verständlicher Meldung."""
         raise VoiceProviderError("Die Sprach-KI ist deaktiviert (VOICE_PROVIDER=demo).")
 
 

@@ -26,6 +26,7 @@ export function openCallWidget(): void {
   window.dispatchEvent(new Event(OPEN_EVENT));
 }
 
+/** Telefonsymbol für Anrufknöpfe. */
 export function PhoneIcon({ className = "h-6 w-6" }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -38,6 +39,7 @@ export function PhoneIcon({ className = "h-6 w-6" }: { className?: string }) {
   );
 }
 
+/** Schwebender Knopf und Fenster für das Gespräch mit der Sprach-KI auf der Webseite. */
 export function CallWidget({ companyName }: { companyName: string }) {
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);

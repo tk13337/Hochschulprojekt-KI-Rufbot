@@ -92,6 +92,7 @@ function StatCard({
   );
 }
 
+/** Startseite des Dashboards mit Kennzahlen und letzten Aktivitäten. */
 export default function DashboardHome() {
   const stats = useApi<DashboardStats>("/api/dashboard/stats", { refreshMs: LIVE_REFRESH_MS });
   const integrations = useApi<IntegrationStatus>("/api/settings/integrations");

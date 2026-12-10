@@ -100,6 +100,7 @@ function CheckRow({ check }: { check: QualityOverview["checks"][number] }) {
   );
 }
 
+/** Seite „KI-Qualität“ (Aufbau siehe Kopfkommentar). */
 export default function QualityPage() {
   const [days, setDays] = useState<(typeof RANGES)[number]>(30);
   const { data, loading, error } = useApi<QualityOverview>(`/api/quality?days=${days}`);

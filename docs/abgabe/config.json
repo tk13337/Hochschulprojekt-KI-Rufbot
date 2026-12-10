@@ -124,6 +124,38 @@
           "percent": "33,3 %"
         }
       ]
+    },
+    "projektbericht": {
+      "authors": [
+        {
+          "name": "Tom",
+          "percent": "33,3 %"
+        },
+        {
+          "name": "Mohammad",
+          "percent": "33,3 %"
+        },
+        {
+          "name": "Akram",
+          "percent": "33,3 %"
+        }
+      ]
+    },
+    "projektbericht_ausfuehrlich": {
+      "authors": [
+        {
+          "name": "Tom",
+          "percent": "33,3 %"
+        },
+        {
+          "name": "Mohammad",
+          "percent": "33,3 %"
+        },
+        {
+          "name": "Akram",
+          "percent": "33,3 %"
+        }
+      ]
     }
   }
 }

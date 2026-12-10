@@ -50,6 +50,7 @@ const TRANSITION_LABELS: Partial<Record<AppointmentStatus, string>> = {
   storniert: "Kunde hat abgesagt",
 };
 
+/** Seite „Terminanfragen“ (Aufbau siehe Kopfkommentar). */
 export default function AppointmentsPage() {
   const [status, setStatus] = useState("");
   const [day, setDay] = useState("");

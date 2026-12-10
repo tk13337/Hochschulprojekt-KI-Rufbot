@@ -45,11 +45,13 @@ def _old_phone(obj: object, col: str) -> str | None:
     return deleted[0] if deleted else None
 
 
-@event.listens_for(Session, "before_flush")
-def _sync_customers(session: Session, _flush_context, _instances) -> None:
+def _collect_contacts(session: Session) -> tuple[dict[str, tuple[str | None, str | None]], set[str]]:
+    """Sammelt Kontaktdaten neuer/geänderter Vorgänge und Telefonnummern, die womöglich verwaist sind.
+
+    Ergebnis: (Telefonnummer → (Name, E-Mail), Menge alter bzw. gelöschter Telefonnummern).
+    """
     found: dict[str, tuple[str | None, str | None]] = {}
     gone: set[str] = set(session.info.get(_PENDING_KEY, ()))
-
     for obj in list(session.new) + list(session.dirty):
         fields = _contact_fields(obj)
         if fields is None:
@@ -61,20 +63,18 @@ def _sync_customers(session: Session, _flush_context, _instances) -> None:
             old = _old_phone(obj, cols[0])
             if old and old != phone:
                 gone.add(old)
-        if not phone:
-            continue
-        prev_name, prev_email = found.get(phone, (None, None))
-        found[phone] = (name or prev_name, email or prev_email)
-
+        if phone:
+            prev_name, prev_email = found.get(phone, (None, None))
+            found[phone] = (name or prev_name, email or prev_email)
     for obj in session.deleted:
         fields = _contact_fields(obj)
         if fields and fields[0]:
             gone.add(fields[0])
-    if gone:
-        session.info[_PENDING_KEY] = gone
+    return found, gone
 
-    if not found:
-        return
+
+def _upsert_customers(session: Session, found: dict[str, tuple[str | None, str | None]]) -> None:
+    """Legt fehlende Kunden an und übernimmt neue Namen und E-Mail-Adressen in bestehende."""
     with session.no_autoflush:
         known = {c.phone: c for c in session.scalars(select(Customer).where(Customer.phone.in_(found)))}
         known.update({o.phone: o for o in session.new if isinstance(o, Customer)})
@@ -89,8 +89,19 @@ def _sync_customers(session: Session, _flush_context, _instances) -> None:
                 customer.email = email
 
 
+@event.listens_for(Session, "before_flush")
+def _sync_customers(session: Session, _flush_context, _instances) -> None:
+    """Hält die Kundentabelle vor jedem Speichern mit den Vorgängen synchron (ADR-15)."""
+    found, gone = _collect_contacts(session)
+    if gone:
+        session.info[_PENDING_KEY] = gone
+    if found:
+        _upsert_customers(session, found)
+
+
 @event.listens_for(Session, "after_flush")
 def _drop_orphans(session: Session, _flush_context) -> None:
+    """Löscht nach dem Speichern Kunden, auf die kein Vorgang mehr verweist."""
     phones = session.info.pop(_PENDING_KEY, None)
     if not phones:
         return

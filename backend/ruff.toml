@@ -5,9 +5,18 @@ extend-exclude = ["migrations/versions"]
 
 [lint]
 # E/F: Fehler, I: Import-Sortierung, B: typische Bugs, UP: modernes Python, N: Namenskonventionen,
-# D100/D101/D103: Docstrings für Module, Klassen und Funktionen (PR-13)
-select = ["E", "F", "I", "B", "UP", "N", "D100", "D101", "D103"]
-ignore = ["B008"]  # FastAPI-Depends in Default-Argumenten ist gewollt
+# D100/D101/D102/D103/D107: Docstrings für Module, Klassen, Methoden, Funktionen und Konstruktoren (PR-13),
+# SIM/C4: unnötig umständlicher Code, C90: zu verschachtelte Funktionen
+select = ["E", "F", "I", "B", "UP", "N", "D100", "D101", "D102", "D103", "D107", "SIM", "C4", "C90"]
+ignore = [
+  "B008",    # FastAPI-Depends in Default-Argumenten ist gewollt
+  "SIM905",  # Stoppwortliste als mehrzeiliger Text mit split() ist lesbarer als eine lange Liste
+]
+
+[lint.mccabe]
+# Höchstens 12 Verzweigungen je Funktion; Prüffunktionen für Eingaben (Telefonnummer, Terminanfrage)
+# liegen knapp über dem üblichen Wert 10 und bleiben bewusst als eine lesbare Abfolge von Prüfungen.
+max-complexity = 12
 
 [lint.per-file-ignores]
 "tests/**" = ["D"]  # Testnamen und IDs (z. B. ACT-01) beschreiben den Fall bereits

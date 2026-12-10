@@ -8,6 +8,7 @@ import { PrivacyPage } from "@/components/site/LegalPages";
 
 export const metadata: Metadata = { title: "Datenschutz" };
 
+/** Seite „Datenschutz“ der Firmen-Webseite. */
 export default function Page() {
   return <PrivacyPage />;
 }

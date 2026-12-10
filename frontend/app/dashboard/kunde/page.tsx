@@ -130,6 +130,7 @@ function History() {
   );
 }
 
+/** Seite „Kundenhistorie“ zu der Telefonnummer aus `?phone=`. */
 export default function CustomerPage() {
   return (
     <Suspense fallback={<Loading />}>

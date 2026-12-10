@@ -13,6 +13,7 @@ class RateLimiter:
     """Einfache Bremse im Arbeitsspeicher: höchstens ``max_calls`` Aufrufe je Schlüssel im Zeitfenster."""
 
     def __init__(self, max_calls: int, window_seconds: int):
+        """Legt Höchstzahl und Zeitfenster (in Sekunden) fest; Zähler je Schlüssel, z. B. je IP."""
         self.max_calls = max_calls
         self.window = window_seconds
         self._calls: dict[str, deque[float]] = defaultdict(deque)
@@ -31,6 +32,7 @@ class RateLimiter:
             return True
 
     def reset(self) -> None:
+        """Vergisst alle gezählten Aufrufe (für Tests)."""
         with self._lock:
             self._calls.clear()
 

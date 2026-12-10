@@ -16,6 +16,7 @@ type Props = {
   label: string;
 };
 
+/** Tagesauswahl über den Listen (siehe Typ `Props`). */
 export function DayFilter(props: Props) {
   // „Heute“ hängt von der aktuellen Zeit ab -> erst im Browser rendern (Next.js: Zeit nur unter Suspense)
   return (
