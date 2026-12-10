@@ -154,4 +154,10 @@ Die Reihenfolge ist wichtig: Neuer Backend-Code erwartet die neuen Tabellen.
 
 ## Team
 
-Tom, Mohammad, Akram – Hochschule Flensburg, WS 2026/27.
+Hochschule Flensburg, WS 2026/27.
+
+| Name | GitHub |
+|---|---|
+| Tom | [@tk13337](https://github.com/tk13337) |
+| Mohammad | [@Mo-Aldaas](https://github.com/Mo-Aldaas) |
+| Akram | – |
