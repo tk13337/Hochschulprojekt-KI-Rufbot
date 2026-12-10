@@ -51,3 +51,6 @@ Thumbs.db
 
 # ===== Claude Code (lokale Einstellungen) =====
 .claude/settings.local.json
+
+# Zwischenstufe der Abgabe-PDFs (scripts/pdf/build_reports.py)
+/build/

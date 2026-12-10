@@ -1,0 +1,274 @@
+# Testdokumentation
+
+**Projekt:** KI-Rufbot · **Stand:** 10.12.2026
+**Autorinnen/Autoren:** _(Team trägt Namen und Anteile in % ein)_
+**Bezug:** PR-15 bis PR-19 (Anforderungen aus der Aufgabenstellung), Bewertungskategorie „Testen“
+
+| Dokument | Inhalt |
+|---|---|
+| **TESTING.md** (dieses Dokument) | Teststrategie, Testebenen, Testfallkatalog mit Eingaben und Erwartungen, Ergebnisse |
+| [REVIEW_GUIDELINES.md](REVIEW_GUIDELINES.md) | Checklisten und Ablauf für Reviews und Inspektionen |
+| [REVIEW_LOG.md](REVIEW_LOG.md) | Durchgeführte Reviews mit Befunden und Konsequenzen |
+| [MANUAL_TEST_LOG.md](MANUAL_TEST_LOG.md) | Manuelle Tests (echte Sprachgespräche, echter E-Mail-Versand) |
+| [DEFECT_LOG.md](DEFECT_LOG.md) | Alle gefundenen Fehler mit Reproduktion, Ursache, Behebung, Nachtest |
+
+---
+
+## 1. Teststrategie
+
+| Grundsatz | Umsetzung |
+|---|---|
+| **Mehrere Ebenen** | Unit → Komponente → Akzeptanz/End-to-End (Testpyramide: viele schnelle Unit-Tests, wenige langsame Browsertests) |
+| **Automatisiert und wiederholbar** | Alle automatisierten Tests laufen mit einem Befehl, mit frischer Testdatenbank und festen Testdaten; Ergebnis ist unabhängig von Rechner, Uhrzeit und Reihenfolge |
+| **Kontinuierlich** | Bei jedem Push laufen alle Tests in GitHub Actions ([`.github/workflows/ci.yml`](../../.github/workflows/ci.yml)); ein roter Lauf blockiert nichts automatisch, ist aber für alle sichtbar |
+| **Isoliert von echten Diensten** | Tests verschicken keine E-Mails und starten keine Sprach-KI: Zugangsdaten werden in der Testumgebung geleert (UT-ISO-01, siehe DEF-015); externe Dienste werden simuliert |
+| **Klares Testorakel** | Jeder Test prüft konkrete Werte (`assert`), z. B. Statuscode 409, Status „vorgeschlagen“, Zeile in der CSV-Datei – keine Sichtprüfung nötig |
+| **Fehler werden zu Tests** | Jeder behobene Fehler bekommt einen Regressionstest (z. B. DEF-010 → AT-10, DEF-012 → FE-CT-07/08, DEF-014 → UT-SEED-01..03) |
+| **Was sich nicht automatisieren lässt** | Echte Sprachgespräche (Mikrofon, ElevenLabs-Guthaben) und echter E-Mail-Empfang: manuelle Tests in [MANUAL_TEST_LOG.md](MANUAL_TEST_LOG.md); Nutzertests mit realen Personen durch das Team |
+
+### Testebenen und Werkzeuge
+
+| Ebene | Was wird geprüft | Werkzeug | Ort | Anzahl |
+|---|---|---|---|---|
+| **Unit** (Backend) | Einzelne Regeln ohne Server: Statusautomat, Kalender-Überschneidung, Telefonnummern, Wissenssuche, Konfiguration | pytest | `backend/tests/unit/` | 80 |
+| **Unit** (Frontend) | Hilfsfunktionen: API-Fehlermeldungen, Formatierung, Status-Labels, Leistungskatalog, Sprach-Fehlertexte | Vitest | `frontend/tests/unit/` | 25 |
+| **Komponente** (Backend) | REST-API mit echter (Test-)Datenbank: Endpunkte, Rechte, Validierung, Datenbankzustand | pytest + FastAPI TestClient + SQLite im Speicher | `backend/tests/component/` | 114 |
+| **Komponente** (Frontend) | React-Komponenten im simulierten Browser: Dialoge, Statusseite, Sprachwidget, Webseite | Vitest + Testing Library + jsdom | `frontend/tests/component/` | 29 |
+| **Akzeptanz** (Gesprächsszenarien) | Komplette Gesprächsabläufe mit den Bot-Tools, wie sie die Sprach-KI aufruft | pytest | `backend/tests/acceptance/` | 10 |
+| **End-to-End / Akzeptanz** (Browser) | Ganze Abläufe aus Nutzersicht im echten Browser: Webseite, Dashboard, Statusseite | Playwright + Microsoft Edge | `frontend/e2e/` | 12 |
+| **Manuell** | Echte Sprachgespräche, echter E-Mail-Versand | Protokoll | `MANUAL_TEST_LOG.md` | 5 |
+| | | | **Automatisiert gesamt** | **270** |
+
+Parametrisierte Tests (z. B. alle 30 Kombinationen des Statusautomaten in UT-APPT-02) zählen pytest einzeln.
+
+### Tests ausführen
+
+```powershell
+# Backend (im Ordner backend)
+.\.venv\Scripts\python -m pytest                        # alle Ebenen
+.\.venv\Scripts\python -m pytest tests/unit             # nur Unit
+.\.venv\Scripts\python -m pytest --cov=app              # mit Abdeckung
+
+# Frontend (im Ordner frontend)
+npm test                                                # Unit + Komponente (Vitest)
+npm run e2e                                             # Browser-Tests (eigenes Backend auf Port 8100, Frontend auf 3100)
+```
+
+Die Browser-Tests starten selbst ein Backend mit frischer Datenbank und zufälligem Admin-Passwort
+(`frontend/e2e/start-backend.mjs`), bauen das Frontend und löschen danach nichts von den lokalen Daten.
+
+---
+
+## 2. Testfallkatalog
+
+Aufbau jeder Zeile: **ID** · **Eingabe / Ablauf** · **Erwartetes Ergebnis (Orakel)**.
+Der Code jedes Tests steht in der genannten Datei; die ID steht im Testnamen oder Docstring.
+
+### 2.1 Akzeptanztests – Gesprächsszenarien (`backend/tests/acceptance/test_call_scenarios.py`)
+
+| ID | Eingabe / Ablauf | Erwartetes Ergebnis |
+|---|---|---|
+| AT-01 | Anrufer fragt „Wann habt ihr samstags offen?“ (Tool `search_knowledge`) | Treffer mit „Samstag 8:00 bis 12:00 Uhr“ aus der Wissensbasis; Gespräch dokumentiert |
+| AT-02 | „Was kostet bei euch der Klimaservice?“ | Treffer, Ergebnis enthält „99 Euro“ |
+| AT-03 | Terminwunsch → `check_availability` → `create_appointment_request` mit gewähltem Fenster | Anfrage im Dashboard mit Status **vorgeschlagen**, nicht bestätigt; Zeitfenster reserviert |
+| AT-04 | Rückrufwunsch mit Name, Nummer, Grund | Rückruf mit Status **offen**, Gespräch als Rückrufwunsch kategorisiert |
+| AT-05 | Rückruf mit unvollständiger Nummer „0170 12“, danach korrigiert | Erst Fehler `invalid_phone` mit Nachfrage-Hinweis, nichts gespeichert; nach Korrektur gespeichert |
+| AT-06 | Frage ohne Antwort in der Wissensbasis | `found=false` und Anweisung, nichts zu erfinden; Rückruf angeboten |
+| AT-07 | Kunde will vorgeschlagenen Termin ändern (`reschedule_appointment_request`) | Reservierung verschoben, altes Fenster wieder frei, kein zweiter Kalendereintrag |
+| AT-08 | Gewünschtes Fenster ist belegt | Fehler `slot_unavailable` mit Alternativvorschlägen |
+| AT-09 | Bot meldet „erledigt“, obwohl ein Rückruf offen ist (DEF-011) | Gespräch bleibt **offen**, Endzeit gesetzt |
+| AT-10 | Gespräch ohne gemeldetes Ende, 20 Minuten alt (DEF-010) | Wird automatisch auf **offen** gesetzt mit Hinweis „Verbindung abgebrochen“; 0 Minuten altes Gespräch bleibt **laufend** |
+
+### 2.2 End-to-End-Tests im Browser (`frontend/e2e/customer-journey.spec.ts`)
+
+| ID | Ablauf | Erwartetes Ergebnis |
+|---|---|---|
+| E2E-01 | Alle Seiten der Webseite aufrufen, Anruffenster öffnen | Seiten erreichbar; Gespräch startet erst nach dem Hinweis, dass eine KI antwortet |
+| E2E-02 | Mitarbeiter öffnet Terminanfrage, wählt freies Zeitfenster, bestätigt | Status wechselt „Vorgeschlagen“ → „Bestätigt“ |
+| E2E-03 | Kunde ruft Statusseite mit Vorgangsnummer + Telefon auf, wünscht anderen Termin | Status sichtbar; Änderungswunsch erscheint im Dashboard |
+| E2E-04 | Kunde sagt Termin auf der Statusseite ab | Dashboard zeigt „Vom Kunden abgesagt“ mit Grund |
+| E2E-05 | Statistik öffnen | Kacheln, Spitze, Stoßzeit und Terminquote werden angezeigt |
+| E2E-06 | Admin legt Mitarbeiterin und Admin im Dialog an, beide melden sich an | Anmeldung beider Konten erfolgreich, richtige Rolle (DEF-016) |
+| E2E-07 | Mitarbeiterin ändert eigenes Passwort | Altes Passwort ungültig, neues gültig |
+| E2E-08 | CSV-Export bei Terminanfragen | Datei `terminanfragen-JJJJ-MM-TT.csv` mit Semikolon, deutschen Spalten, BOM (DEF-017) |
+| E2E-09 | Dashboard auf dem Handy (390 × 844) | Menü bedienbar, kein seitliches Scrollen, Zahl offener Vorgänge im Tab-Titel (DEF-018) |
+| E2E-10 | Suche (Strg+K) nach „Erika“ → Kunde → Zeitleiste → Eintrag | Kundenhistorie mit 2 Kontakten; Klick öffnet die Terminanfrage direkt (`?open=`) |
+| E2E-11 | Neuer Rückrufwunsch, während das Dashboard offen ist | Live-Hinweis „Neuer Rückrufwunsch“; „Öffnen“ zeigt den Vorgang mit Verlauf |
+| E2E-12 | Tagesplan für einen Tag mit Termin um 15:00 | Termin, offene Rückrufe; in der Druckansicht sind Menü und Knöpfe ausgeblendet |
+
+### 2.3 Komponententests Backend (`backend/tests/component/`)
+
+**Terminanfragen** (`test_api_appointments.py`)
+
+| ID | Eingabe | Erwartet |
+|---|---|---|
+| CT-APPT-01 | Anfrage ohne Zeitfenster, Nummer „0461 123456“ | 201, Status offen, Nummer als `+49461123456` |
+| CT-APPT-02 | Anfrage mit Zeitfenster | Status vorgeschlagen, Kalender reserviert, **nicht** bestätigt |
+| CT-APPT-03 | Zweite Anfrage im selben Fenster | 409 (Doppelbuchung) |
+| CT-APPT-04 | Abgelehnte Doppelbuchung | Kein verwaister Datensatz |
+| CT-APPT-05 | offen → vorgeschlagen → bestätigt → erledigt | Jeder Schritt 200, Endstatus erledigt |
+| CT-APPT-06 | offen → bestätigt | 409 (ohne Zeitfenster keine Bestätigung) |
+| CT-APPT-07 | Ablehnen | Zeitfenster wieder frei |
+| CT-APPT-08 | Zeitfenster ändern | Reservierung verschoben, kein zweiter Eintrag |
+| CT-APPT-09 | Zeitfenster in der Vergangenheit | 400 |
+| CT-APPT-10 | Unvollständige Nummer | 422 |
+| CT-APPT-11 | Filter nach Status, Löschen | Nur passende Einträge; nach Löschen 404 |
+
+**Anmeldung, Rechte, Einstellungen** (`test_api_auth_and_settings.py`, `test_security.py`, `test_user_management.py`)
+
+| ID | Eingabe | Erwartet |
+|---|---|---|
+| CT-AUTH-01 | Geschützte Endpunkte ohne Token | 401 |
+| CT-AUTH-02 / -03 | Login richtig / falsch | 200 mit Token / 401 |
+| CT-AUTH-04 | Passwort in der Datenbank | Nur als Hash gespeichert |
+| CT-AUTH-05 / -06 | Ungültiges Token / Gesprächs-Token im Dashboard | 401 |
+| CT-SET-01 | Mitarbeiter ändert Firmendaten | 403 |
+| CT-SET-02 / -03 | Admin ändert Öffnungszeiten gültig / ungültig | 200 / 422 |
+| CT-SET-04 | Status der Integrationen | Kein API-Schlüssel in der Antwort |
+| CT-SET-05 | Öffentliche Firmendaten ohne Login | 200 |
+| SEC-01 | 11 falsche Logins hintereinander | 10 × 401, dann 429 |
+| SEC-02 | Beliebige Antwort | Header `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer` |
+| USR-01 | Admin legt Mitarbeiter und Admin an | 201; beide können sich anmelden |
+| USR-02 | Doppelte E-Mail (andere Großschreibung), Passwort < 10 Zeichen | 409 / 422 |
+| USR-03 | Mitarbeiter ruft Benutzerverwaltung auf | 403 |
+| USR-04 | Admin entzieht sich Admin-Rechte, deaktiviert oder löscht sich | 400 |
+| USR-05 | Rolle ändern, Passwort zurücksetzen, löschen | Neue Rolle aktiv, neues Passwort gilt, 204 |
+| USR-06 | Letzter aktiver Admin soll Rolle verlieren | Verhindert; mit zweitem Admin erlaubt |
+| USR-07 | Eigenes Passwort ändern: falsch / gleich / zu kurz / gültig | 400 / 400 / 422 / 204; altes Passwort danach ungültig |
+
+**Rückrufe, Wissensbasis, Gespräche, Kalender, Übersicht** (`test_api_records.py`)
+
+| ID | Eingabe | Erwartet |
+|---|---|---|
+| CT-CB-01 / -02 | Rückruf anlegen → in Bearbeitung → erledigt; ohne Grund / mit falscher Nummer | Statuswechsel gespeichert; 422 |
+| CT-KB-01 / -02 | Wissenseintrag anlegen, suchen, ändern, löschen; Filter | CRUD funktioniert; Filter liefert nur Passendes |
+| CT-CONV-01..03 | Manuelles Gespräch; Filter; Löschen eines Gesprächs mit Rückruf | Rückruf bleibt erhalten, nur der Verweis entfällt |
+| CT-DASH-01 | Kennzahlen | Entsprechen exakt den gespeicherten Daten |
+| CT-CAL-01 / -02 | Sperrzeit anlegen; Termin als Sperrzeit löschen | Fenster nicht mehr frei; Löschen verweigert |
+
+**Webseite, Statusseite, Selbstbedienung, Benachrichtigungen** (`test_api_public.py`, `test_customer_self_service.py`, `test_notifications.py`, `test_reminders.py`)
+
+| ID | Eingabe | Erwartet |
+|---|---|---|
+| CT-PUB-01..04 | Öffentliche Firmendaten und Wissensbasis | Ohne Login lesbar, keine internen Suchbegriffe, inaktive Einträge verborgen, nur lesend |
+| CT-SELF-01 | Kunde sagt ab (mit Grund) | Status storniert, Fenster frei, Grund sichtbar, Bestätigungsmail (simuliert) |
+| CT-SELF-02 / -03 | Zweite Absage; falsche Telefonnummer | 409; gleiche Meldung wie bei unbekannter Nummer |
+| CT-SELF-04 / -07 / -08 | Änderungswunsch; neuer Vorschlag; „Wunsch erledigt“ | Wunsch vorgemerkt, Termin bleibt; neues Fenster → vorgeschlagen; Vormerkung entfernt |
+| CT-SELF-05 / -06 | Telefonische Absage durch Mitarbeiter; Mail-Inhalt | Gleicher Status; Mail mit Direktlink ohne Telefonnummer |
+| CT-NOTIF-01..08 | Vorgangsnummer, E-Mail-Prüfung, Versand mit/ohne Häkchen, Brevo-Format und -Fehler | Eindeutige Nummer; 422 bei ungültiger Mail; Versand nur mit Häkchen und Adresse; Fehler protokolliert statt Absturz |
+| UT-NOTIF-01 | Mailvorlagen | Firmenname ohne Zusatz, Hinweis auf Hochschulprojekt |
+| CT-STATUS-01..03 | Statusseite: richtig / falsche Nummer / viele Versuche | Status ohne persönliche Daten; gleiche Fehlermeldung; Begrenzung (429) |
+| REM-01 | Bestätigte Termine morgen mit / ohne E-Mail, andere Status | Genau 1 Erinnerung („morgen“, Datum, Statuslink) |
+| REM-02 | Erinnerungslauf zweimal | Beim zweiten Mal 0 Mails |
+| REM-03 / -04 | Cron-Endpunkt ohne/mit falschem/richtigem Geheimnis; ohne konfiguriertes Geheimnis | 401 / 401 / 200; 503 |
+
+**Sprach-KI und Bot-Tools** (`test_voice_session.py`, `test_voice_tools.py`)
+
+| ID | Eingabe | Erwartet |
+|---|---|---|
+| CT-VOICE-01 / -02 | Token-Abruf bei ElevenLabs (simuliert); abgelehnter Schlüssel | Key nur im Header; verständliche 503 |
+| CT-VOICE-03 / -04 | Gesprächsstart ohne / mit Zugangsdaten | 503 ohne Datensatz; Antwort mit Gesprächs-Token, **nie** mit API-Key |
+| CT-VOICE-05 | 11 Gesprächsstarts pro Stunde von einer IP | 429 |
+| CT-VOICE-06 | Gesprächsende mit Verlauf | Verlauf nur gespeichert, wenn in den Einstellungen erlaubt |
+| CT-TOOL-01..07 | Tool-Aufrufe ohne Gesprächs-Token, unbekanntes Tool, Öffnungszeiten, fremde Anfrage | 401; 404/422; Ablehnung außerhalb der Öffnungszeiten; fremde Anfragen nicht änderbar; jede Tool-Beschreibung vollständig (DEF-008) |
+| CT-TOOL-08 | Bot speichert E-Mail | Vorgangsnummer zurück; ungültige Mail → Rückfrage |
+
+**Statistik, Export, Datenschutz, Suche, Verlauf** (`test_analytics.py`, `test_export.py`, `test_retention.py`, `test_search.py`, `test_activity.py`)
+
+| ID | Eingabe | Erwartet |
+|---|---|---|
+| AN-01 | 3 Gespräche an 2 Tagen zu festen Uhrzeiten | 30 Tageswerte, richtige Werte je Tag/Stunde/Kategorie, Ø-Dauer 180 s |
+| AN-02 | 6 Terminanfragen mit verschiedenen Ergebnissen | Trichter (6, 2, 1, 1, 2); Top-Leistungen sortiert |
+| AN-03 | Gespräche mit und ohne Rückruf | Quote ohne Rückruf 0,5 |
+| AN-04 | Endpunkt ohne Login / `days=3` / leere DB | 401 / 422 / 200 mit leeren Werten |
+| AN-05 | Manuell erfasstes Gespräch | Zählt nicht zur Gesprächsdauer |
+| AN-06 | Gespräche im Zeitraum davor | Vergleichswert korrekt (1 jetzt, 2 davor) |
+| EXP-01 | Export Terminanfragen | `text/csv`, Dateiname mit Datum, deutsche Spalten und Status, Umlaute korrekt |
+| EXP-02 | Zellen mit `=`, `@`, `+` | Mit `'` entschärft (keine Excel-Formel) |
+| EXP-03 | Export Gespräche | Dauer „3,0“, deutsche Labels, **kein** Gesprächsverlauf |
+| EXP-04 | Ohne Login / unbekannte Art | 401 / 404 |
+| RET-01 / -02 | Abgeschlossene Vorgänge älter als die Frist / offene oder neue | Gelöscht inkl. Benachrichtigungen / bleiben erhalten |
+| RET-03 | Abruf der Übersicht | Löschfrist wird dabei durchgesetzt |
+| SRCH-01 | Suche nach Name, Telefonfragment, Vorgangsnummer | Treffer je Art und passender Kunde |
+| SRCH-02 | Suche nach `%` oder `_` | Werden als Zeichen gesucht, nicht als Platzhalter |
+| SRCH-03 | Kundenhistorie einer Nummer | Alle Kontakte, Zeitleiste neueste zuerst |
+| SRCH-04 / -05 | Unbekannte / ungültige Nummer; ohne Login; 1 Zeichen | 404 / 422; 401; 422 |
+| ACT-01 | Mitarbeiter legt an, schlägt vor, bestätigt mit Notiz, bearbeitet | 4 Einträge mit Namen der Person und lesbarem Text |
+| ACT-02 | Bot legt Rückruf an, Mitarbeiter ändert Status | „KI-Assistent“ bzw. „Status geändert: In Bearbeitung“ |
+| ACT-03 | Kunde sagt über die Statusseite ab | Eintrag von „Kunde“ mit Grund |
+| ACT-04 | Vorgang löschen; Eintrag älter als Frist | Verlauf gelöscht |
+| ACT-05 | Ohne Login; unbekannte Art | 401; 422 |
+
+### 2.4 Unit-Tests Backend (`backend/tests/unit/`)
+
+| ID | Eingabe | Erwartet |
+|---|---|---|
+| UT-APPT-01 / -02 | Alle Statuspaare (parametrisiert, 30 Fälle) | Nur erlaubte Übergänge laut Zustandsautomat, z. B. kein offen → bestätigt |
+| UT-CAL-01..07 | Aneinandergrenzende Termine, Öffnungszeiten, Sonntag, belegte und vergangene Fenster | Keine Überschneidung bei Berührung; 10 Fenster Mo–Fr ab 7:30; keine Fenster sonntags; Konflikt wirft Fehler; deutsches Format |
+| UT-PHONE | Gültige und ungültige Nummern (parametrisiert) | Einheitlich `+49…`; zu kurze/ungültige abgelehnt |
+| UT-KB-01..20 | Umlaute, Füllwörter, Detail- und Preisfragen, inaktive Einträge | Bester Eintrag vorn; unbekanntes Thema ohne Treffer; inaktive ignoriert |
+| UT-DEPLOY-01..07 | Datenbank-URL, SQLite auf Vercel, Pool, IP hinter Proxy | psycopg-Treiber; SQLite verweigert; kein eigener Pool; erste IP aus `X-Forwarded-For` |
+| UT-ISO-01 | Lokale `.env` mit echten Schlüsseln | Tests sehen keine Schlüssel (DEF-015) |
+| UT-SEED-01..03 | Leere / vorhandene / ungültige Admin-Adresse | Standardadresse; kein zweites Konto; Abbruch (DEF-014) |
+| UT-RL-01 | Bremse nach Ablauf des Zeitfensters (liegt in `tests/component/test_voice_session.py`) | Wieder freigegeben |
+
+### 2.5 Frontend-Tests (`frontend/tests/`)
+
+| ID | Eingabe | Erwartet |
+|---|---|---|
+| FE-UT-API-01..07 | Fehlerantworten, leere Parameter, 401, Gesprächs-Token | Deutsche Fehlermeldungen; Abmeldung bei 401; richtiges Token |
+| FE-UT-FMT-01..05 | Zeiten, leere Werte, Zeitfenster | Keine UTC-Verschiebung; „–“ für leer; deutsches Format |
+| FE-UT-LBL-01..03 | Statusübergänge im Frontend | Identisch mit dem Backend; jedes Label deutsch |
+| FE-UT-SVC-01..06 | Leistungskatalog aus der Wissensbasis | Beschreibung, Preis, Details gebündelt; eindeutige Adressen |
+| FE-UT-VOICE-01..04 | Trennungsgründe der Sprach-KI | Normales Ende ohne Meldung; Code 3000 verständlich erklärt (DEF-013) |
+| FE-CT-01..05 | StatusBadge, Modal, Sprachdemo | Deutsche Status; Escape schließt; ohne Zugangsdaten deaktiviert; Mikrofon verweigert → Meldung |
+| FE-CT-07..10 | Gesprächsende, Ablehnung, Auflegen durch Bot, Datums-Kontext | Kein Absturz (DEF-012); Kontext genau einmal |
+| FE-CT-NOTIF-01..04 | Benachrichtigungsdialog und -protokoll | Vorschau, Empfänger, Häkchen steuert Versand; Fehlergrund sichtbar |
+| FE-CT-STATUS-01..05 | Statusseite | Status anzeigen; Absage nur nach Rückfrage; Direktlink füllt nur Vorgangsnummer |
+| FE-CT-WEB-01..11 | Webseite, Navigation, Leistungsseiten, Anruf-Widget | Inhalte aus Firmendaten und Wissensbasis; Widget öffnet/schließt; ohne KI kundengerechter Hinweis |
+
+---
+
+## 3. Ergebnisse
+
+### Letzte Läufe
+
+CI-Lauf auf GitHub Actions: Nr. 48424620596 (Commit `8a79e67`), alle drei Jobs grün.
+
+| Ebene | Bestanden | Fehlgeschlagen | Wo ausgeführt |
+|---|---|---|---|
+| Backend: Unit + Komponente + Akzeptanz | 204 | 0 | lokal 10.12.2026 (Windows 11, Python 3.15); GitHub Actions 09.12.2026 (Ubuntu, Python 3.13) |
+| Frontend: Unit + Komponente | 54 | 0 | lokal 10.12.2026; GitHub Actions 09.12.2026 (Node 22) |
+| End-to-End (Browser) | 12 | 0 | lokal (Edge) und GitHub Actions 09.12.2026 (Edge) |
+| Lint/Format/Typen | ruff, ESLint, Prettier, TypeScript ohne Befund | – | GitHub Actions 09.12.2026 |
+
+**Testabdeckung Backend:** 94 % der Anweisungen (`pytest --cov=app`). Am niedrigsten: `app/seed.py` (51 %,
+Einspielen der Testdaten), `app/database/session.py` (81 %, Pfade nur für den Online-Betrieb).
+
+### Entwicklung der Testanzahl
+
+| Datum | Backend | Frontend | Browser | Beleg |
+|---|---|---|---|---|
+| 02.12.2026 | 98 (erster Lauf: 89 bestanden, 9 fehlgeschlagen → DEF-001..004) | – | – | DEFECT_LOG, Commit `6dba968` |
+| 10.12.2026 | 204 | 54 | 12 | Läufe oben, CI |
+
+### Gefundene Fehler
+
+23 Fehler sind dokumentiert ([DEFECT_LOG.md](DEFECT_LOG.md)), alle behoben und nachgetestet:
+
+| Gefunden durch | Anzahl | Beispiele |
+|---|---|---|
+| Automatisierte Tests (Unit, Komponente, Browser, CI) | 11 | DEF-001..004, DEF-015, DEF-017..019, DEF-021..023 |
+| Integrationstests bei der Einrichtung der Sprach-KI | 2 | DEF-008, DEF-009 |
+| Manuelle Tests (Klicktests, erstes echtes Sprachgespräch) | 5 | DEF-005..007, DEF-010, DEF-011 |
+| Rückmeldung des Teams zur Online-Version | 3 | DEF-012, DEF-013, DEF-016 |
+| Durchsicht von Skript- und Server-Ausgaben | 2 | DEF-014, DEF-020 |
+
+_(Zuordnung nach dem Feld „Gefunden durch“ im Fehlerprotokoll.)_
+
+### Offene manuelle Tests
+
+| ID | Inhalt | Status |
+|---|---|---|
+| MT-VOICE-02 / -03 | Echtes Sprachgespräch nach den Korrekturen DEF-010..012 | **Offen** – braucht Mikrofon und ElevenLabs-Guthaben (Team) |
+| Nutzertests | End-User-Tests mit realen Personen (PR-29) | **Offen** – Team; Leitfaden siehe [USER_TESTS.md](USER_TESTS.md) |

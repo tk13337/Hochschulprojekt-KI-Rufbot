@@ -1,0 +1,67 @@
+# Traceability-Matrix
+
+**Stand:** 10.12.2026 · **Bezug:** PR-03, PR-06, PR-11, PR-36
+Kette: **Herkunft (Feedback/Idee) → Anforderung → Architektur-Komponente → Code → Test**.
+Pfade sind relativ zum Repository. `be/` = `backend/app/`, `fe/` = `frontend/`.
+⚑ = Feedback-ID vom Team zu ergänzen (`docs/feedback/FEEDBACK_LOG.md`).
+
+## 1. Produktanforderungen → Umsetzung → Test
+
+| Anforderung | Herkunft | Komponente | Backend | Frontend | Tests |
+|---|---|---|---|---|---|
+| US-01 Auskunft | Idee ⚑ | Wissenssuche, Tool | `be/services/knowledge_service.py`, `be/voice/tools.py` (`search_knowledge`) | `fe/components/voice/VoiceDemo.tsx` | AT-01, AT-02, UT-KB-01..20 |
+| US-02 Nichts erfinden | Team ⚑ | Tool, Systemprompt | `be/voice/tools.py`; `voice-agent/prompts/rufbot_system_prompt.md` | – | AT-06 |
+| US-03 Termin anfragen | Idee ⚑ | Terminanfragen, Kalender, Tool | `be/services/appointment_service.py`, `calendar_service.py`, `be/voice/tools.py` | `VoiceDemo.tsx` | AT-03, AT-08, CT-APPT-02/03, CT-TOOL-04 |
+| US-04 Im Gespräch ändern | Team ⚑ | Tool | `be/voice/tools.py` (`reschedule_appointment_request`) | – | AT-07, CT-TOOL-06 |
+| US-05 Rückrufwunsch | Idee ⚑ | Rückrufe, Telefonnummern | `be/services/callback_service.py`, `phone.py` | – | AT-04, AT-05, CT-CB-02, UT-PHONE |
+| US-06 Statusseite | Team ⚑ | Öffentliche API | `be/api/routes/public.py` | `fe/app/(site)/termin/page.tsx`, `components/site/StatusCheck.tsx` | CT-STATUS-01..03, FE-CT-STATUS-01..05, E2E-03 |
+| US-07 Absagen/Ändern | Team ⚑ | Öffentliche API, Terminanfragen | `be/api/routes/public.py`, `appointment_service.py` (`change_status`, `record_change_request`) | `StatusCheck.tsx` | CT-SELF-01..08, E2E-03, E2E-04 |
+| US-08 Liste Terminanfragen | Idee ⚑ | Dashboard | `be/api/routes/appointments.py` | `fe/app/dashboard/termine/page.tsx` | CT-APPT-11, E2E-02 |
+| US-09 Vorschlagen/Bestätigen | Idee ⚑ | Zustandsautomat | `appointment_service.py` (`ALLOWED_TRANSITIONS`) | `termine/page.tsx`, `fe/lib/labels.ts` | UT-APPT-01/02, CT-APPT-05..08, FE-UT-LBL-01, E2E-02 |
+| US-10 E-Mail an Kunden | Team ⚑ | Benachrichtigungen | `be/services/notification_service.py`, `be/notifications/*` | `components/appointments/NotifyDialog.tsx`, `NotificationLog.tsx` | CT-NOTIF-01..08, FE-CT-NOTIF-01..04, MT-MAIL-01 |
+| US-11 Erinnerung | Team ⚑ | Cron, Benachrichtigungen | `be/api/routes/cron.py`, `notification_service.py` (`send_reminders`); `backend/vercel.json` | – | REM-01..04 |
+| US-12 Rückrufe bearbeiten | Idee ⚑ | Dashboard | `be/api/routes/callbacks.py` | `fe/app/dashboard/rueckrufe/page.tsx` | CT-CB-01, E2E-11 |
+| US-13 Gespräche | DEF-010/011 | Gespräche | `be/services/conversation_service.py`, `be/api/routes/voice.py` | `fe/app/dashboard/gespraeche/page.tsx` | AT-09, AT-10, CT-VOICE-06, CT-CONV-01..03 |
+| US-14 Suche, Kundenhistorie | Team 09.12. | Suche | `be/services/search_service.py`, `be/api/routes/search.py` | `components/search/*`, `fe/app/dashboard/kunde/page.tsx` | SRCH-01..05, E2E-10 |
+| US-15 Verlauf | Team 09.12. | Verlauf | `be/services/activity_service.py`, `be/models/activity.py`, `be/api/routes/activity.py` | `components/activity/ActivityTimeline.tsx` | ACT-01..05, E2E-11 |
+| US-16 Live-Hinweise | Team 09.12. | Dashboard | (nutzt `/api/dashboard/stats`) | `components/live/LiveAlerts.tsx`, `fe/lib/alertSettings.ts` | E2E-11 |
+| US-17 Tagesplan | Team 09.12. | Dashboard | (nutzt Termine, Kalender, Rückrufe) | `fe/app/dashboard/tagesplan/page.tsx` | E2E-12 |
+| US-18 Sperrzeiten | Team ⚑ | Kalender | `be/services/calendar_service.py`, `be/api/routes/calendar.py` | `components/calendar/CalendarView.tsx` | CT-CAL-01/02, UT-CAL-01..07 |
+| US-19 Wissensbasis pflegen | Idee ⚑ | Wissensbasis | `be/api/routes/knowledge.py`, `knowledge_service.py` | `fe/app/dashboard/wissensbasis/page.tsx` | CT-KB-01/02, CT-PUB-02/03 |
+| US-20 Benutzerverwaltung | DEF-016 | Benutzer | `be/services/user_service.py`, `be/api/routes/auth.py` | `components/settings/UserManagement.tsx` | USR-01..06, E2E-06 |
+| US-21 Eigenes Passwort | Team 09.12. | Benutzer | `user_service.py` | `components/settings/OwnAccount.tsx` | USR-07, E2E-07 |
+| US-22 Firmendaten | Idee ⚑ | Einstellungen | `be/services/company_service.py`, `be/api/routes/settings.py` | `fe/app/dashboard/einstellungen/page.tsx` | CT-SET-01..05 |
+| US-23 Statistik | Team 09.12. | Auswertung | `be/services/analytics_service.py` | `fe/app/dashboard/statistik/page.tsx`, `components/charts/BarCharts.tsx` | AN-01..06, E2E-05 |
+| US-24 CSV-Export | Team 09.12. | Export | `be/services/export_service.py`, `be/api/routes/export.py` | `components/ExportButton.tsx` | EXP-01..04, E2E-08 |
+| US-25 Webseite | Team ⚑ | Webseite | `be/api/routes/public.py` | `fe/app/(site)/*`, `components/site/*` | FE-CT-WEB-01..11, CT-PUB-01..04, E2E-01 |
+| NFR-01 Transparenz | SH-4 | Webseite, Prompt | Systemprompt „Transparenz“ | `components/site/CallWidget.tsx` | E2E-01, FE-CT-WEB-* |
+| NFR-02 Verlässlichkeit | Team | Tools, Zustandsautomat | `be/voice/tools.py`, `appointment_service.py` | – | AT-03, AT-06, CT-APPT-02 |
+| NFR-03 Datenschutz | SH-4 | Löschfrist, Statusseite | `be/services/retention_service.py`, `be/api/routes/public.py` | `fe/lib/privacy.ts` | RET-01..03, CT-STATUS-01, CT-VOICE-06, EXP-03 |
+| NFR-04 Sicherheit | SH-1/4 | Querschnitt | `be/core/security.py`, `be/api/deps.py`, `be/main.py` | `fe/lib/api.ts` | CT-AUTH-01..06, SEC-01/02, CT-SET-04, CT-VOICE-04 |
+| NFR-05 Missbrauch | SH-1 | Rate-Limit | `be/core/rate_limit.py` | – | CT-VOICE-05, CT-STATUS-03, UT-RL-01 |
+| NFR-06 Bedienbarkeit | SH-2 | Layout | – | `fe/app/dashboard/layout.tsx`, `fe/lib/api.ts` | E2E-09, FE-UT-API-01..03 |
+| NFR-07 Kosten/Verfügbarkeit | SH-6 | Provider | `be/voice/providers.py`, `be/notifications/providers.py` | – | CT-VOICE-03, CT-NOTIF-03 |
+| NFR-08 Wartbarkeit | SH-5/6 | – | ruff-Konfiguration `backend/pyproject.toml` | ESLint, Prettier | CI-Workflow |
+| NFR-09 Austauschbarkeit | SH-6 | Provider | `get_voice_provider`, `get_email_provider` | – | CT-VOICE-01, CT-NOTIF-07 |
+
+**Abdeckung:** Alle 25 User Stories und 9 von 10 NFR sind durch mindestens einen automatisierten Test
+abgesichert. NFR-10 (Antwortzeit) ist noch nicht gemessen ⚑.
+
+## 2. Vorgaben des Professors → Nachweis
+
+| PR | Kurz | Nachweis im Repository | Stand |
+|---|---|---|---|
+| PR-01..04 | Anforderungen, Detail, Rationale, mehrere Formen | [PRODUCT_REQUIREMENTS.md](PRODUCT_REQUIREMENTS.md): 25 User Stories, 10 NFR, Use-Case-Diagramm, Use-Case-Beschreibungen, Gesprächsszenarien, Zustandsdiagramm | erfüllt |
+| PR-05 | Kundenfeedback | `docs/feedback/FEEDBACK_LOG.md` (Vorlage) | **Team** |
+| PR-06, PR-11 | Traceability | dieses Dokument | erfüllt (Feedback-IDs ⚑) |
+| PR-07..10 | Architektur, Entwurf, Begründung, Prinzipien | [ARCHITECTURE.md](../architecture/ARCHITECTURE.md), [DECISIONS.md](../architecture/DECISIONS.md) | erfüllt |
+| PR-12 | Implementierung passt zur Architektur | Ordner `backend/app/{api,services,models,voice,notifications}` entsprechen ARCHITECTURE §3 | erfüllt |
+| PR-13, PR-14 | Codedoku, Coding-Standards | Docstrings, [CODING_GUIDELINES.md](../CODING_GUIDELINES.md), ruff/ESLint/Prettier in CI | erfüllt |
+| PR-15, PR-16 | Testebenen, wiederholbar, Orakel | [TESTING.md](../testing/TESTING.md) | erfüllt |
+| PR-17 | Review-Guidelines | [REVIEW_GUIDELINES.md](../testing/REVIEW_GUIDELINES.md), [REVIEW_LOG.md](../testing/REVIEW_LOG.md) | erfüllt (Team-Reviews ⚑) |
+| PR-18 | Ergebnisse dokumentiert | TESTING.md §3, [DEFECT_LOG.md](../testing/DEFECT_LOG.md), [MANUAL_TEST_LOG.md](../testing/MANUAL_TEST_LOG.md) | erfüllt |
+| PR-19 | Defekte als Tickets | DEFECT_LOG.md; GitHub Issues ⚑ | teilweise |
+| PR-20..28, PR-34 | Management | [MANAGEMENT.md](../management/MANAGEMENT.md), [PROJECT_STATISTICS.md](../management/PROJECT_STATISTICS.md) | **Team** (Rollen, Board, Commits, Reflexion) |
+| PR-29 | Nutzertests | [USER_TESTS.md](../testing/USER_TESTS.md) (Leitfaden) | **Team** |
+| PR-30 | Online lauffähig | https://ki-rufbot.vercel.app, [DEPLOYMENT.md](../DEPLOYMENT.md) | erfüllt |
+| PR-31..33 | Abgabe, Dateinamen, Autorenanteile | Kopfzeilen „Autorinnen/Autoren“ in allen Dokumenten | **Team** (PDF-Export, Anteile) |

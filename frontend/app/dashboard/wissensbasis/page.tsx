@@ -1,5 +1,11 @@
 "use client";
 
+/**
+ * Wissensbasis (US-19): Einträge anlegen, ändern, deaktivieren und löschen. Mit dem Bot-Suchtest
+ * lässt sich prüfen, was die Sprach-KI zu einer Frage finden würde (`GET /api/knowledge/search`,
+ * dieselbe Suche wie im Gespräch).
+ */
+
 import { type FormEvent, useState } from "react";
 
 import { Alert, Badge, Button, Card, EmptyState, Field, Loading, Modal, PageHeader, inputClass } from "@/components/ui";

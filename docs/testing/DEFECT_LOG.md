@@ -1,6 +1,11 @@
 # Fehlerprotokoll (Defect Log)
 
-Alle hier aufgeführten Fehler wurden durch **tatsächlich ausgeführte** automatisierte Tests gefunden.
+Alle Fehler, die bei Tests, Reviews und Nutzung gefunden wurden: Reproduktion, Ursache, Behebung und
+erneuter Test. Gruppiert nach dem Anlass, bei dem sie gefunden wurden.
+
+# Fehler aus dem ersten automatisierten Testlauf (02.12.2026)
+
+Diese Fehler wurden durch **tatsächlich ausgeführte** automatisierte Tests gefunden.
 Testlauf: 02.12.2026, `pytest` im Ordner `backend` (Python 3.15.2, Windows 11).
 
 | Ergebnis 1. Lauf | Ergebnis nach Korrektur |

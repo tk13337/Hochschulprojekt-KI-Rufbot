@@ -1,0 +1,71 @@
+/* Satzspiegel für die Abgabe-Berichte (A4, Druck über Edge/Playwright). */
+@page { size: A4; margin: 22mm 20mm 20mm 22mm; }
+
+:root { --ink: #1d1d1f; --muted: #5b5f66; --line: #c9ccd1; --accent: #1f4e79; --soft: #f3f5f8; }
+
+html { font-family: "Segoe UI", "Calibri", Arial, sans-serif; font-size: 10.5pt; color: var(--ink); }
+body { margin: 0; line-height: 1.45; }
+main p, main li { text-align: justify; hyphens: auto; }
+figure p, figure li, figure div { text-align: center !important; hyphens: none !important; }
+a { color: var(--accent); text-decoration: none; }
+code { font-family: "Cascadia Mono", Consolas, monospace; font-size: 0.88em; background: var(--soft);
+       padding: 0 2px; border-radius: 2px; overflow-wrap: break-word; }
+pre:not(.mermaid) { background: var(--soft); padding: 8px 10px; font-size: 8.5pt; white-space: pre-wrap;
+       border-left: 3px solid var(--line); break-inside: avoid; }
+pre code { background: none; padding: 0; }
+blockquote { margin: 10px 0; padding: 6px 12px; border-left: 3px solid var(--accent); background: var(--soft);
+       color: var(--muted); }
+blockquote p { margin: 4px 0; }
+
+/* Titelblatt */
+.titlepage { height: 250mm; display: flex; flex-direction: column; justify-content: space-between;
+       break-after: page; }
+.titlepage .uni { font-size: 11pt; color: var(--muted); line-height: 1.6; }
+.titlepage .title { border-top: 3px solid var(--accent); border-bottom: 1px solid var(--line); padding: 18px 0; }
+.titlepage .kind { text-transform: uppercase; letter-spacing: 0.12em; font-size: 10pt; color: var(--accent); }
+.titlepage h1 { font-size: 26pt; margin: 6px 0 4px; border: 0; }
+.titlepage .subtitle { font-size: 14pt; color: var(--muted); }
+.titlepage table.facts { width: 100%; border-collapse: collapse; font-size: 10pt; }
+.titlepage table.facts th { text-align: left; width: 38%; color: var(--muted); font-weight: 600;
+       padding: 4px 8px 4px 0; vertical-align: top; border: 0; background: none; }
+.titlepage table.facts td { padding: 4px 0; border: 0; }
+
+/* Verzeichnisse */
+.lists { break-after: page; }
+h2.plain { font-size: 16pt; color: var(--accent); margin: 0 0 12px; }
+ol.toc, ol.figs { list-style: none; padding: 0; margin: 0; }
+ol.toc li a, ol.figs li a { color: var(--ink); display: block; }
+ol.toc li.l1 { font-weight: 600; margin-top: 7px; }
+ol.toc li.l2 { padding-left: 22px; }
+ol.toc li.l3 { padding-left: 44px; font-size: 9.5pt; color: var(--muted); }
+ol.toc .num { display: inline-block; min-width: 38px; }
+ol.figs li { margin: 3px 0; font-size: 10pt; }
+
+/* Überschriften */
+main h1 { font-size: 17pt; color: var(--accent); margin: 0 0 10px; padding-bottom: 4px;
+       border-bottom: 2px solid var(--accent); break-after: avoid; }
+main h1:not(:first-child) { margin-top: 26px; }
+main h2 { font-size: 13pt; color: var(--accent); margin: 18px 0 6px; break-after: avoid; }
+main h3 { font-size: 11pt; margin: 14px 0 4px; break-after: avoid; }
+main h4, main h5, main h6 { font-size: 10.5pt; margin: 12px 0 4px; color: var(--muted); break-after: avoid; }
+
+/* Tabellen */
+table { border-collapse: collapse; width: 100%; margin: 8px 0 12px; font-size: 8.6pt; line-height: 1.35; }
+th, td { border: 1px solid var(--line); padding: 3px 5px; vertical-align: top; text-align: left; }
+th { background: #e8ecf2; font-weight: 600; }
+tr { break-inside: avoid; }
+thead { display: table-header-group; }
+td { overflow-wrap: break-word; hyphens: manual; }
+td.k { white-space: nowrap; }
+
+/* Steckbriefe (breite Tabellen je Zeile) */
+.card-title { font-weight: 700; color: var(--accent); margin: 12px 0 0; break-after: avoid; font-size: 10pt; }
+.card-title + table { margin-top: 3px; break-inside: avoid; }
+.card-title + table thead { display: none; }
+.card-title + table td:first-child { width: 23%; background: var(--soft); }
+
+/* Abbildungen */
+figure { margin: 12px 0 16px; text-align: center; break-inside: avoid; }
+figure pre.mermaid { background: none; border: 0; margin: 0; padding: 0; }
+figure svg { max-width: 100% !important; height: auto !important; max-height: 225mm; }
+figcaption { font-size: 9pt; color: var(--muted); margin-top: 4px; font-style: italic; }

@@ -1,0 +1,219 @@
+# Architekturentscheidungen (ADR)
+
+**Projekt:** KI-Rufbot · **Stand:** 10.12.2026
+Format nach Nygard (2011): Kontext → Entscheidung → Alternativen → Konsequenzen. Neue Entscheidungen
+werden unten angehängt. Eine Entscheidung wird nicht gelöscht, sondern durch eine neue „ersetzt“.
+
+| ADR | Titel | Status |
+|---|---|---|
+| ADR-01 | Getrenntes Frontend (Next.js) und Backend (FastAPI) | angenommen |
+| ADR-02 | Schichtenarchitektur im Backend mit fachlichen Ausnahmen | angenommen |
+| ADR-03 | Sprach-KI als Dienst (ElevenLabs), Tools über unser Backend | angenommen |
+| ADR-04 | Web-Anruf im Browser statt echter Telefonnummer | angenommen |
+| ADR-05 | Externe Dienste hinter Schnittstellen, Demo-Modus ohne Schlüssel | angenommen |
+| ADR-06 | Terminanfrage statt Buchung, Bestätigung durch Menschen | angenommen |
+| ADR-07 | Hosting auf Vercel + Neon (Free-Tarife) | angenommen |
+| ADR-08 | Zustandslose Anmeldung mit JWT, getrennter Token für Gespräche | angenommen |
+| ADR-09 | Rate-Limit im Speicher je Instanz | angenommen (mit bekannter Grenze) |
+| ADR-10 | Eine Zeitzone: Firmenzeit Europe/Berlin | angenommen |
+| ADR-11 | Datensparsamkeit: kein Transkript standardmäßig, 90-Tage-Löschfrist | angenommen |
+| ADR-12 | Wissenssuche ohne Vektordatenbank | angenommen |
+
+---
+
+## ADR-01 – Getrenntes Frontend und Backend
+
+**Kontext:** Es gibt drei Oberflächen: die öffentliche Webseite, die Statusseite und das Dashboard.
+Dazu kommt eine API, die auch die Sprach-KI aufruft. Im Team gibt es Python-Kenntnisse aus dem
+Studium, und die Webseite soll modern und schnell sein.
+
+**Entscheidung:** Backend in Python mit FastAPI und eine REST-API mit OpenAPI-Beschreibung. Frontend
+in Next.js (React, TypeScript). Beide sind getrennt deploybar.
+
+**Alternativen:**
+- Ein einziges Next.js-Projekt mit API-Routen. Dagegen sprechen: Fachlogik in TypeScript, schwächere Testwerkzeuge für Datenbanklogik, und die Python-Kenntnisse im Team würden nicht genutzt.
+- Django mit Templates. Dagegen sprechen: weniger interaktives Dashboard und eine schwierige Anbindung des Sprach-SDK im Browser.
+
+**Konsequenzen:**
+- (+) Klare Schnittstelle, die das Sprach-Frontend und das Dashboard gleich nutzen. Backend und Frontend lassen sich getrennt testen.
+- (−) Zwei Deployments, CORS nötig, Typen doppelt gepflegt (`lib/types.ts`).
+
+## ADR-02 – Schichtenarchitektur im Backend
+
+**Kontext:** Dieselbe Fachlogik wird von mehreren Seiten aufgerufen: Dashboard, Bot-Tools,
+Statusseite und Cron. Zum Beispiel muss „Zeitfenster reservieren“ überall gleich funktionieren.
+
+**Entscheidung:** Drei Schichten. Routen sind dünn, Services enthalten die Fachlogik, Modelle die
+Daten. Fachliche Fehler sind `DomainError` mit Statuscode und werden zentral übersetzt.
+
+**Alternativen:**
+- Logik direkt in den Routen. Das führt zu doppeltem Code, denn Bot-Tools und Dashboard brauchen dieselben Regeln.
+- Hexagonale Architektur mit Repositories. Bei dieser Projektgröße bringt sie mehr Struktur als Nutzen.
+
+**Konsequenzen:**
+- (+) Regeln wie der Zustandsautomat stehen genau einmal im Code und lassen sich als Unit-Test prüfen (UT-APPT-*).
+- (−) Services nutzen SQLAlchemy direkt. Ein Wechsel der Datenbanktechnik würde die Services betreffen. Das ist akzeptiert.
+
+**Quellen:** Buschmann et al. 1996; Fowler 2002 (Service Layer).
+
+## ADR-03 – Sprach-KI als Dienst, Tools über unser Backend
+
+**Kontext:** Ein eigenes Sprachsystem aus Spracherkennung, Sprachmodell und Sprachausgabe ist im
+Semester nicht realistisch. Die KI darf aber nichts erfinden und keine Termine selbst festlegen.
+
+**Entscheidung:** ElevenLabs Conversational AI führt das Gespräch. Alles Fachliche läuft über 6
+Tools, die unser Backend ausführt. Der Browser leitet die Tool-Aufrufe als „Client-Tools“ an
+`POST /api/voice/tools/{name}` weiter, mit einem gesprächsbezogenen Token. Die Tool-Definitionen
+stehen einmal in `voice/tools.py`, und das Skript `voice-agent/build_agent_config.py` überträgt sie
+zu ElevenLabs.
+
+**Alternativen:**
+- OpenAI Realtime API. Ein Adapter dafür ist vorbereitet (`OpenAIRealtimeProvider`). Die Entscheidung fiel für ElevenLabs wegen der deutschen Stimme, des Free-Tarifs und der fertigen React-Bibliothek.
+- Server-Webhooks statt Client-Tools. Dann müsste das Backend für ElevenLabs öffentlich erreichbar und abgesichert sein. Das kostet mehr Aufwand, und lokal funktioniert es nicht.
+
+**Konsequenzen:**
+- (+) Audiodaten laufen nicht über unseren Server. Der Schlüssel bleibt auf dem Server (CT-VOICE-04). Fachregeln sind testbar ohne Sprach-KI (AT-01..10).
+- (−) Abhängigkeit vom Guthaben bei ElevenLabs (DEF-013). Tool-Aufrufe brauchen eine stabile Browserverbindung.
+
+## ADR-04 – Web-Anruf statt echter Telefonnummer
+
+**Kontext:** Eine echte Rufnummer kostet Geld und muss bestellt werden, z. B. über Twilio. Laut
+Absprache im Team gibt es keine kostenpflichtigen Aktionen ohne Zustimmung.
+
+**Entscheidung:** Das Gespräch läuft im Browser über die Webseite. Der Kanal `telefon` ist im
+Datenmodell vorbereitet.
+
+**Konsequenzen:**
+- (+) Keine Kosten. Für die Vorführung reicht ein Laptop mit Mikrofon.
+- (−) Echte Telefonanrufe werden nicht demonstriert. Eine spätere Anbindung ist über die Telefonie von ElevenLabs möglich, ohne das Backend zu ändern.
+
+## ADR-05 – Externe Dienste hinter Schnittstellen, Demo-Modus
+
+**Kontext:** Tests und lokale Entwicklung dürfen keine E-Mails senden und kein Guthaben verbrauchen
+(DEF-015). Anbieter können wechseln.
+
+**Entscheidung:** `VoiceProvider` und `EmailProvider` sind als `typing.Protocol` definiert. Eine
+Fabrikfunktion wählt die Implementierung über die Konfiguration. Ohne Schlüssel greifen
+`DisabledProvider` (verständliche 503) und `DemoEmailProvider` (Status „simuliert“).
+
+**Konsequenzen:**
+- (+) Alle Tests laufen ohne Netz. Die Online-Version ist auch ohne Schlüssel vorführbar. Ein Anbieterwechsel ist eine Klasse und eine Variable.
+- (−) Die echten Anbieter werden nur über simulierte HTTP-Antworten (CT-VOICE-01, CT-NOTIF-07) und manuell (MT-MAIL-01) geprüft.
+
+**Quellen:** Gamma et al. 1994 (Strategy, Adapter); Martin 2017 (Dependency Inversion).
+
+## ADR-06 – Terminanfrage statt Buchung
+
+**Kontext:** Ob ein Termin passt, hängt von Dingen ab, die das System nicht kennt: Ersatzteile,
+Personal, Fahrzeugtyp. Eine falsche Zusage der KI verärgert Kunden.
+
+**Entscheidung:** Die KI legt nur Anfragen an, Status „vorgeschlagen“, und das Zeitfenster wird
+reserviert. Bestätigen kann nur ein Mitarbeiter. Ein Zustandsautomat (`ALLOWED_TRANSITIONS`) erzwingt
+die Reihenfolge.
+
+**Konsequenzen:**
+- (+) Verlässliche Zusagen. Reservierungen verhindern Doppelbuchungen schon vor der Bestätigung (CT-APPT-03).
+- (−) Der Kunde hat am Telefon noch keine Sicherheit. Deshalb gibt es Vorgangsnummer, Statusseite und Bestätigungsmail (US-06, US-10).
+
+## ADR-07 – Hosting auf Vercel und Neon
+
+**Kontext:** Es gibt kein Budget. Die Prüfer sollen die Software öffentlich erreichen können, und
+die Daten sollen in der EU liegen.
+
+**Entscheidung:** Beide Projekte laufen auf Vercel, das Backend als Python-Serverless-Funktion.
+Die Datenbank ist Neon PostgreSQL in Frankfurt (eu-central-1). Der Cron-Job läuft über Vercel.
+
+**Alternativen:**
+- Render oder Railway: Die Free-Tarife schlafen ein bzw. sind zeitlich begrenzt.
+- Ein eigener Server: Kosten und Wartung.
+
+**Konsequenzen:**
+- (+) Kostenlos, Deploy per CLI, HTTPS automatisch.
+- (−) Serverless bedeutet keinen dauerhaften Speicher und keine Verbindungspools (UT-DEPLOY-03). Daraus folgt ADR-09. Migrationen müssen vor dem Deploy laufen.
+
+## ADR-08 – JWT-Anmeldung, getrennter Gesprächs-Token
+
+**Kontext:** Serverless-Funktionen haben keinen gemeinsamen Sitzungsspeicher. Anrufende ohne Konto
+dürfen nur „ihr“ Gespräch bedienen.
+
+**Entscheidung:** Ein signiertes JWT (HS256) mit Claim `scope`. Der Scope für Mitarbeitende gilt für
+das Dashboard. Der Scope „voice“ gilt nur für Tools und Ende des eigenen Gesprächs und läuft
+schnell ab. Passwörter werden mit bcrypt gehasht.
+
+**Konsequenzen:**
+- (+) Keine Sitzungstabelle. Ein Gesprächs-Token öffnet nicht das Dashboard (CT-AUTH-06).
+- (−) Tokens lassen sich vor Ablauf nicht einzeln widerrufen. Ein deaktiviertes Konto wird aber bei jeder Anfrage geprüft.
+
+**Quellen:** RFC 7519; OWASP ASVS 4.0 (V2, V3).
+
+## ADR-09 – Rate-Limit im Speicher je Instanz
+
+**Kontext:** Login, Gesprächsstart (Kosten!) und Statusseite müssen gegen Durchprobieren geschützt
+sein. Ein Redis-Dienst wäre ein weiterer Anbieter.
+
+**Entscheidung:** Ein einfaches Zeitfenster-Limit im Arbeitsspeicher (`core/rate_limit.py`).
+
+**Konsequenzen:**
+- (+) Keine weitere Abhängigkeit, getestet (SEC-01, CT-VOICE-05, UT-RL-01).
+- (−) **Bekannte Grenze:** Bei mehreren gleichzeitigen Serverless-Instanzen zählt jede für sich. Zusätzlich schützt das Gesprächslimit bei ElevenLabs. Bei echtem Betrieb würde man einen gemeinsamen Speicher wie Redis oder Upstash nutzen.
+
+## ADR-10 – Firmenzeit Europe/Berlin
+
+**Kontext:** Öffnungszeiten, Zeitfenster und Erinnerungen beziehen sich auf die Werkstatt. Server und
+CI laufen in UTC, was DEF-023 ausgelöst hat.
+
+**Entscheidung:** Alle fachlichen Zeiten werden ohne Zeitzonenangabe in Firmenzeit gespeichert und
+übertragen. „Jetzt“ kommt immer aus `now_local()`.
+
+**Konsequenzen:**
+- (+) Das Frontend zeigt die Zeiten ohne Umrechnung an (FE-UT-FMT-01). Die Tests sind von der Rechnerzeit unabhängig.
+- (−) Nicht geeignet für Firmen mit mehreren Zeitzonen. Das ist hier nicht nötig.
+
+## ADR-11 – Datensparsamkeit
+
+**Kontext:** Gespräche enthalten personenbezogene Daten. Nach der DSGVO gelten Datenminimierung und
+Speicherbegrenzung (Art. 5) sowie Datenschutz durch Technik (Art. 25).
+
+**Entscheidung:**
+- Der Gesprächsverlauf wird nur gespeichert, wenn ein Admin das einschaltet.
+- Abgeschlossene Vorgänge werden nach 90 Tagen automatisch gelöscht.
+- Die Statusseite zeigt keine Personendaten.
+- Suche und Export nutzen keine Transkripte.
+
+**Konsequenzen:**
+- (+) Weniger Risiko bei Datenlecks.
+- (−) Ältere Vorgänge sind nicht mehr auswertbar. Die Statistik umfasst daher höchstens 90 Tage.
+
+## ADR-12 – Wissenssuche ohne Vektordatenbank
+
+**Kontext:** Die Wissensbasis einer Werkstatt hat Dutzende Einträge, nicht Tausende. Die Antworten
+müssen nachvollziehbar sein.
+
+**Entscheidung:** Die Suche nutzt Schlüsselwörter mit Normalisierung (Umlaute, Füllwörter) und
+gewichtet Titel und Schlüsselwörter höher (`knowledge_service`). Das Sprachmodell formuliert die
+Antwort aus den Treffern.
+
+**Alternativen:** Embeddings mit Vektorsuche (RAG). Dafür bräuchte man einen weiteren Dienst, die
+Kosten wären höher und die Ergebnisse schwerer zu testen.
+
+**Konsequenzen:**
+- (+) Deterministisch und mit 21 Unit-Tests abgesichert (UT-KB-*). Mitarbeitende steuern Treffer über die Schlüsselwörter.
+- (−) Synonyme müssen als Schlüsselwörter gepflegt werden.
+
+---
+
+## Literatur
+
+- Bass, L., Clements, P., Kazman, R. (2021): *Software Architecture in Practice*, 4. Aufl., Addison-Wesley.
+- Buschmann, F., Meunier, R., Rohnert, H., Sommerlad, P., Stal, M. (1996): *Pattern-Oriented Software Architecture, Vol. 1*, Wiley.
+- Feathers, M. (2004): *Working Effectively with Legacy Code*, Prentice Hall.
+- Fowler, M. (2002): *Patterns of Enterprise Application Architecture*, Addison-Wesley.
+- Gamma, E., Helm, R., Johnson, R., Vlissides, J. (1994): *Design Patterns*, Addison-Wesley.
+- Hunt, A., Thomas, D. (1999): *The Pragmatic Programmer*, Addison-Wesley.
+- Martin, R. C. (2017): *Clean Architecture*, Prentice Hall.
+- Nygard, M. (2011): „Documenting Architecture Decisions“, https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions
+- OWASP Foundation (2019): *Application Security Verification Standard 4.0*.
+- Parnas, D. L. (1972): „On the Criteria To Be Used in Decomposing Systems into Modules“, *Communications of the ACM* 15(12).
+- Saltzer, J. H., Schroeder, M. D. (1975): „The Protection of Information in Computer Systems“, *Proceedings of the IEEE* 63(9).
+- Jones, M., Bradley, J., Sakimura, N. (2015): RFC 7519 „JSON Web Token (JWT)“, IETF.
+- Verordnung (EU) 2016/679 (DSGVO), Art. 5, 25; Verordnung (EU) 2024/1689 (KI-Verordnung), Art. 50.

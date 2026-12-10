@@ -1,0 +1,113 @@
+{
+  "file_prefix": "hauptverantwortlich",
+  "university": "Hochschule Flensburg",
+  "course": "Software-Projekt, Wintersemester 2026/27",
+  "lecturer": "Prof. Kai Petersen",
+  "project": "KI-Rufbot – KI-Telefonassistent für NordWerk Kfz-Service (fiktives Beispielunternehmen)",
+  "team": [
+    "Tom",
+    "Mohammad",
+    "Akram"
+  ],
+  "repository": "https://github.com/tk13337/Hochschulprojekt-KI-Rufbot",
+  "online": "https://ki-rufbot.vercel.app",
+  "date": "Dezember 2026",
+  "documents": {
+    "requirements": {
+      "authors": [
+        {
+          "name": "Tom",
+          "percent": "? %"
+        },
+        {
+          "name": "Mohammad",
+          "percent": "? %"
+        },
+        {
+          "name": "Akram",
+          "percent": "? %"
+        }
+      ]
+    },
+    "design": {
+      "authors": [
+        {
+          "name": "Tom",
+          "percent": "? %"
+        },
+        {
+          "name": "Mohammad",
+          "percent": "? %"
+        },
+        {
+          "name": "Akram",
+          "percent": "? %"
+        }
+      ]
+    },
+    "testing": {
+      "authors": [
+        {
+          "name": "Tom",
+          "percent": "? %"
+        },
+        {
+          "name": "Mohammad",
+          "percent": "? %"
+        },
+        {
+          "name": "Akram",
+          "percent": "? %"
+        }
+      ]
+    },
+    "implementation": {
+      "authors": [
+        {
+          "name": "Tom",
+          "percent": "? %"
+        },
+        {
+          "name": "Mohammad",
+          "percent": "? %"
+        },
+        {
+          "name": "Akram",
+          "percent": "? %"
+        }
+      ]
+    },
+    "management": {
+      "authors": [
+        {
+          "name": "Tom",
+          "percent": "? %"
+        },
+        {
+          "name": "Mohammad",
+          "percent": "? %"
+        },
+        {
+          "name": "Akram",
+          "percent": "? %"
+        }
+      ]
+    },
+    "feedback": {
+      "authors": [
+        {
+          "name": "Tom",
+          "percent": "? %"
+        },
+        {
+          "name": "Mohammad",
+          "percent": "? %"
+        },
+        {
+          "name": "Akram",
+          "percent": "? %"
+        }
+      ]
+    }
+  }
+}
