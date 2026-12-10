@@ -47,7 +47,7 @@ Zugangsdaten für das Dashboard gibt das Team auf Anfrage heraus; sie stehen nic
 Browser ──► Frontend (Next.js, Vercel) ──► Backend (FastAPI, Vercel) ──► PostgreSQL (Neon)
    │                                          ▲     │
    └── Sprachgespräch ──► ElevenLabs ─────────┘     └──► Brevo (E-Mail)
-                          (ruft Backend-Tools auf)
+                (Tool-Aufrufe leitet der Browser ans Backend weiter)
 ```
 
 | Ordner | Inhalt |
@@ -63,7 +63,7 @@ Browser ──► Frontend (Next.js, Vercel) ──► Backend (FastAPI, Vercel)
 | `frontend/components/` | Bausteine, nach Fachbereich gruppiert |
 | `frontend/tests/`, `frontend/e2e/` | Vitest-Tests und Browser-Tests (Playwright) |
 | `voice-agent/` | Systemprompt und Tool-Konfiguration der Sprach-KI |
-| `docs/` | Anforderungen, Bereitstellung, Coding-Guidelines, Testprotokolle |
+| `docs/` | Anforderungen, Architektur, Tests, Management, Bereitstellung, Coding-Guidelines |
 | `scripts/` | Einrichtung und Migration der Online-Datenbank |
 
 ---
@@ -134,7 +134,17 @@ Die Reihenfolge ist wichtig: Neuer Backend-Code erwartet die neuen Tabellen.
 
 | Dokument | Inhalt |
 |---|---|
+| [docs/requirements/PRODUCT_REQUIREMENTS.md](docs/requirements/PRODUCT_REQUIREMENTS.md) | Anforderungen: Stakeholder, Use Cases, User Stories, NFR, Gesprächsszenarien |
+| [docs/requirements/REQUIREMENTS_TRACEABILITY.md](docs/requirements/REQUIREMENTS_TRACEABILITY.md) | Rückverfolgbarkeit Anforderung → Code → Test |
 | [docs/requirements/PROFESSOR_REQUIREMENTS.md](docs/requirements/PROFESSOR_REQUIREMENTS.md) | Anforderungen aus der Aufgabenstellung |
+| [docs/architecture/ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md) | Architektur und Entwurf (UML-Diagramme) |
+| [docs/architecture/DECISIONS.md](docs/architecture/DECISIONS.md) | Architekturentscheidungen (ADR) mit Literatur |
+| [docs/testing/TESTING.md](docs/testing/TESTING.md) | Teststrategie, Testfallkatalog, Ergebnisse |
+| [docs/testing/REVIEW_GUIDELINES.md](docs/testing/REVIEW_GUIDELINES.md) | Review-Checklisten; Protokoll in [REVIEW_LOG.md](docs/testing/REVIEW_LOG.md) |
+| [docs/testing/USER_TESTS.md](docs/testing/USER_TESTS.md) | Leitfaden für Nutzertests |
+| [docs/management/MANAGEMENT.md](docs/management/MANAGEMENT.md) | Projektmanagement, Risiken, Probleme, Reflexion |
+| [docs/management/PROJECT_STATISTICS.md](docs/management/PROJECT_STATISTICS.md) | Statistik aus Git (`python scripts/git_stats.py`) |
+| [docs/feedback/FEEDBACK_LOG.md](docs/feedback/FEEDBACK_LOG.md) | Feedback von Kunden und Experten |
 | [docs/CODING_GUIDELINES.md](docs/CODING_GUIDELINES.md) | Coding-Standards und ihre Begründung |
 | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Online-Bereitstellung (Vercel + Neon) |
 | [docs/testing/MANUAL_TEST_LOG.md](docs/testing/MANUAL_TEST_LOG.md) | Manuelle Tests mit Ergebnis |

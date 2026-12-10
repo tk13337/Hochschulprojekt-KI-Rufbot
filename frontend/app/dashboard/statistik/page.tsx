@@ -1,5 +1,10 @@
 "use client";
 
+/**
+ * Statistik (US-23): Anrufe je Tag und Stunde, Anliegen, Terminquote und Top-Leistungen für 7, 30
+ * oder 90 Tage, jeweils mit Vergleich zum gleich langen Zeitraum davor. Daten: `GET /api/dashboard/analytics`.
+ */
+
 import { type ComponentType, type ReactNode, type SVGProps, useState } from "react";
 
 import { BarList, type BarDatum, ColumnChart, Meter, StatusBreakdown } from "@/components/charts/BarCharts";

@@ -1,5 +1,12 @@
 "use client";
 
+/**
+ * Terminanfragen (US-08, US-09, US-10): Liste mit Statusfilter und CSV-Export, Detailansicht mit
+ * Zeitfensterwahl aus dem Kalender, Statuswechsel nach dem Zustandsmodell, Kundenbenachrichtigung,
+ * Benachrichtigungsprotokoll und Verlauf; Formular für manuell erfasste Anfragen.
+ * Erlaubte Statuswechsel prüft das Backend; `lib/labels.ts` spiegelt sie nur für die Anzeige.
+ */
+
 import { type FormEvent, useState } from "react";
 
 import {

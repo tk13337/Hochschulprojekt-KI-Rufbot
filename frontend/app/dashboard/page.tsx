@@ -1,5 +1,11 @@
 "use client";
 
+/**
+ * Übersicht des Dashboards: Kennzahlen (offene Terminanfragen, Rückrufe, Gespräche), die letzten
+ * Aktivitäten und der Status der Integrationen (Sprach-KI, E-Mail).
+ * Daten: `GET /api/dashboard/stats`, `GET /api/settings/integrations`, `GET /api/auth/me`.
+ */
+
 import Link from "next/link";
 import type { ComponentType, SVGProps } from "react";
 
