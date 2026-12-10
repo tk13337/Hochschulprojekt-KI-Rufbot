@@ -8,6 +8,7 @@ from app.models.enums import ConversationCategory, ConversationChannel, Conversa
 from app.schemas.appointment import AppointmentRead
 from app.schemas.callback import CallbackRead
 from app.schemas.common import ORMModel, PhoneNumber
+from app.schemas.quality import ConversationQuality
 
 
 class ConversationCreate(BaseModel):
@@ -59,3 +60,4 @@ class ConversationRead(ConversationListItem):
     callback_requests: list[CallbackRead]
     created_at: datetime
     updated_at: datetime
+    quality: ConversationQuality | None = None  # Qualitätsprüfung (US-33), nur in der Einzelansicht

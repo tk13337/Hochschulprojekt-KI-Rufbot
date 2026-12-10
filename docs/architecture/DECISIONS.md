@@ -294,6 +294,39 @@ Die Migration übernimmt bestehende Kontakte in der Reihenfolge des ersten Konta
   direkt auf den Tabellen) muss die Kundentabelle selbst berücksichtigen.
 - (−) Gleiche Person mit zwei Telefonnummern ergibt zwei Kunden (wie bisher in der Kundenhistorie).
 
+## ADR-16 – Regelbasierte Qualitätsprüfung aus protokollierten Werkzeug-Aufrufen
+
+**Kontext:** Nach jedem KI-Gespräch soll das System bewerten, ob das Anliegen erkannt, passend
+geantwortet und ein Termin korrekt aufgenommen wurde, ob Mitarbeitende übernehmen mussten und ob die
+Wissensbasis ausreichte (US-33). Bisher wurde nur das Ergebnis gespeichert (Zusammenfassung, Anfragen),
+nicht, was die KI im Gespräch versucht hat. Der Gesprächsverlauf wird aus Datenschutzgründen
+standardmäßig nicht gespeichert.
+
+**Entscheidung:** Jeder Aufruf eines Bot-Werkzeugs wird in `conversation_tool_calls` mitgeschrieben
+(Werkzeug, Erfolg, bei der Wissenssuche die Frage, bei Fehlern der Fehlercode – keine Namen oder
+Telefonnummern). Das geschieht an einer Stelle, in `execute_tool`, und gilt damit für alle Werkzeuge
+und Kanäle. `quality_service.evaluate` leitet daraus und aus den entstandenen Vorgängen mit festen
+Regeln die fünf Prüfpunkte ab, z. B. „Wissensbasis ausreichend“ = jede Wissenssuche hatte einen Treffer,
+„Termin korrekt aufgenommen“ = bei einem Terminwunsch ist eine Terminanfrage entstanden. Die Bewertung
+wird beim Lesen berechnet, nicht gespeichert; geänderte Regeln wirken so auch auf ältere Gespräche.
+Das Protokoll wird mit dem Gespräch gelöscht (auch durch die Löschfrist).
+
+**Alternativen:**
+- Bewertung durch ein Sprachmodell („LLM als Gutachter“) anhand des Verlaufs: kann auch Tonfall und
+  Richtigkeit der Antwort beurteilen, braucht aber den gespeicherten Verlauf, kostet je Gespräch und ist
+  nicht reproduzierbar; schwer automatisiert zu testen.
+- Auswertung der Gesprächsdaten des Sprachanbieters (ElevenLabs): bindet die Prüfung an einen Anbieter
+  (widerspricht NFR-09 Austauschbarkeit).
+- Bewertung beim Gesprächsende speichern: schneller beim Lesen, aber veraltet, sobald sich Regeln oder
+  Vorgänge ändern.
+
+**Konsequenzen:**
+- (+) Keine Zusatzkosten, nachvollziehbare Begründung je Prüfpunkt, vollständig automatisiert testbar.
+- (+) Wissenslücken werden als konkrete Fragen sichtbar und lassen sich gezielt in der Wissensbasis ergänzen.
+- (−) Ob eine Antwort inhaltlich richtig formuliert war, prüft die Regel nicht – nur, ob sie aus der
+  Wissensbasis belegt ist. Das bleibt Aufgabe der manuellen Gesprächstests.
+- (−) Gespräche vor Einführung der Prüfung haben kein Protokoll; diese Punkte stehen dort auf „Unbekannt“.
+
 ## Literatur
 
 - Bass, L., Clements, P., Kazman, R. (2021): *Software Architecture in Practice*, 4. Aufl., Addison-Wesley.

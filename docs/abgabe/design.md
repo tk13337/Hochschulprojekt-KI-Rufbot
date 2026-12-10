@@ -27,7 +27,7 @@ enthält:
 |---|---|
 | High-Level-Struktur (Module, Konnektoren) und Verhalten modelliert | Systemkontext, Verteilung, Bausteinsicht (Komponenten und Konnektoren), Laufzeitsicht (Sequenzdiagramme) |
 | Detailebene: Struktur (Klassendiagramme) und Verhalten (Aktivitäts-/Sequenzdiagramme) | Detailentwurf (Klassen-, Zustands-, Aktivitätsdiagramm), Datenmodell (ER), Laufzeitsicht |
-| Architekturwahl begründet | Architekturtreiber, Architekturentscheidungen (15 ADRs mit Alternativen und Literatur) |
+| Architekturwahl begründet | Architekturtreiber, Architekturentscheidungen (16 ADRs mit Alternativen und Literatur) |
 | Traceability Anforderung → Realisierung | Rückverfolgbarkeit Anforderung → Realisierung |
 | Schnittstellen klar definiert | Schnittstellen (Prinzipien und alle Endpunkte mit Zugriffsschutz) |
 | Notation konsistent und korrekt | Wahl der Modelltypen; alle Diagramme in UML bzw. ER-Notation, aus dem Code abgeleitet |

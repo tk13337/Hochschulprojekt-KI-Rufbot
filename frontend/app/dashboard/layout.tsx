@@ -21,6 +21,7 @@ import {
   IconLogout,
   IconMenu,
   IconPhoneBack,
+  IconShield,
   IconTrend,
   IconUsers,
 } from "@/components/ui/icons";
@@ -48,6 +49,7 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
       { href: "/dashboard/kalender", label: "Kalender", icon: IconCalendar },
       { href: "/dashboard/tagesplan", label: "Tagesplan", icon: IconPrinter },
       { href: "/dashboard/statistik", label: "Statistik", icon: IconTrend },
+      { href: "/dashboard/qualitaet", label: "KI-Qualität", icon: IconShield },
     ],
   },
   {

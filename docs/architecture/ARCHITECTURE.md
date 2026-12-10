@@ -93,7 +93,7 @@ flowchart TB
     subgraph API["API-Schicht – app/api/routes (dünn: HTTP, Rechte, Validierung)"]
         R1["appointments · callbacks · conversations<br/>calendar · knowledge · dashboard"]
         R2["public · voice · cron"]
-        R3["auth · settings · search · customers<br/>activity · export"]
+        R3["auth · settings · search · customers<br/>quality · activity · export"]
     end
     subgraph DEPS["app/api/deps.py"]
         D["DbSession · CurrentUser · AdminUser"]
@@ -103,7 +103,7 @@ flowchart TB
         S2["calendar_service<br/>(Zeitfenster, Konflikte)"]
         S3["callback_service · conversation_service"]
         S4["knowledge_service<br/>(Bot-Suche) · routine_services<br/>(Direktbuchung)"]
-        S5["notification_service · retention_service<br/>activity_service · search_service<br/>customer_service"]
+        S5["notification_service · retention_service<br/>activity_service · search_service<br/>customer_service · quality_service"]
         S6["analytics_service · dashboard_service<br/>export_service · user_service · company_service"]
     end
     subgraph ADP["Adapter zu externen Diensten"]
@@ -152,7 +152,7 @@ flowchart TB
     subgraph APP["app/ (Next.js App Router)"]
         SITE["(site)/ – öffentliche Webseite<br/>Start, Leistungen, FAQ, Kontakt, Termin-Status,<br/>Impressum, Datenschutz"]
         LOGIN["login/"]
-        DASH["dashboard/ – geschützt<br/>Übersicht, Termine, Rückrufe, Gespräche, Kalender,<br/>Wissensbasis, Statistik, Tagesplan, Kunden, Kunde, Einstellungen"]
+        DASH["dashboard/ – geschützt<br/>Übersicht, Termine, Rückrufe, Gespräche, Kalender,<br/>Wissensbasis, Statistik, KI-Qualität, Tagesplan,<br/>Kunden, Kunde, Einstellungen"]
     end
     subgraph COMP["components/"]
         C1["site/ · voice/VoiceDemo"]
@@ -313,10 +313,18 @@ erDiagram
     APPOINTMENT_REQUEST ||--o{ NOTIFICATION : "benachrichtigt (CASCADE)"
     APPOINTMENT_REQUEST ||--o{ ACTIVITY_LOG : "Verlauf (logisch)"
     CALLBACK_REQUEST ||--o{ ACTIVITY_LOG : "Verlauf (logisch)"
+    CONVERSATION ||--o{ CONVERSATION_TOOL_CALL : "protokolliert (CASCADE)"
     CUSTOMER ||--o{ CONVERSATION : "Telefonnummer (logisch)"
     CUSTOMER ||--o{ APPOINTMENT_REQUEST : "Telefonnummer (logisch)"
     CUSTOMER ||--o{ CALLBACK_REQUEST : "Telefonnummer (logisch)"
 
+    CONVERSATION_TOOL_CALL {
+        int id PK
+        int conversation_id FK
+        string tool "search_knowledge, create_appointment_request …"
+        bool ok
+        string detail "Frage bzw. Fehlercode, keine Kundendaten"
+    }
     CUSTOMER {
         int id PK "Kundennummer K-(10000+id), nie wiederverwendet"
         string phone UK "+49…"

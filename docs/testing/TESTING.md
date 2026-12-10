@@ -32,12 +32,12 @@
 |---|---|---|---|---|
 | **Unit** (Backend) | Einzelne Regeln ohne Server: Statusautomat, Kalender-Überschneidung, Telefonnummern, Wissenssuche, Routineleistungen, Konfiguration | pytest | `backend/tests/unit/` | 93 |
 | **Unit** (Frontend) | Hilfsfunktionen: API-Fehlermeldungen, Formatierung, Status-Labels, Leistungskatalog, Sprach-Fehlertexte | Vitest | `frontend/tests/unit/` | 25 |
-| **Komponente** (Backend) | REST-API mit echter (Test-)Datenbank: Endpunkte, Rechte, Validierung, Datenbankzustand | pytest + FastAPI TestClient + SQLite im Speicher | `backend/tests/component/` | 124 |
-| **Komponente** (Frontend) | React-Komponenten im simulierten Browser: Dialoge, Statusseite, Sprachwidget, Webseite, Dunkelmodus, Kundenübersicht | Vitest + Testing Library + jsdom | `frontend/tests/component/` | 34 |
+| **Komponente** (Backend) | REST-API mit echter (Test-)Datenbank: Endpunkte, Rechte, Validierung, Datenbankzustand | pytest + FastAPI TestClient + SQLite im Speicher | `backend/tests/component/` | 128 |
+| **Komponente** (Frontend) | React-Komponenten im simulierten Browser: Dialoge, Statusseite, Sprachwidget, Webseite, Dunkelmodus, Kundenübersicht, KI-Qualität | Vitest + Testing Library + jsdom | `frontend/tests/component/` | 37 |
 | **Akzeptanz** (Gesprächsszenarien) | Komplette Gesprächsabläufe mit den Bot-Tools, wie sie die Sprach-KI aufruft | pytest | `backend/tests/acceptance/` | 17 |
 | **End-to-End / Akzeptanz** (Browser) | Ganze Abläufe aus Nutzersicht im echten Browser: Webseite, Dashboard, Statusseite | Playwright + Microsoft Edge | `frontend/e2e/` | 15 |
 | **Manuell** | Echte Sprachgespräche, echter E-Mail-Versand | Protokoll | `MANUAL_TEST_LOG.md` | 5 |
-| | | | **Automatisiert gesamt** | **308** |
+| | | | **Automatisiert gesamt** | **315** |
 
 Parametrisierte Tests (z. B. alle 30 Kombinationen des Statusautomaten in UT-APPT-02) zählen pytest einzeln.
 
@@ -163,6 +163,10 @@ Der Code jedes Tests steht in der genannten Datei; die ID steht im Testnamen ode
 | CT-CUST-03 | Letzten Kontakt löschen, dann gleiche Nummer erneut | Kunde gelöscht; neue Nummer K-10002 (keine Wiederverwendung) |
 | CT-CUST-04 | Telefonnummer einer Terminanfrage ändern | Kontakt gehört zum neuen Kunden; verwaister Kunde gelöscht |
 | CT-CUST-05 | Suche nach „K-10001“, Kundenhistorie | Kunde mit Nummer und 2 Kontakten, beide Vorgänge als Treffer; Historie enthält `number` |
+| CT-QA-01 | Frage aus der Wissensbasis beantwortet, Gespräch erledigt (`test_quality.py`) | Urteil „gut“; Anliegen, Antwort, Übernahme, Wissen „ok“, Termin „entfällt“; Protokoll enthält Frage, keine Kundendaten |
+| CT-QA-02 | Frage ohne Treffer, Rückruf; gleiche Frage in zweitem Gespräch anders geschrieben | Urteil „prüfen“; Wissen „Problem“ mit der Frage; Antwort „Hinweis“; Übernahme „Hinweis“; Wissenslücke einmal mit Anzahl 2 |
+| CT-QA-03 | Termin erst nach ungültiger Telefonnummer aufgenommen | Termin „Hinweis“ mit „ungültige Telefonnummer“ und „mit Zeitfenster“; Übernahme „bestätigt werden“ |
+| CT-QA-04 | Terminwunsch ohne Anfrage, abgebrochenes Gespräch, manuelles Gespräch; Übersicht; Löschen | Termin bzw. Anliegen „Problem“; manuell „nicht bewertet“; Übersicht 2/0/2 mit beiden Gesprächen; 422; 401; Protokoll mit dem Gespräch gelöscht |
 | CT-DEL-01 | Erledigten und offenen Rückruf gemeinsam löschen; danach nur den erledigten; erledigtes/offenes Gespräch | 409 und nichts gelöscht; dann `deleted: 1`, offener bleibt; offenes Gespräch 409 |
 | CT-DEL-02 | Abgelehnte und vorgeschlagene Terminanfrage gemeinsam löschen; leere Liste; ohne Login | 409 „noch nicht abgeschlossen“; danach nur abgelehnte gelöscht, zweiter Versuch 404; 422; 401 |
 
@@ -248,6 +252,7 @@ Der Code jedes Tests steht in der genannten Datei; die ID steht im Testnamen ode
 | FE-CT-STATUS-01..05 | Statusseite | Status anzeigen; Absage nur nach Rückfrage; Direktlink füllt nur Vorgangsnummer |
 | FE-CT-WEB-01..11 | Webseite, Navigation, Leistungsseiten, Anruf-Widget | Inhalte aus Firmendaten und Wissensbasis; Widget öffnet/schließt; ohne KI kundengerechter Hinweis |
 | FE-CT-CUST-01..02 | Kundenübersicht (US-32) | Kennzahlen, Kundennummer, „1 offen“, Link zur Kundenhistorie; Filterkachel und Suche gehen als `filter`/`q` an die API, Kachel ist `aria-pressed` |
+| FE-CT-QA-01..03 | Qualitätsprüfung und Seite „KI-Qualität“ (US-33) | Urteil und jedes Ergebnis als Text; manuell „nicht bewertet“; Quote, beschrifteter Balken je Prüfpunkt, Wissenslücke, Links zu den Gesprächen |
 | FE-CT-THEME-01..03 | Umschalter Hell/Dunkel; gespeicherte Wahl beim Laden; Umschalter in der Kopfzeile der Webseite | `data-theme` wechselt, Wahl im Browser gespeichert, `aria-pressed` stimmt; Start-Skript setzt die gespeicherte Wahl vor React; Webseite bietet den Umschalter an (US-31) |
 
 ---
@@ -256,14 +261,14 @@ Der Code jedes Tests steht in der genannten Datei; die ID steht im Testnamen ode
 
 ### Letzte Läufe
 
-CI-Lauf auf GitHub Actions: Nr. 48598506450 (Commit `4af3833`), alle drei Jobs grün.
+CI-Lauf auf GitHub Actions: Nr. 48607042227 (Commit `9e40ead`), alle drei Jobs grün.
 
 | Ebene | Bestanden | Fehlgeschlagen | Wo ausgeführt |
 |---|---|---|---|
-| Backend: Unit + Komponente + Akzeptanz | 234 | 0 | lokal 10.12.2026 (Windows 11, Python 3.15), nach der Kundenübersicht; GitHub Actions 10.12.2026, Lauf 48598506450 mit damals 229 Tests (Ubuntu, Python 3.13) |
-| Frontend: Unit + Komponente | 59 | 0 | lokal 10.12.2026, nach der Kundenübersicht; GitHub Actions 10.12.2026 mit damals 56 Tests (Node 22) |
-| End-to-End (Browser) | 15 | 0 | lokal 10.12.2026 (Edge), zuletzt nach dem Dunkelmodus der Webseite; GitHub Actions 10.12.2026 (Edge) |
-| Lint/Format/Typen | ruff, ESLint, Prettier, TypeScript ohne Befund | – | GitHub Actions 09.12.2026 |
+| Backend: Unit + Komponente + Akzeptanz | 238 | 0 | lokal 10.12.2026 (Windows 11, Python 3.15), nach der KI-Qualitätsprüfung; GitHub Actions 10.12.2026, Lauf 48607042227 mit damals 234 Tests (Ubuntu, Python 3.13) |
+| Frontend: Unit + Komponente | 62 | 0 | lokal 10.12.2026, nach der KI-Qualitätsprüfung; GitHub Actions 10.12.2026, Lauf 48607042227 mit damals 59 Tests (Node 22) |
+| End-to-End (Browser) | 15 | 0 | lokal 10.12.2026 (Edge), zuletzt nach der KI-Qualitätsprüfung; GitHub Actions 10.12.2026, Lauf 48607042227 (Edge) |
+| Lint/Format/Typen | ruff, ESLint, Prettier, TypeScript ohne Befund | – | lokal und GitHub Actions 10.12.2026 |
 
 **Testabdeckung Backend:** 95 % der Anweisungen (`pytest --cov=app`). Am niedrigsten: `app/seed.py` (51 %,
 Einspielen der Testdaten), `app/database/session.py` (81 %, Pfade nur für den Online-Betrieb).
@@ -278,7 +283,8 @@ Einspielen der Testdaten), `app/database/session.py` (81 %, Pfade nur für den O
 | 10.12.2026 (Tagesfilter, Löschen, Abhaken) | 229 | 54 | 15 | CI-Lauf 48557359549 |
 | 10.12.2026 (Dunkelmodus Dashboard) | 229 | 56 | 15 | CI-Lauf 48598506450 |
 | 10.12.2026 (Dunkelmodus Webseite) | 229 | 57 | 15 | lokale Läufe |
-| 10.12.2026 (Kundenübersicht, Kundennummer) | 234 | 59 | 15 | lokale Läufe oben |
+| 10.12.2026 (Kundenübersicht, Kundennummer) | 234 | 59 | 15 | CI-Lauf 48604867813 |
+| 10.12.2026 (KI-Qualitätsprüfung) | 238 | 62 | 15 | lokale Läufe oben |
 
 ### Gefundene Fehler
 

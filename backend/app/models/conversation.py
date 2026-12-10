@@ -14,6 +14,7 @@ if TYPE_CHECKING:
     from app.models.appointment import AppointmentRequest
     from app.models.callback import CallbackRequest
     from app.models.customer import Customer
+    from app.models.tool_call import ConversationToolCall
 
 
 class Conversation(TimestampMixin, Base):
@@ -47,6 +48,13 @@ class Conversation(TimestampMixin, Base):
     )
     callback_requests: Mapped[list["CallbackRequest"]] = relationship(
         back_populates="conversation", passive_deletes=True
+    )
+    # Werkzeug-Aufrufe der KI in Reihenfolge (Qualitätsprüfung, US-33)
+    tool_calls: Mapped[list["ConversationToolCall"]] = relationship(
+        back_populates="conversation",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        order_by="ConversationToolCall.id",
     )
     # Kunde zur Telefonnummer (nur lesend; gepflegt von customer_sync, ADR-15)
     customer: Mapped["Customer | None"] = relationship(
