@@ -427,7 +427,7 @@ test("E2E-13: Admin wählt die Leistungen, die die KI direkt verbindlich buchen 
   await inspection.check();
   await tyres.uncheck();
   await page.getByRole("button", { name: "Einstellungen speichern" }).click();
-  await expect(page.getByText("Gespeichert.")).toBeVisible();
+  await expect(page.getByText("Gespeichert.", { exact: true })).toBeVisible();
 
   await page.reload();
   await expect(page.getByRole("checkbox", { name: "Inspektion" })).toBeChecked();
