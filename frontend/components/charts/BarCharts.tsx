@@ -4,7 +4,7 @@
  * Diagramme für die Statistik-Seite, ohne Fremdbibliothek.
  *
  * Gestaltungsregeln (siehe Farb-Tokens `chart-*` / `status-*` in globals.css):
- * - Mengen in einem Blauton (`chart-500`), Hervorhebung in der dunkleren Stufe (`chart-700`).
+ * - Mengen im Signalorange der Seite (`chart-500`), Hervorhebung in der dunkleren Stufe (`chart-700`).
  * - Statusfarben (grün/gelb/rot/grau) nur für Zustände und immer mit Beschriftung.
  * - Säulen mit 4 px abgerundeten Enden und 2 px Abstand, dezente Gitterlinien,
  *   Tooltip beim Überfahren, wenige direkte Beschriftungen (Spitzenwert, Durchschnitt).
@@ -296,7 +296,7 @@ export function StatusBreakdown({
   );
 }
 
-/** Schmale Fortschrittsanzeige für eine Quote (0–1), Spur in einer helleren Stufe desselben Blautons. */
+/** Schmale Fortschrittsanzeige für eine Quote (0–1), Spur in einer helleren Stufe desselben Orangetons. */
 export function Meter({ value, label }: { value: number; label: string }) {
   const pct = Math.round(Math.min(1, Math.max(0, value)) * 100);
   return (

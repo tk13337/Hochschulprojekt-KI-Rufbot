@@ -1,5 +1,5 @@
 /**
- * Eigene Illustrationen der Firmen-Webseite (SVG, Farbwelt Navy/Bordeaux).
+ * Eigene Illustrationen der Firmen-Webseite (SVG, Farbwelt Anthrazit/Signalorange).
  * Keine Fotos: Das Unternehmen ist fiktiv, Illustrationen täuschen keine echte Werkstatt vor
  * und haben keine Lizenzfragen. Vektorgrafiken sind auf jedem Bildschirm scharf.
  */

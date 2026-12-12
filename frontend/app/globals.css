@@ -21,14 +21,15 @@
   --color-rust-100: #f8dcc8;
   --color-rust-50: #fcf1e8;
 
-  /* Diagramme (Statistik): ein Blauton für Mengen, Statusfarben nur mit Beschriftung */
-  --color-chart-100: #cce3fd;
-  --color-chart-500: #2370cd;
-  --color-chart-700: #0f4a96;
+  /* Diagramme (Statistik): Mengen im Signalorange der Seite (hell → dunkel), Statusfarben nur mit
+     Beschriftung. Säulen heben sich mit mindestens 3 : 1 vom Grund ab (hell und dunkel). */
+  --color-chart-100: #f8dcc8;
+  --color-chart-500: #c85a1e;
+  --color-chart-700: #8a2f0c;
   --color-status-good: #0aac23;
   --color-status-warning: #fbb315;
   --color-status-critical: #dc3c3d;
-  --color-status-neutral: #8a94a6;
+  --color-status-neutral: #8f8a80;
 
   --animate-rise: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   @keyframes rise {
@@ -93,7 +94,7 @@ body {
  * bei data-theme="dark" umgedeutet: Flächen (white, ink-50/100) werden dunkel, Schrift (ink-700…950)
  * hell. So braucht keine Komponente eigene dark:-Klassen. Nur beim Bildschirm – gedruckt wird immer hell.
  * `.brand-surface` markiert Flächen, die schon im hellen Modus dunkel sind (Primär-Button, Begrüßungs-
- * kasten, Tooltip): dort bleibt Weiß weiß, und das Blau wird etwas heller, damit es sich vom Grund abhebt.
+ * kasten, Tooltip): dort bleibt Weiß weiß, und das Anthrazit wird etwas heller, damit es sich vom Grund abhebt.
  * `.brand-deep` dazu für große dunkle Flächen der Webseite (Kopfbereich, Fußzeile): Originalfarben.
  */
 @media screen {
@@ -130,8 +131,8 @@ body {
     --color-slate-500: #9aa7b9;
     --color-slate-700: #cbd5e1;
 
-    --color-chart-100: #18375f;
-    --color-chart-700: #94c1f3;
+    --color-chart-100: #4a2a16;
+    --color-chart-700: #f59a62;
   }
 
   /* Auf diesen Flächen gilt die Palette des hellen Modus (Werte wie in @theme bzw. Tailwind) … */
@@ -154,8 +155,8 @@ body {
     --color-slate-400: oklch(70.4% 0.04 256.788);
     --color-slate-500: oklch(55.4% 0.046 257.417);
     --color-slate-700: oklch(37.2% 0.044 257.287);
-    --color-chart-100: #cce3fd;
-    --color-chart-700: #0f4a96;
+    --color-chart-100: #f8dcc8;
+    --color-chart-700: #8a2f0c;
     /* … nur das Anthrazit etwas heller, damit sich Buttons vom dunklen Grund abheben */
     --color-ink-100: #dcd7ce;
     --color-ink-700: #5d656b;
