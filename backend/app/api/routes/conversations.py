@@ -5,7 +5,7 @@ from datetime import date
 from fastapi import APIRouter, status
 
 from app.api.deps import CurrentUser, DbSession
-from app.models.enums import ConversationCategory, ConversationStatus
+from app.models.enums import ConversationCategory, ConversationStatus, Marker
 from app.schemas.common import BulkDelete, BulkDeleteResult
 from app.schemas.conversation import (
     ConversationCreate,
@@ -26,9 +26,10 @@ def list_conversations(
     status: ConversationStatus | None = None,
     q: str | None = None,
     day: date | None = None,
+    marker: Marker | None = None,
 ):
-    """Gesprächsliste mit Filter nach Kategorie, Status, Suchbegriff und Tag."""
-    return conversation_service.list_conversations(db, category=category, status=status, q=q, day=day)
+    """Gesprächsliste mit Filter nach Kategorie, Status, Suchbegriff, Tag und Markierung."""
+    return conversation_service.list_conversations(db, category=category, status=status, q=q, day=day, marker=marker)
 
 
 @router.post("/delete-finished", response_model=BulkDeleteResult)
@@ -54,7 +55,7 @@ def get_conversation(conversation_id: int, db: DbSession, _: CurrentUser):
 
 @router.patch("/{conversation_id}", response_model=ConversationRead)
 def update_conversation(conversation_id: int, data: ConversationUpdate, db: DbSession, _: CurrentUser):
-    """Ändert Status, Kategorie, Anrufer oder Zusammenfassung."""
+    """Ändert Status, Kategorie, Markierung, Anrufer oder Zusammenfassung."""
     return conversation_service.update_conversation(db, conversation_id, data)
 
 

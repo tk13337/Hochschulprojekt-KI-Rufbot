@@ -23,7 +23,7 @@ from sqlalchemy.orm import Session, selectinload
 from app.core.errors import ConflictError, DomainError, InvalidStatusTransitionError, NotFoundError
 from app.core.time import day_bounds, now_local
 from app.models import AppointmentRequest, CalendarEvent
-from app.models.enums import AppointmentStatus, CalendarEventStatus, CalendarEventType
+from app.models.enums import AppointmentStatus, CalendarEventStatus, CalendarEventType, Marker
 from app.schemas.appointment import AppointmentCreate, AppointmentUpdate
 from app.services import calendar_service, routine_services
 from app.services.company_service import get_company
@@ -63,10 +63,12 @@ def get_appointment(db: Session, appointment_id: int) -> AppointmentRequest:
 
 
 def list_appointments(
-    db: Session, status: AppointmentStatus | None = None, day: date | None = None
+    db: Session, status: AppointmentStatus | None = None, day: date | None = None, marker: Marker | None = None
 ) -> list[AppointmentRequest]:
-    """Alle Terminanfragen (neueste zuerst), optional nach Status und Termintag gefiltert."""
+    """Alle Terminanfragen (neueste zuerst), optional nach Status, Termintag und Markierung gefiltert."""
     stmt = select(AppointmentRequest).options(selectinload(AppointmentRequest.calendar_event))
+    if marker is not None:
+        stmt = stmt.where(AppointmentRequest.marker == marker)
     if status is not None:
         stmt = stmt.where(AppointmentRequest.status == status)
     if day is not None:

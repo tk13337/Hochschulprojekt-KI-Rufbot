@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Gespräche: Liste mit Filtern (auch nach Tag) und Suche, Detailansicht mit Zusammenfassung und Verlauf,
+ * Gespräche: Liste mit Filtern (auch nach Tag und Markierung, US-37) und Suche, Detailansicht mit Zusammenfassung und Verlauf,
  * manuelles Erfassen von Telefonaten, CSV-Export und Löschen erledigter Gespräche (US-28, US-29). `?open=<id>` öffnet ein Gespräch direkt.
  */
 
@@ -25,6 +25,7 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { ExportButton } from "@/components/ExportButton";
 import { DayFilter } from "@/components/lists/DayFilter";
 import { DeleteFinishedButton, DeleteRowButton } from "@/components/lists/DeleteButtons";
+import { MarkerBadge, MarkerFilter, MarkerSelect } from "@/components/lists/Markers";
 import { OpenFromUrl } from "@/components/search/OpenFromUrl";
 import { CustomerLink } from "@/components/search/CustomerLink";
 import { CustomerNumber } from "@/components/search/CustomerNumber";
@@ -33,7 +34,7 @@ import { LIVE_REFRESH_MS, useApi } from "@/hooks/useApi";
 import { ApiError, api, query } from "@/lib/api";
 import { formatDate, formatDateTime, formatSlot, formatTime, truncate } from "@/lib/format";
 import { CATEGORY_LABELS, CHANNEL_LABELS, CONVERSATION_STATUS } from "@/lib/labels";
-import type { Conversation, ConversationCategory, ConversationListItem, ConversationStatus } from "@/lib/types";
+import type { Conversation, ConversationCategory, ConversationListItem, ConversationStatus, Marker } from "@/lib/types";
 
 /** Seite „Gespräche“ (Aufbau siehe Kopfkommentar). */
 export default function ConversationsPage() {
@@ -41,9 +42,13 @@ export default function ConversationsPage() {
   const [status, setStatus] = useState("");
   const [search, setSearch] = useState("");
   const [day, setDay] = useState("");
-  const list = useApi<ConversationListItem[]>(`/api/conversations${query({ category, status, q: search, day })}`, {
-    refreshMs: LIVE_REFRESH_MS,
-  });
+  const [marker, setMarker] = useState("");
+  const list = useApi<ConversationListItem[]>(
+    `/api/conversations${query({ category, status, q: search, day, marker })}`,
+    {
+      refreshMs: LIVE_REFRESH_MS,
+    },
+  );
   const finishedIds = (list.data ?? []).filter((c) => c.status === "erledigt").map((c) => c.id);
   const [openId, setOpenId] = useState<number | null>(null);
   const [creating, setCreating] = useState(false);
@@ -91,6 +96,9 @@ export default function ConversationsPage() {
             ))}
           </select>
         </div>
+        <div className="mb-4">
+          <MarkerFilter value={marker} onChange={setMarker} />
+        </div>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <DayFilter label="Datum" value={day} onChange={setDay} />
           <DeleteFinishedButton kind="conversations" ids={finishedIds} finishedText="erledigt" onDone={list.reload} />
@@ -119,6 +127,11 @@ export default function ConversationsPage() {
                 <td className="max-w-xs px-3 py-2 text-ink-700">{truncate(c.summary, 70)}</td>
                 <td className="px-3 py-2">
                   <StatusBadge kind="conversation" status={c.status} />
+                  {c.marker && (
+                    <div className="mt-1">
+                      <MarkerBadge marker={c.marker} />
+                    </div>
+                  )}
                 </td>
                 <td className="px-3 py-2 text-right">
                   {c.status === "erledigt" && (
@@ -157,8 +170,13 @@ function ConversationDetail({ id, onClose, onChanged }: { id: number; onClose: (
   const c = detail.data;
 
   async function setStatus(status: ConversationStatus) {
+    await patch({ status });
+  }
+
+  async function patch(body: { status?: ConversationStatus; marker?: Marker | null }) {
+    setError(null);
     try {
-      await api.patch(`/api/conversations/${id}`, { status });
+      await api.patch(`/api/conversations/${id}`, body);
       await detail.reload();
       onChanged();
     } catch (err) {
@@ -210,6 +228,11 @@ function ConversationDetail({ id, onClose, onChanged }: { id: number; onClose: (
             <StatusBadge kind="conversation" status={c.status} />
           </DetailRow>
           <DetailRow label="Kategorie">{CATEGORY_LABELS[c.category]}</DetailRow>
+          <DetailRow label="Markierung">
+            <div className="w-56">
+              <MarkerSelect value={c.marker} onChange={(m) => patch({ marker: m })} label="Markierung des Gesprächs" />
+            </div>
+          </DetailRow>
           <DetailRow label="Anrufer">{c.caller_name ?? "–"}</DetailRow>
           {c.customer_number && (
             <DetailRow label="Kundennummer">

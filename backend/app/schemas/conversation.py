@@ -4,7 +4,7 @@ from datetime import datetime
 
 from pydantic import AliasPath, BaseModel, Field
 
-from app.models.enums import ConversationCategory, ConversationChannel, ConversationStatus
+from app.models.enums import ConversationCategory, ConversationChannel, ConversationStatus, Marker
 from app.schemas.appointment import AppointmentRead
 from app.schemas.callback import CallbackRead
 from app.schemas.common import ORMModel, PhoneNumber
@@ -33,6 +33,7 @@ class ConversationUpdate(BaseModel):
     concern: str | None = Field(default=None, max_length=2000)
     summary: str | None = Field(default=None, max_length=5000)
     next_steps: str | None = Field(default=None, max_length=2000)
+    marker: Marker | None = None  # null entfernt die Markierung
 
 
 class ConversationListItem(ORMModel):
@@ -42,6 +43,7 @@ class ConversationListItem(ORMModel):
     channel: ConversationChannel
     status: ConversationStatus
     category: ConversationCategory
+    marker: Marker | None = None
     caller_name: str | None
     caller_phone: str | None
     customer_number: str | None = Field(default=None, validation_alias=AliasPath("customer", "number"))  # K-10001

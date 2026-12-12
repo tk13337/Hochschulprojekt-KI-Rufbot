@@ -54,3 +54,10 @@ def field_list(fields: Iterable[str], labels: dict[str, str]) -> str:
     """Feldnamen als lesbare Liste, z. B. „Name, Telefon“."""
     names = [labels.get(f, f) for f in fields]
     return ", ".join(names)
+
+
+def marker_message(marker: str | None) -> str:
+    """Verlaufstext für eine geänderte Markierung (US-37)."""
+    from app.services.labels import MARKER
+
+    return f"Markierung gesetzt: {MARKER.get(marker, marker)}" if marker else "Markierung entfernt"

@@ -23,6 +23,7 @@ class DashboardStats(BaseModel):
     callbacks_open: int
     appointments_open: int
     resolved_total: int
+    marker_counts: dict[str, int] = {}  # offene Vorgänge je Markierung (US-37)
     recent_activity: list[ActivityItem]
 
 

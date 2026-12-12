@@ -6,6 +6,7 @@ from app.models.enums import (
     ConversationCategory,
     ConversationChannel,
     ConversationStatus,
+    Marker,
 )
 
 APPOINTMENT_STATUS = {
@@ -31,6 +32,12 @@ CATEGORY = {
     ConversationCategory.TERMINWUNSCH: "Terminwunsch",
     ConversationCategory.RUECKRUFWUNSCH: "Rückrufwunsch",
     ConversationCategory.SONSTIGES: "Sonstiges",
+}
+MARKER = {
+    Marker.DRINGEND: "Dringend",
+    Marker.UNFALL_VERSICHERUNG: "Unfall/Versicherung",
+    Marker.WARTET_AUF_TEILE: "Wartet auf Teile",
+    Marker.RUECKFRAGE_KUNDE: "Rückfrage beim Kunden",
 }
 CHANNEL = {
     ConversationChannel.WEB: "Web-Anruf",

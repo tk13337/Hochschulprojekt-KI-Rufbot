@@ -7,6 +7,7 @@ import type {
   ConversationChannel,
   ConversationStatus,
   KnowledgeCategory,
+  Marker,
 } from "./types";
 
 export type Tone = "neutral" | "info" | "warning" | "success" | "danger" | "accent";
@@ -16,6 +17,14 @@ export const CATEGORY_LABELS: Record<ConversationCategory, string> = {
   terminwunsch: "Terminwunsch",
   rueckrufwunsch: "Rückrufwunsch",
   sonstiges: "Sonstiges",
+};
+
+/** Markierungen in fester Reihenfolge (US-37); `tone` färbt das Etikett. */
+export const MARKER_LABELS: Record<Marker, { label: string; tone: Tone }> = {
+  dringend: { label: "Dringend", tone: "danger" },
+  unfall_versicherung: { label: "Unfall/Versicherung", tone: "info" },
+  wartet_auf_teile: { label: "Wartet auf Teile", tone: "warning" },
+  rueckfrage_kunde: { label: "Rückfrage beim Kunden", tone: "neutral" },
 };
 
 export const CHANNEL_LABELS: Record<ConversationChannel, string> = {

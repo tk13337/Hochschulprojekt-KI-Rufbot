@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.core.time import now_local
 from app.models import AppointmentRequest, CallbackRequest, Conversation
-from app.models.enums import AppointmentStatus, CallbackStatus, ConversationStatus
+from app.models.enums import AppointmentStatus, CallbackStatus, ConversationStatus, Marker
 from app.schemas.dashboard import ActivityItem, DashboardStats
 from app.services.conversation_service import close_stale_conversations
 
@@ -64,8 +64,28 @@ def get_stats(db: Session, now: datetime | None = None, activity_limit: int = 10
         callbacks_open=callbacks_open,
         appointments_open=appointments_open,
         resolved_total=resolved_total,
+        marker_counts=marker_counts(db),
         recent_activity=_recent_activity(db, activity_limit),
     )
+
+
+# Abgeschlossene Vorgänge zählen bei den Markierungen nicht mehr mit
+APPOINTMENT_DONE = (AppointmentStatus.ERLEDIGT, AppointmentStatus.ABGELEHNT, AppointmentStatus.STORNIERT)
+
+
+def marker_counts(db: Session) -> dict[str, int]:
+    """Offene Vorgänge (Gespräche, Terminanfragen, Rückrufe) je Markierung für die Seitenleiste (US-37)."""
+    counts = {m.value: 0 for m in Marker}
+    queries = (
+        select(Conversation.marker, func.count()).where(Conversation.status != ConversationStatus.ERLEDIGT),
+        select(AppointmentRequest.marker, func.count()).where(AppointmentRequest.status.not_in(APPOINTMENT_DONE)),
+        select(CallbackRequest.marker, func.count()).where(CallbackRequest.status != CallbackStatus.ERLEDIGT),
+    )
+    for stmt in queries:
+        column = stmt.selected_columns[0]
+        for marker, n in db.execute(stmt.where(column.is_not(None)).group_by(column)):
+            counts[Marker(marker).value] += n
+    return counts
 
 
 def _recent_activity(db: Session, limit: int) -> list[ActivityItem]:

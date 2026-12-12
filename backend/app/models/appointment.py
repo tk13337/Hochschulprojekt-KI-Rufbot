@@ -7,7 +7,7 @@ from sqlalchemy import ForeignKey, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database.base import Base, TimestampMixin, enum_type
-from app.models.enums import AppointmentStatus
+from app.models.enums import AppointmentStatus, Marker
 
 if TYPE_CHECKING:
     from app.models.calendar_event import CalendarEvent
@@ -47,6 +47,8 @@ class AppointmentRequest(TimestampMixin, Base):
     status: Mapped[AppointmentStatus] = mapped_column(
         enum_type(AppointmentStatus), default=AppointmentStatus.OFFEN, index=True
     )
+    # Markierung durch Mitarbeiter, z. B. „dringend“ (US-37); höchstens eine je Vorgang
+    marker: Mapped[Marker | None] = mapped_column(enum_type(Marker), index=True)
 
     conversation: Mapped["Conversation | None"] = relationship(back_populates="appointment_requests")
     # Kunde zur Telefonnummer (nur lesend; gepflegt von customer_sync, ADR-15)

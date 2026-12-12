@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from app.core.errors import ConflictError, NotFoundError
 from app.core.time import day_bounds
 from app.models import CallbackRequest
-from app.models.enums import CallbackStatus
+from app.models.enums import CallbackStatus, Marker
 from app.schemas.callback import CallbackCreate, CallbackUpdate
 
 
@@ -20,9 +20,13 @@ def get_callback(db: Session, callback_id: int) -> CallbackRequest:
     return cb
 
 
-def list_callbacks(db: Session, status: CallbackStatus | None = None, day: date | None = None) -> list[CallbackRequest]:
-    """Alle Rückrufwünsche (neueste zuerst), optional nach Status und Eingangstag gefiltert."""
+def list_callbacks(
+    db: Session, status: CallbackStatus | None = None, day: date | None = None, marker: Marker | None = None
+) -> list[CallbackRequest]:
+    """Alle Rückrufwünsche (neueste zuerst), optional nach Status, Eingangstag und Markierung gefiltert."""
     stmt = select(CallbackRequest)
+    if marker is not None:
+        stmt = stmt.where(CallbackRequest.marker == marker)
     if status is not None:
         stmt = stmt.where(CallbackRequest.status == status)
     if day is not None:

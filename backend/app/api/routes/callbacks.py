@@ -5,7 +5,7 @@ from datetime import date
 from fastapi import APIRouter, status
 
 from app.api.deps import CurrentUser, DbSession
-from app.models.enums import CallbackStatus
+from app.models.enums import CallbackStatus, Marker
 from app.schemas.callback import CallbackCreate, CallbackRead, CallbackUpdate
 from app.schemas.common import BulkDelete, BulkDeleteResult
 from app.services import activity_service, callback_service
@@ -23,9 +23,15 @@ FIELD_LABELS = {
 
 
 @router.get("", response_model=list[CallbackRead])
-def list_callbacks(db: DbSession, _: CurrentUser, status: CallbackStatus | None = None, day: date | None = None):
-    """Alle Rückrufwünsche, neueste zuerst; optional nach Status und Eingangstag gefiltert."""
-    return callback_service.list_callbacks(db, status, day)
+def list_callbacks(
+    db: DbSession,
+    _: CurrentUser,
+    status: CallbackStatus | None = None,
+    day: date | None = None,
+    marker: Marker | None = None,
+):
+    """Alle Rückrufwünsche, neueste zuerst; optional nach Status, Eingangstag und Markierung gefiltert."""
+    return callback_service.list_callbacks(db, status, day, marker)
 
 
 @router.post("/delete-finished", response_model=BulkDeleteResult)
@@ -59,7 +65,9 @@ def update_callback(callback_id: int, data: CallbackUpdate, db: DbSession, user:
         activity_service.log(
             db, "callback", cb.id, f"Status geändert: {CALLBACK_STATUS.get(cb.status, cb.status)}", actor
         )
-    fields = [f for f in changed if f != "status"]
+    if "marker" in changed:
+        activity_service.log(db, "callback", cb.id, activity_service.marker_message(changed["marker"]), actor)
+    fields = [f for f in changed if f not in ("status", "marker")]
     if fields:
         activity_service.log(
             db,

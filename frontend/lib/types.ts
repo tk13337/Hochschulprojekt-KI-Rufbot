@@ -18,6 +18,9 @@ export interface TokenResponse {
 }
 
 export type ConversationCategory = "allgemeine_frage" | "terminwunsch" | "rueckrufwunsch" | "sonstiges";
+
+/** Markierung durch Mitarbeiter (US-37), höchstens eine je Vorgang. */
+export type Marker = "dringend" | "unfall_versicherung" | "wartet_auf_teile" | "rueckfrage_kunde";
 export type ConversationStatus = "laufend" | "offen" | "erledigt";
 export type ConversationChannel = "web" | "telefon" | "manuell";
 export type AppointmentStatus = "offen" | "vorgeschlagen" | "bestaetigt" | "abgelehnt" | "erledigt" | "storniert";
@@ -92,6 +95,7 @@ export interface Appointment {
   change_request: string | null;
   change_requested_at: string | null;
   status: AppointmentStatus;
+  marker: Marker | null;
   calendar_event: CalendarEventBrief | null;
   notifications: AppointmentNotification[];
   created_at: string;
@@ -108,6 +112,7 @@ export interface Callback {
   preferred_time: string | null;
   staff_note: string | null;
   status: CallbackStatus;
+  marker: Marker | null;
   created_at: string;
   updated_at: string;
 }
@@ -117,6 +122,7 @@ export interface ConversationListItem {
   channel: ConversationChannel;
   status: ConversationStatus;
   category: ConversationCategory;
+  marker: Marker | null;
   caller_name: string | null;
   caller_phone: string | null;
   customer_number: string | null;
@@ -271,6 +277,8 @@ export interface DashboardStats {
   callbacks_open: number;
   appointments_open: number;
   resolved_total: number;
+  /** Offene Vorgänge je Markierung (Seitenleiste) */
+  marker_counts: Record<Marker, number>;
   recent_activity: ActivityItem[];
 }
 

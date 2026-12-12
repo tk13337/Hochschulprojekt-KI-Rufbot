@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Rückrufwünsche: Liste nach Status und Eingangstag, Bearbeiten im Dialog (mit Verlauf), manuelles
+ * Rückrufwünsche: Liste nach Status, Eingangstag und Markierung (US-37), Bearbeiten im Dialog (mit Verlauf), manuelles
  * Erfassen, CSV-Export und Löschen erledigter Rückrufe (US-28, US-29). `?open=<id>` öffnet einen Rückrufwunsch direkt (z. B. aus Suche oder Live-Hinweis).
  */
 
@@ -13,6 +13,7 @@ import { ActivityTimeline } from "@/components/activity/ActivityTimeline";
 import { ExportButton } from "@/components/ExportButton";
 import { DayFilter } from "@/components/lists/DayFilter";
 import { DeleteFinishedButton, DeleteRowButton } from "@/components/lists/DeleteButtons";
+import { MarkerBadge, MarkerFilter, MarkerSelect } from "@/components/lists/Markers";
 import { OpenFromUrl } from "@/components/search/OpenFromUrl";
 import { CustomerLink } from "@/components/search/CustomerLink";
 import { CustomerNumber } from "@/components/search/CustomerNumber";
@@ -20,13 +21,14 @@ import { LIVE_REFRESH_MS, useApi } from "@/hooks/useApi";
 import { ApiError, api, query } from "@/lib/api";
 import { formatDateTime } from "@/lib/format";
 import { CALLBACK_STATUS } from "@/lib/labels";
-import type { Callback, CallbackStatus } from "@/lib/types";
+import type { Callback, CallbackStatus, Marker } from "@/lib/types";
 
 /** Seite „Rückrufwünsche“ (Aufbau siehe Kopfkommentar). */
 export default function CallbacksPage() {
   const [status, setStatus] = useState("");
   const [day, setDay] = useState("");
-  const list = useApi<Callback[]>(`/api/callbacks${query({ status, day })}`, { refreshMs: LIVE_REFRESH_MS });
+  const [marker, setMarker] = useState("");
+  const list = useApi<Callback[]>(`/api/callbacks${query({ status, day, marker })}`, { refreshMs: LIVE_REFRESH_MS });
   const finishedIds = (list.data ?? []).filter((c) => c.status === "erledigt").map((c) => c.id);
   const [editing, setEditing] = useState<Callback | "new" | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -39,9 +41,17 @@ export default function CallbacksPage() {
   }, []);
 
   async function changeStatus(cb: Callback, next: CallbackStatus) {
+    await patch(cb, { status: next });
+  }
+
+  async function changeMarker(cb: Callback, next: Marker | null) {
+    await patch(cb, { marker: next });
+  }
+
+  async function patch(cb: Callback, body: Partial<Callback>) {
     setError(null);
     try {
-      await api.patch(`/api/callbacks/${cb.id}`, { status: next });
+      await api.patch(`/api/callbacks/${cb.id}`, body);
       await list.reload();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Fehler");
@@ -73,6 +83,9 @@ export default function CallbacksPage() {
             </Button>
           ))}
         </div>
+        <div className="mb-4">
+          <MarkerFilter value={marker} onChange={setMarker} />
+        </div>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <DayFilter label="Eingegangen am" value={day} onChange={setDay} />
           <DeleteFinishedButton kind="callbacks" ids={finishedIds} finishedText="erledigt" onDone={list.reload} />
@@ -81,7 +94,11 @@ export default function CallbacksPage() {
         {list.loading && <Loading />}
         {list.data && list.data.length === 0 && (
           <EmptyState>
-            {day ? "An diesem Tag sind keine Rückrufwünsche eingegangen." : "Keine Rückrufwünsche."}
+            {marker
+              ? "Keine Rückrufwünsche mit dieser Markierung."
+              : day
+                ? "An diesem Tag sind keine Rückrufwünsche eingegangen."
+                : "Keine Rückrufwünsche."}
           </EmptyState>
         )}
         {list.data && list.data.length > 0 && (
@@ -91,7 +108,7 @@ export default function CallbacksPage() {
                 <td className="whitespace-nowrap px-3 py-2">{formatDateTime(cb.created_at)}</td>
                 <td className="px-3 py-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    {cb.name} <CustomerNumber value={cb.customer_number} />
+                    {cb.name} <CustomerNumber value={cb.customer_number} /> <MarkerBadge marker={cb.marker} />
                   </div>
                   <a href={`tel:${cb.phone}`} className="text-xs text-rust-700 hover:underline">
                     {cb.phone}
@@ -119,6 +136,13 @@ export default function CallbacksPage() {
                       </option>
                     ))}
                   </select>
+                  <div className="mt-1">
+                    <MarkerSelect
+                      value={cb.marker}
+                      onChange={(m) => changeMarker(cb, m)}
+                      label={`Markierung von Rückruf ${cb.id}`}
+                    />
+                  </div>
                 </td>
                 <td className="px-3 py-2">
                   <Button size="sm" variant="ghost" onClick={() => setEditing(cb)}>

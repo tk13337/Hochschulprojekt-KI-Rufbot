@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Terminanfragen (US-08, US-09, US-10, US-28, US-29): Liste mit Status- und Tagesfilter, CSV-Export und
+ * Terminanfragen (US-08, US-09, US-10, US-28, US-29, US-37): Liste mit Status-, Tages- und Markierungsfilter, CSV-Export und
  * Löschen abgeschlossener Anfragen (einzeln, per Haken ausgewählt oder alle); Detailansicht mit
  * Zeitfensterwahl aus dem Kalender, Statuswechsel nach dem Zustandsmodell, Kundenbenachrichtigung,
  * Benachrichtigungsprotokoll und Verlauf; Formular für manuell erfasste Anfragen.
@@ -35,6 +35,7 @@ import {
   DeleteSelectedButton,
   SelectBox,
 } from "@/components/lists/DeleteButtons";
+import { MarkerBadge, MarkerFilter, MarkerSelect } from "@/components/lists/Markers";
 import { OpenFromUrl } from "@/components/search/OpenFromUrl";
 import { CustomerLink } from "@/components/search/CustomerLink";
 import { CustomerNumber } from "@/components/search/CustomerNumber";
@@ -59,7 +60,10 @@ const TRANSITION_LABELS: Partial<Record<AppointmentStatus, string>> = {
 export default function AppointmentsPage() {
   const [status, setStatus] = useState("");
   const [day, setDay] = useState("");
-  const list = useApi<Appointment[]>(`/api/appointments${query({ status, day })}`, { refreshMs: LIVE_REFRESH_MS });
+  const [marker, setMarker] = useState("");
+  const list = useApi<Appointment[]>(`/api/appointments${query({ status, day, marker })}`, {
+    refreshMs: LIVE_REFRESH_MS,
+  });
   const finishedIds = (list.data ?? []).filter((a) => FINISHED.has(a.status)).map((a) => a.id);
   // Auswahl per Haken; zählt nur, was die Liste gerade als abgeschlossen zeigt (Filter, Statuswechsel)
   const [picked, setPicked] = useState<Set<number>>(new Set());
@@ -107,6 +111,9 @@ export default function AppointmentsPage() {
             </Button>
           ))}
         </div>
+        <div className="mb-4">
+          <MarkerFilter value={marker} onChange={setMarker} />
+        </div>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <DayFilter label="Termin am" value={day} onChange={setDay} />
           <div className="flex flex-wrap items-center gap-2">
@@ -122,7 +129,13 @@ export default function AppointmentsPage() {
         {list.error && <Alert>{list.error}</Alert>}
         {list.loading && <Loading />}
         {list.data && list.data.length === 0 && (
-          <EmptyState>{day ? "Für diesen Tag gibt es keine Termine." : "Keine Terminanfragen vorhanden."}</EmptyState>
+          <EmptyState>
+            {marker
+              ? "Keine Terminanfragen mit dieser Markierung."
+              : day
+                ? "Für diesen Tag gibt es keine Termine."
+                : "Keine Terminanfragen vorhanden."}
+          </EmptyState>
         )}
         {list.data && list.data.length > 0 && (
           <Table
@@ -175,6 +188,11 @@ export default function AppointmentsPage() {
                   {a.change_request && (
                     <div className="mt-1">
                       <Badge tone="accent">Änderungswunsch</Badge>
+                    </div>
+                  )}
+                  {a.marker && (
+                    <div className="mt-1">
+                      <MarkerBadge marker={a.marker} />
                     </div>
                   )}
                 </td>
@@ -341,6 +359,21 @@ function AppointmentDetail({ id, onClose, onChanged }: { id: number; onClose: ()
               <span className="text-ink-700">Eingang: </span>
               {formatDateTime(a.created_at)}
             </p>
+            <div className="flex items-center gap-2 sm:col-span-2">
+              <span className="shrink-0 text-ink-700">Markierung: </span>
+              <div className="w-56">
+                <MarkerSelect
+                  value={a.marker}
+                  label="Markierung der Terminanfrage"
+                  onChange={(m) =>
+                    run(
+                      () => api.patch(`/api/appointments/${id}`, { marker: m }),
+                      m ? "Markierung gesetzt." : "Markierung entfernt.",
+                    )
+                  }
+                />
+              </div>
+            </div>
             <p>
               <span className="text-ink-700">Kunde: </span>
               {a.customer_name} <CustomerNumber value={a.customer_number} />

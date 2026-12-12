@@ -8,7 +8,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.time import now_local
 from app.database.base import Base, TimestampMixin, enum_type
-from app.models.enums import ConversationCategory, ConversationChannel, ConversationStatus
+from app.models.enums import ConversationCategory, ConversationChannel, ConversationStatus, Marker
 
 if TYPE_CHECKING:
     from app.models.appointment import AppointmentRequest
@@ -34,6 +34,8 @@ class Conversation(TimestampMixin, Base):
     category: Mapped[ConversationCategory] = mapped_column(
         enum_type(ConversationCategory), default=ConversationCategory.SONSTIGES, index=True
     )
+    # Markierung durch Mitarbeiter, z. B. „dringend“ (US-37); höchstens eine je Vorgang
+    marker: Mapped[Marker | None] = mapped_column(enum_type(Marker), index=True)
     caller_name: Mapped[str | None] = mapped_column(String(120))
     caller_phone: Mapped[str | None] = mapped_column(String(40))
     concern: Mapped[str | None] = mapped_column(Text)

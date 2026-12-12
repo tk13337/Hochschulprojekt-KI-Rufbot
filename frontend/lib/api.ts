@@ -12,6 +12,8 @@ export const API_BASE = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:80
 
 const TOKEN_KEY = "rufbot_token";
 export const LOGOUT_EVENT = "rufbot:logout";
+/** Wird nach jeder erfolgreichen Änderung (POST/PATCH/PUT/DELETE) ausgelöst, z. B. für die Zähler der Seitenleiste. */
+export const DATA_CHANGED_EVENT = "rufbot:data-changed";
 
 /** Anmelde-Token aus dem Browser-Speicher (null auf dem Server oder ohne Anmeldung). */
 export function getToken(): string | null {
@@ -105,6 +107,8 @@ export async function apiFetch<T>(path: string, options: ApiOptions = {}): Promi
     throw new ApiError(0, errorMessage(null, 0));
   }
 
+  const changed = response.ok && (init.method ?? "GET").toUpperCase() !== "GET";
+  if (changed && typeof window !== "undefined") window.dispatchEvent(new Event(DATA_CHANGED_EVENT));
   if (response.status === 204) return undefined as T;
   const data: unknown = await response.json().catch(() => null);
   if (!response.ok) {

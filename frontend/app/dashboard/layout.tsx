@@ -1,14 +1,22 @@
 "use client";
 
 /**
- * Rahmen des Mitarbeiter-Dashboards: Seitenleiste mit Navigation und Zählern offener Vorgänge,
+ * Rahmen des Mitarbeiter-Dashboards: Seitenleiste mit Navigation, Zählern offener Vorgänge und Markierungen (US-37),
  * Kopfzeile mit Suche (Strg+K), Hell/Dunkel-Umschalter und Live-Hinweisen. Ohne gültige Anmeldung
  * wird auf die Login-Seite umgeleitet.
  */
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { type ComponentType, type ReactNode, type SVGProps, useEffect, useState, useSyncExternalStore } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import {
+  type ComponentType,
+  type ReactNode,
+  type SVGProps,
+  Suspense,
+  useEffect,
+  useState,
+  useSyncExternalStore,
+} from "react";
 
 import { Brand } from "@/components/layout/Brand";
 import { AlertBell, LiveToasts, useLiveAlerts } from "@/components/live/LiveAlerts";
@@ -22,6 +30,7 @@ import {
   IconClose,
   IconCog,
   IconExternal,
+  IconFlag,
   IconGrid,
   IconInbox,
   IconLogout,
@@ -33,8 +42,9 @@ import {
 } from "@/components/ui/icons";
 import { LIVE_REFRESH_MS } from "@/hooks/useApi";
 import { getAlertSettings } from "@/lib/alertSettings";
-import { LOGOUT_EVENT, apiFetch, clearToken, getToken } from "@/lib/api";
-import type { DashboardStats, User } from "@/lib/types";
+import { DATA_CHANGED_EVENT, LOGOUT_EVENT, apiFetch, clearToken, getToken } from "@/lib/api";
+import { MARKER_LABELS } from "@/lib/labels";
+import type { DashboardStats, Marker, User } from "@/lib/types";
 
 type NavItem = {
   href: string;
@@ -68,6 +78,16 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
 ];
 
 const ALL_ITEMS = NAV_GROUPS.flatMap((g) => g.items);
+
+const MARKER_PAGE = "/dashboard/markierungen";
+// Farbe des Fähnchens je Markierung (passend zu den Etiketten in den Listen)
+const MARKER_COLORS: Record<Marker, string> = {
+  dringend: "text-rust-500",
+  unfall_versicherung: "text-sky-300",
+  wartet_auf_teile: "text-amber-300",
+  rueckfrage_kunde: "text-ink-100/70",
+};
+const MARKERS = Object.keys(MARKER_LABELS) as Marker[];
 
 // Seitenleiste in festem Anthrazit (unabhängig vom Hell-/Dunkelmodus), ohne Verlauf
 const SIDEBAR_BG = "bg-[#17191a]";
@@ -138,9 +158,11 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
     load();
     const timer = window.setInterval(load, LIVE_REFRESH_MS);
     document.addEventListener("visibilitychange", load);
+    window.addEventListener(DATA_CHANGED_EVENT, load); // Zähler sofort nach Status- oder Markierungswechsel
     return () => {
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", load);
+      window.removeEventListener(DATA_CHANGED_EVENT, load);
     };
   }, [pathname, handleActivity]);
 
@@ -157,7 +179,9 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   }
 
   const today = useSyncExternalStore(noSubscribe, todayLabel, noDateOnServer);
-  const current = ALL_ITEMS.find((i) => isActive(pathname, i.href));
+  const current =
+    ALL_ITEMS.find((i) => isActive(pathname, i.href)) ??
+    (pathname === MARKER_PAGE ? { label: "Markierungen" } : undefined);
 
   const sidebar = (
     <div className="flex h-full flex-col">
@@ -178,57 +202,29 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         {NAV_GROUPS.map((group, gi) => (
           // letzte Gruppe („Verwaltung“) rückt nach unten, wenn Platz ist
           <div key={group.title} className={gi === NAV_GROUPS.length - 1 ? "mt-auto" : ""}>
-            <h2 className="mb-4 flex items-center gap-3 px-3 font-display text-2xl font-extrabold tracking-tight text-white">
-              <span aria-hidden="true" className="h-6 w-1 bg-rust-700" />
-              {group.title}
-            </h2>
+            <GroupTitle>{group.title}</GroupTitle>
             <ul className="space-y-1.5">
-              {group.items.map((item) => {
-                const active = isActive(pathname, item.href);
-                const count = stats && item.count ? item.count(stats) : 0;
-                const Icon = item.icon;
-                return (
-                  <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      onClick={() => setMenuOpen(false)}
-                      aria-current={active ? "page" : undefined}
-                      className={`group relative flex items-center gap-4 rounded-lg px-3 py-2.5 text-base transition-all duration-200 ${
-                        active
-                          ? "bg-white text-ink-900 shadow-lg shadow-black/30"
-                          : "text-ink-100/85 hover:bg-white/[0.08] hover:text-white motion-safe:hover:translate-x-1"
-                      }`}
-                    >
-                      {/* Leuchtmarke links am aktiven Punkt */}
-                      {active && (
-                        <span
-                          aria-hidden="true"
-                          className="absolute -left-4 top-1/2 h-8 w-1.5 -translate-y-1/2 rounded-r-full bg-rust-600 shadow-[0_0_12px_2px] shadow-rust-600/70"
-                        />
-                      )}
-                      <span
-                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-all duration-200 ${
-                          active
-                            ? "bg-rust-50 text-rust-700"
-                            : "bg-white/[0.06] text-ink-100/70 group-hover:bg-white/[0.12] group-hover:text-white motion-safe:group-hover:scale-110"
-                        }`}
-                      >
-                        <Icon className="h-5 w-5" />
-                      </span>
-                      <span className={`flex-1 ${active ? "font-semibold" : "font-medium"}`}>{item.label}</span>
-                      {count > 0 && (
-                        <span
-                          className="min-w-6 rounded-full bg-rust-600 px-2 py-0.5 text-center text-xs font-semibold text-white shadow-[0_0_10px] shadow-rust-600/60"
-                          aria-label={`${count} offen`}
-                        >
-                          {count}
-                        </span>
-                      )}
-                    </Link>
-                  </li>
-                );
-              })}
+              {group.items.map((item) => (
+                <NavLink
+                  key={item.href}
+                  href={item.href}
+                  label={item.label}
+                  icon={<item.icon className="h-5 w-5" />}
+                  active={isActive(pathname, item.href)}
+                  count={stats && item.count ? item.count(stats) : 0}
+                  onNavigate={() => setMenuOpen(false)}
+                />
+              ))}
             </ul>
+            {gi === 0 && (
+              // Markierungen direkt unter dem Tagesgeschäft; aktiver Eintrag hängt von ?m= ab (daher Suspense)
+              <div className="mt-8">
+                <GroupTitle>Markierungen</GroupTitle>
+                <Suspense fallback={<MarkerLinks stats={stats} current={null} onNavigate={() => setMenuOpen(false)} />}>
+                  <MarkerLinksFromUrl stats={stats} onNavigate={() => setMenuOpen(false)} />
+                </Suspense>
+              </div>
+            )}
           </div>
         ))}
       </nav>
@@ -321,5 +317,113 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
       </div>
       <LiveToasts toasts={live.toasts} onDismiss={live.dismiss} />
     </div>
+  );
+}
+
+function GroupTitle({ children }: { children: ReactNode }) {
+  return (
+    <h2 className="mb-4 flex items-center gap-3 px-3 font-display text-2xl font-extrabold tracking-tight text-white">
+      <span aria-hidden="true" className="h-6 w-1 bg-rust-700" />
+      {children}
+    </h2>
+  );
+}
+
+/** Ein Eintrag der Seitenleiste; `quiet` zeigt den Zähler zurückhaltend (Markierungen statt „offen“). */
+function NavLink({
+  href,
+  label,
+  icon,
+  active,
+  count,
+  onNavigate,
+  quiet = false,
+}: {
+  href: string;
+  label: string;
+  icon: ReactNode;
+  active: boolean;
+  count: number;
+  onNavigate: () => void;
+  quiet?: boolean;
+}) {
+  return (
+    <li>
+      <Link
+        href={href}
+        onClick={onNavigate}
+        aria-current={active ? "page" : undefined}
+        className={`group relative flex items-center gap-4 rounded-lg px-3 py-2.5 text-base transition-all duration-200 ${
+          active
+            ? "bg-white text-ink-900 shadow-lg shadow-black/30"
+            : "text-ink-100/85 hover:bg-white/[0.08] hover:text-white motion-safe:hover:translate-x-1"
+        }`}
+      >
+        {/* Leuchtmarke links am aktiven Punkt */}
+        {active && (
+          <span
+            aria-hidden="true"
+            className="absolute -left-4 top-1/2 h-8 w-1.5 -translate-y-1/2 rounded-r-full bg-rust-600 shadow-[0_0_12px_2px] shadow-rust-600/70"
+          />
+        )}
+        <span
+          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-all duration-200 ${
+            active
+              ? "bg-rust-50 text-rust-700"
+              : "bg-white/[0.06] text-ink-100/70 group-hover:bg-white/[0.12] group-hover:text-white motion-safe:group-hover:scale-110"
+          }`}
+        >
+          {icon}
+        </span>
+        <span className={`flex-1 ${active ? "font-semibold" : "font-medium"}`}>{label}</span>
+        {count > 0 && (
+          <span
+            className={
+              quiet
+                ? `min-w-6 rounded-full px-2 py-0.5 text-center text-xs font-semibold ${active ? "bg-ink-100 text-ink-900" : "bg-white/15 text-white"}`
+                : "min-w-6 rounded-full bg-rust-600 px-2 py-0.5 text-center text-xs font-semibold text-white shadow-[0_0_10px] shadow-rust-600/60"
+            }
+            aria-label={`${count} offen`}
+          >
+            {count}
+          </span>
+        )}
+      </Link>
+    </li>
+  );
+}
+
+function MarkerLinksFromUrl(props: { stats: DashboardStats | null; onNavigate: () => void }) {
+  const pathname = usePathname();
+  const m = useSearchParams().get("m");
+  const current = pathname === MARKER_PAGE && m && m in MARKER_LABELS ? (m as Marker) : null;
+  return <MarkerLinks {...props} current={current} />;
+}
+
+/** Je Markierung ein Eintrag mit der Zahl offener Vorgänge; führt zur Sammelseite `/dashboard/markierungen`. */
+function MarkerLinks({
+  stats,
+  current,
+  onNavigate,
+}: {
+  stats: DashboardStats | null;
+  current: Marker | null;
+  onNavigate: () => void;
+}) {
+  return (
+    <ul className="space-y-1.5">
+      {MARKERS.map((m) => (
+        <NavLink
+          key={m}
+          href={`${MARKER_PAGE}?m=${m}`}
+          label={MARKER_LABELS[m].label}
+          icon={<IconFlag className={`h-5 w-5 ${current === m ? "" : MARKER_COLORS[m]}`} />}
+          active={current === m}
+          count={stats?.marker_counts?.[m] ?? 0}
+          onNavigate={onNavigate}
+          quiet
+        />
+      ))}
+    </ul>
   );
 }

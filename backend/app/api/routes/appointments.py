@@ -8,7 +8,7 @@ from datetime import date
 from fastapi import APIRouter, HTTPException, status
 
 from app.api.deps import CurrentUser, DbSession
-from app.models.enums import AppointmentStatus
+from app.models.enums import AppointmentStatus, Marker
 from app.schemas.appointment import (
     AppointmentCreate,
     AppointmentProposeSlot,
@@ -49,9 +49,15 @@ def _log_mail(db, appt, mail, user) -> None:
 
 
 @router.get("", response_model=list[AppointmentRead])
-def list_appointments(db: DbSession, _: CurrentUser, status: AppointmentStatus | None = None, day: date | None = None):
-    """Alle Terminanfragen, neueste zuerst; optional nach Status und Termintag gefiltert."""
-    return appointment_service.list_appointments(db, status, day)
+def list_appointments(
+    db: DbSession,
+    _: CurrentUser,
+    status: AppointmentStatus | None = None,
+    day: date | None = None,
+    marker: Marker | None = None,
+):
+    """Alle Terminanfragen, neueste zuerst; optional nach Status, Termintag und Markierung gefiltert."""
+    return appointment_service.list_appointments(db, status, day, marker)
 
 
 @router.post("/delete-finished", response_model=BulkDeleteResult)
@@ -79,6 +85,8 @@ def update_appointment(appointment_id: int, data: AppointmentUpdate, db: DbSessi
     """Ändert Kundendaten, Leistung oder Notizen und hält die geänderten Felder im Verlauf fest."""
     appt = appointment_service.update_appointment(db, appointment_id, data)
     changed = data.model_dump(exclude_unset=True)
+    if "marker" in changed:
+        _log(db, appt.id, activity_service.marker_message(changed.pop("marker")), user)
     if changed:
         _log(db, appt.id, f"Angaben bearbeitet: {activity_service.field_list(changed, FIELD_LABELS)}", user)
     return appt

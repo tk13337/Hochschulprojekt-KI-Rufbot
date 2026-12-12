@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session, selectinload
 from app.core.errors import ConflictError, NotFoundError
 from app.core.time import day_bounds, now_local
 from app.models import AppointmentRequest, Conversation
-from app.models.enums import ConversationCategory, ConversationChannel, ConversationStatus
+from app.models.enums import ConversationCategory, ConversationChannel, ConversationStatus, Marker
 from app.schemas.conversation import ConversationCreate, ConversationUpdate
 
 
@@ -34,11 +34,14 @@ def list_conversations(
     status: ConversationStatus | None = None,
     q: str | None = None,
     day: date | None = None,
+    marker: Marker | None = None,
     limit: int = 200,
 ) -> list[Conversation]:
     """Gespräche (neueste zuerst) mit Filtern; schließt vorher verwaiste laufende Gespräche."""
     close_stale_conversations(db)
     stmt = select(Conversation)
+    if marker is not None:
+        stmt = stmt.where(Conversation.marker == marker)
     if category is not None:
         stmt = stmt.where(Conversation.category == category)
     if status is not None:

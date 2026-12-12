@@ -26,6 +26,15 @@ class ConversationStatus(StrEnum):
     ERLEDIGT = "erledigt"
 
 
+class Marker(StrEnum):
+    """Markierung, die Mitarbeiter an Gespräche, Terminanfragen und Rückrufwünsche hängen (US-37)."""
+
+    DRINGEND = "dringend"
+    UNFALL_VERSICHERUNG = "unfall_versicherung"
+    WARTET_AUF_TEILE = "wartet_auf_teile"
+    RUECKFRAGE_KUNDE = "rueckfrage_kunde"
+
+
 class ConversationCategory(StrEnum):
     """Hauptanliegen eines Gesprächs."""
 

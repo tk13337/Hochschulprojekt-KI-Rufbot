@@ -143,7 +143,7 @@ Externe Dienste sind nur über Adapter mit Schnittstelle (`Protocol`) erreichbar
 | `voice/tools.py` | 6 Tools für den Agenten: Definition (JSON-Schema) und Ausführung, Prüfung, dass sie zum Gespräch gehören | `execute_tool(db, conversation_id, name, args)` |
 | `notification_service` | Mailtext erzeugen, über Provider senden, jeden Versuch protokollieren | `notify(...)`, `send_reminders(...)` |
 | `retention_service` | Löschfrist (90 Tage) für abgeschlossene Vorgänge | `purge_expired` |
-| `activity_service` | Verlauf „wer hat was wann“ | `log`, `history`, `remove_for` |
+| `activity_service` | Verlauf „wer hat was wann“ | `log`, `history`, `remove_for`, `marker_message` |
 
 ### 3.2 Frontend
 
@@ -337,6 +337,7 @@ erDiagram
         enum channel "web, telefon, manuell"
         enum status "laufend, offen, erledigt"
         enum category "terminwunsch, rueckrufwunsch, allgemeine_frage, sonstiges"
+        enum marker "dringend, unfall_versicherung, wartet_auf_teile, rueckfrage_kunde (optional)"
         string caller_name
         string caller_phone
         text summary
@@ -356,6 +357,7 @@ erDiagram
         datetime requested_start
         datetime requested_end
         enum status "offen … storniert"
+        enum marker "optional, wie CONVERSATION"
         text staff_note
         text change_request
     }
@@ -376,6 +378,7 @@ erDiagram
         text reason
         string preferred_time
         enum status "offen, in_bearbeitung, erledigt"
+        enum marker "optional, wie CONVERSATION"
     }
     NOTIFICATION {
         int id PK

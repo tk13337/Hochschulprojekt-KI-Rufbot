@@ -4,7 +4,7 @@ from datetime import datetime
 
 from pydantic import AliasPath, BaseModel, Field
 
-from app.models.enums import CallbackStatus
+from app.models.enums import CallbackStatus, Marker
 from app.schemas.common import Name, ORMModel, PhoneNumber
 
 
@@ -27,6 +27,7 @@ class CallbackUpdate(BaseModel):
     preferred_time: str | None = Field(default=None, max_length=200)
     staff_note: str | None = Field(default=None, max_length=2000)
     status: CallbackStatus | None = None
+    marker: Marker | None = None  # null entfernt die Markierung
 
 
 class CallbackRead(ORMModel):
@@ -41,5 +42,6 @@ class CallbackRead(ORMModel):
     preferred_time: str | None
     staff_note: str | None
     status: CallbackStatus
+    marker: Marker | None = None
     created_at: datetime
     updated_at: datetime

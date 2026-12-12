@@ -7,6 +7,7 @@ from pydantic import AliasPath, BaseModel, Field, model_validator
 from app.models.enums import (
     AppointmentStatus,
     CalendarEventStatus,
+    Marker,
     NotificationChannel,
     NotificationEvent,
     NotificationStatus,
@@ -37,6 +38,7 @@ class AppointmentUpdate(BaseModel):
     preferred_period: str | None = Field(default=None, max_length=300)
     notes: str | None = Field(default=None, max_length=2000)
     staff_note: str | None = Field(default=None, max_length=2000)
+    marker: Marker | None = None  # null entfernt die Markierung (US-37)
     change_request: None = None  # nur zum Zurücksetzen („Wunsch erledigt“), Kunden setzen ihn über die Statusseite
 
 
@@ -117,6 +119,7 @@ class AppointmentRead(ORMModel):
     change_request: str | None
     change_requested_at: datetime | None
     status: AppointmentStatus
+    marker: Marker | None = None
     calendar_event: CalendarEventBrief | None
     notifications: list[NotificationRead] = []
     created_at: datetime

@@ -4,7 +4,7 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { APPOINTMENT_STATUS, APPOINTMENT_TRANSITIONS } from "@/lib/labels";
+import { APPOINTMENT_STATUS, APPOINTMENT_TRANSITIONS, MARKER_LABELS } from "@/lib/labels";
 
 describe("Terminstatus", () => {
   it("FE-UT-LBL-01: erlaubte Statuswechsel sind identisch mit backend/app/services/appointment_service.py", () => {
@@ -34,5 +34,20 @@ describe("Terminstatus", () => {
       "Erledigt",
       "Vom Kunden abgesagt",
     ]);
+  });
+});
+
+describe("Markierungen", () => {
+  it("FE-UT-LBL-04: Werte und Bezeichnungen stimmen mit dem Backend überein (enums.py, labels.py)", () => {
+    const read = (file: string) => readFileSync(path.resolve(__dirname, `../../../backend/app/${file}`), "utf-8");
+    const enumBlock = read("models/enums.py").split("class Marker(StrEnum):")[1].split("\nclass ")[0];
+    const values = Object.fromEntries([...enumBlock.matchAll(/(\w+) = "(\w+)"/g)].map((m) => [m[1], m[2]]));
+    const labelBlock = read("services/labels.py").split("MARKER = {")[1].split("}")[0];
+    const backend = Object.fromEntries(
+      [...labelBlock.matchAll(/Marker\.(\w+): "([^"]+)"/g)].map((m) => [values[m[1]], m[2]]),
+    );
+    const frontend = Object.fromEntries(Object.entries(MARKER_LABELS).map(([k, v]) => [k, v.label]));
+    expect(frontend).toEqual(backend);
+    expect(Object.keys(frontend)).toEqual(Object.values(values)); // gleiche Reihenfolge wie im Backend
   });
 });

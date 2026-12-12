@@ -31,13 +31,13 @@
 | Ebene | Was wird geprüft | Werkzeug | Ort | Anzahl |
 |---|---|---|---|---|
 | **Unit** (Backend) | Einzelne Regeln ohne Server: Statusautomat, Kalender-Überschneidung, Telefonnummern, Wissenssuche, Routineleistungen, Konfiguration | pytest | `backend/tests/unit/` | 97 |
-| **Unit** (Frontend) | Hilfsfunktionen: API-Fehlermeldungen, Formatierung, Status-Labels, Leistungskatalog, Sprach-Fehlertexte | Vitest | `frontend/tests/unit/` | 29 |
-| **Komponente** (Backend) | REST-API mit echter (Test-)Datenbank: Endpunkte, Rechte, Validierung, Datenbankzustand | pytest + FastAPI TestClient + SQLite im Speicher | `backend/tests/component/` | 128 |
-| **Komponente** (Frontend) | React-Komponenten im simulierten Browser: Dialoge, Statusseite, Sprachwidget, Webseite, Dunkelmodus, Kundenübersicht, KI-Qualität | Vitest + Testing Library + jsdom | `frontend/tests/component/` | 37 |
+| **Unit** (Frontend) | Hilfsfunktionen: API-Fehlermeldungen, Formatierung, Status-Labels, Leistungskatalog, Sprach-Fehlertexte | Vitest | `frontend/tests/unit/` | 30 |
+| **Komponente** (Backend) | REST-API mit echter (Test-)Datenbank: Endpunkte, Rechte, Validierung, Datenbankzustand | pytest + FastAPI TestClient + SQLite im Speicher | `backend/tests/component/` | 132 |
+| **Komponente** (Frontend) | React-Komponenten im simulierten Browser: Dialoge, Statusseite, Sprachwidget, Webseite, Dunkelmodus, Kundenübersicht, KI-Qualität, Markierungen | Vitest + Testing Library + jsdom | `frontend/tests/component/` | 40 |
 | **Akzeptanz** (Gesprächsszenarien) | Komplette Gesprächsabläufe mit den Bot-Tools, wie sie die Sprach-KI aufruft | pytest | `backend/tests/acceptance/` | 29 |
 | **End-to-End / Akzeptanz** (Browser) | Ganze Abläufe aus Nutzersicht im echten Browser: Webseite, Dashboard, Statusseite | Playwright + Microsoft Edge | `frontend/e2e/` | 16 |
 | **Manuell** | Echte Sprachgespräche, echter E-Mail-Versand | Protokoll | `MANUAL_TEST_LOG.md` | 5 |
-| | | | **Automatisiert gesamt** | **336** |
+| | | | **Automatisiert gesamt** | **344** |
 
 Parametrisierte Tests (z. B. alle 30 Kombinationen des Statusautomaten in UT-APPT-02) zählen pytest einzeln.
 
@@ -235,6 +235,10 @@ Der Code jedes Tests steht in der genannten Datei; die ID steht im Testnamen ode
 | ACT-03 | Kunde sagt über die Statusseite ab | Eintrag von „Kunde“ mit Grund |
 | ACT-04 | Vorgang löschen; Eintrag älter als Frist | Verlauf gelöscht |
 | ACT-05 | Ohne Login; unbekannte Art | 401; 422 |
+| CT-MARK-01 | Markierung an Termin, Rückruf und Gespräch setzen, danach filtern, wieder entfernen | Filter liefert genau den markierten Vorgang; `null` entfernt die Markierung |
+| CT-MARK-02 | Unbekannte Markierung „chef“ beim Setzen und im Filter | 422 |
+| CT-MARK-03 | Zwei offene Vorgänge „Dringend“, danach einer erledigt und einer abgelehnt | Seitenleiste zählt 2, danach 0 |
+| CT-MARK-04 | Markierung setzen und entfernen | Verlauf „Markierung gesetzt: Wartet auf Teile“ und „Markierung entfernt“ mit Namen, kein „Angaben bearbeitet“ |
 
 ### 2.4 Unit-Tests Backend (`backend/tests/unit/`)
 
@@ -259,6 +263,7 @@ Der Code jedes Tests steht in der genannten Datei; die ID steht im Testnamen ode
 | FE-UT-API-01..07 | Fehlerantworten, leere Parameter, 401, Gesprächs-Token | Deutsche Fehlermeldungen; Abmeldung bei 401; richtiges Token |
 | FE-UT-FMT-01..05 | Zeiten, leere Werte, Zeitfenster | Keine UTC-Verschiebung; „–“ für leer; deutsches Format |
 | FE-UT-LBL-01..03 | Statusübergänge im Frontend | Identisch mit dem Backend; jedes Label deutsch |
+| FE-UT-LBL-04 | Markierungen im Frontend | Werte, Bezeichnungen und Reihenfolge identisch mit `enums.py` und `labels.py` |
 | FE-UT-SVC-01..06 | Leistungskatalog aus der Wissensbasis | Beschreibung, Preis, Details gebündelt; eindeutige Adressen |
 | FE-UT-VOICE-01..04 | Trennungsgründe der Sprach-KI | Normales Ende ohne Meldung; Code 3000 verständlich erklärt (DEF-013) |
 | FE-UT-LIVE-01..04 | Live-Hinweise unten rechts | Beim ersten Laden kein Hinweis; neuer Vorgang genau einmal; nach Löschen nachrutschender alter Vorgang wird nicht gemeldet (DEF-024) |
@@ -269,6 +274,7 @@ Der Code jedes Tests steht in der genannten Datei; die ID steht im Testnamen ode
 | FE-CT-WEB-01..11 | Webseite, Navigation, Leistungsseiten, Anruf-Widget | Inhalte aus Firmendaten und Wissensbasis; Widget öffnet/schließt; ohne KI kundengerechter Hinweis |
 | FE-CT-CUST-01..02 | Kundenübersicht (US-32) | Kennzahlen, Kundennummer, „1 offen“, Link zur Kundenhistorie; Filterkachel und Suche gehen als `filter`/`q` an die API, Kachel ist `aria-pressed` |
 | FE-CT-QA-01..03 | Qualitätsprüfung und Seite „KI-Qualität“ (US-33) | Urteil und jedes Ergebnis als Text; manuell „nicht bewertet“; Quote, beschrifteter Balken je Prüfpunkt, Wissenslücke, Links zu den Gesprächen |
+| FE-CT-MARK-01..03 | Markierungen (US-37): Etikett, Auswahl, Filter | Deutsche Bezeichnung, ohne Markierung kein Etikett; „Keine Markierung“ liefert `null`; Filter mit „Alle“ und vier Markierungen |
 | FE-CT-THEME-01..03 | Umschalter Hell/Dunkel; gespeicherte Wahl beim Laden; Umschalter in der Kopfzeile der Webseite | `data-theme` wechselt, Wahl im Browser gespeichert, `aria-pressed` stimmt; Start-Skript setzt die gespeicherte Wahl vor React; Webseite bietet den Umschalter an (US-31) |
 
 ---
@@ -281,8 +287,8 @@ Letzter CI-Lauf auf GitHub Actions: Nr. 48610733218 (Commit `1680576`), alle dre
 
 | Ebene | Bestanden | Fehlgeschlagen | Wo ausgeführt |
 |---|---|---|---|
-| Backend: Unit + Komponente + Akzeptanz | 254 | 0 | lokal 12.12.2026 (Windows 11, Python 3.15), nach Zahnriemen und Motorabfrage (AT-24..26); davor 251 nach den Ratgeberfragen (AT-18..23, UT-KB-25); davor 244 nach den Ölmengen (AT-17, UT-KB-22..24); davor 239 lokal 10.12.2026 nach Antwortzeittest und Überarbeitung der Code-Standards; GitHub Actions 10.12.2026, Lauf 48610733218 mit damals 238 Tests (Ubuntu, Python 3.13) |
-| Frontend: Unit + Komponente | 66 | 0 | lokal 12.12.2026, nach Behebung von DEF-024; davor 62 in GitHub Actions 10.12.2026, Lauf 48610733218 (Node 22) |
+| Backend: Unit + Komponente + Akzeptanz | 258 | 0 | lokal 12.12.2026 (Windows 11, Python 3.15), nach den Markierungen (CT-MARK-01..04); davor 254 nach Zahnriemen und Motorabfrage (AT-24..26); davor 251 nach den Ratgeberfragen (AT-18..23, UT-KB-25); davor 244 nach den Ölmengen (AT-17, UT-KB-22..24); davor 239 lokal 10.12.2026 nach Antwortzeittest und Überarbeitung der Code-Standards; GitHub Actions 10.12.2026, Lauf 48610733218 mit damals 238 Tests (Ubuntu, Python 3.13) |
+| Frontend: Unit + Komponente | 70 | 0 | lokal 12.12.2026, nach den Markierungen (FE-CT-MARK-01..03, FE-UT-LBL-04); davor 66 nach Behebung von DEF-024; davor 62 in GitHub Actions 10.12.2026, Lauf 48610733218 (Node 22) |
 | End-to-End (Browser) | 16 | 0 | lokal 12.12.2026 (Edge), nach neuem Design und Auswahl per Haken (E2E-16); davor 15 in GitHub Actions 10.12.2026, Lauf 48610733218 (Edge) |
 | Lint/Format/Typen | ruff, ESLint, Prettier, TypeScript ohne Befund | – | lokal und GitHub Actions 10.12.2026 |
 
@@ -307,6 +313,7 @@ Einspielen der Testdaten), `app/database/session.py` (81 %, Pfade nur für den O
 | 12.12.2026 (Ölmengen, US-34) | 244 | 66 | 16 | CI-Lauf 49026302640 |
 | 12.12.2026 (Ratgeberfragen, US-35) | 251 | 66 | 16 | lokale Läufe oben |
 | 12.12.2026 (Zahnriemen, US-36) | 254 | 66 | 16 | lokale Läufe oben |
+| 12.12.2026 (Markierungen, US-37) | 258 | 70 | 16 | lokale Läufe oben |
 
 ### Gefundene Fehler
 
