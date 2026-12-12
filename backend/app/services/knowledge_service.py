@@ -9,9 +9,11 @@ entfernt) und über Wortübereinstimmungen gewichtet bewertet:
 * Inhalt:       1 Punkt je Treffer
 
 Teilwort-Treffer (z. B. "reifen" in "reifenwechsel") zählen zu 70 %.
-Modellbezogene Einträge („Ölmenge …“, „Reifengrößen …“) gibt es für viele Modelle. Von ihnen kommt je
-Gruppe nur der beste Treffer (bei Gleichstand alle gleich guten) in das Ergebnis, damit der „1er“ nicht
-den Preis des Ölwechsels verdrängt, wenn nach dem „3er“ gefragt wird.
+Modell- und markenbezogene Einträge („Ölmenge …“, „Reifengrößen …“, „Wartungsintervall …“, „Zahnriemen …“) gibt es
+viele. Von ihnen kommt nur der beste in das Ergebnis, damit bei „3er BMW Ölwechsel“ weder der 1er noch
+die Reifengrößen des 3er den Preis des Ölwechsels verdrängen. Teilen sich mehrere Einträge einer Gruppe den
+besten Wert, nennt die Frage kein bestimmtes Modell; dann entfällt die Gruppe, und allgemeine Einträge
+(z. B. „Inspektion: Wann ist sie fällig?“) kommen nach vorn.
 Gibt es keinen Treffer, wird eine leere Liste geliefert – der Sprachagent
 muss dann offen sagen, dass er die Information nicht hat.
 """
@@ -46,7 +48,7 @@ STOPWORDS = frozenset(
 TITLE_WEIGHT, KEYWORD_WEIGHT, CONTENT_WEIGHT = 3.0, 2.0, 1.0
 PARTIAL_FACTOR = 0.7
 MIN_PARTIAL_LEN = 4
-MODEL_GROUPS = ("Ölmenge ", "Reifengrößen ")
+MODEL_GROUPS = ("Ölmenge ", "Reifengrößen ", "Wartungsintervall ", "Zahnriemen ")
 
 
 def normalize(text: str) -> str:
@@ -99,14 +101,28 @@ def search(db: Session, query: str, limit: int = 3, min_score: float = 1.0) -> l
     return _best_per_model_group(hits)[:limit]
 
 
+def _group(entry: KnowledgeBaseEntry) -> str | None:
+    return next((g for g in MODEL_GROUPS if entry.title.startswith(g)), None)
+
+
 def _best_per_model_group(hits: list[tuple[KnowledgeBaseEntry, float]]) -> list[tuple[KnowledgeBaseEntry, float]]:
-    """Entfernt schwächere Einträge derselben Modellgruppe (Liste ist absteigend sortiert)."""
-    best: dict[str, float] = {}
-    kept = []
+    """Behält nur den besten Modell-Eintrag, und nur wenn er in seiner Gruppe eindeutig vorn liegt.
+
+    Die Liste ist absteigend sortiert.
+    """
+    best: dict[str, list[float]] = {}
     for entry, score in hits:
-        group = next((g for g in MODEL_GROUPS if entry.title.startswith(g)), None)
-        if group is not None and score < best.setdefault(group, score):
-            continue
+        group = _group(entry)
+        if group is not None:
+            best.setdefault(group, []).append(score)
+    unique_best = {g: scores[0] for g, scores in best.items() if len(scores) == 1 or scores[0] > scores[1]}
+    kept, model_entry_taken = [], False
+    for entry, score in hits:
+        group = _group(entry)
+        if group is not None:
+            if group not in unique_best or model_entry_taken:
+                continue
+            model_entry_taken = True
         kept.append((entry, score))
     return kept
 

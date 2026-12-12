@@ -42,8 +42,10 @@ from app.models.enums import (
     UserRole,
 )
 from app.schemas.common import _normalize_email
+from app.seed_knowledge_advice import KNOWLEDGE_ADVICE
 from app.seed_knowledge_details import KNOWLEDGE_DETAILS
 from app.seed_knowledge_oil import KNOWLEDGE_OIL
+from app.seed_knowledge_timing import KNOWLEDGE_TIMING
 from app.seed_knowledge_tires import KNOWLEDGE_TIRES
 
 LOCAL_PASSWORD_FILE = BACKEND_DIR / ".local_admin_password.txt"
@@ -215,7 +217,9 @@ def seed_knowledge(db: Session) -> int:
     """
     existing = set(db.scalars(select(KnowledgeBaseEntry.title)))
     added = 0
-    for category, title, content, keywords in KNOWLEDGE + KNOWLEDGE_DETAILS + KNOWLEDGE_TIRES + KNOWLEDGE_OIL:
+    for category, title, content, keywords in (
+        KNOWLEDGE + KNOWLEDGE_DETAILS + KNOWLEDGE_TIRES + KNOWLEDGE_OIL + KNOWLEDGE_ADVICE + KNOWLEDGE_TIMING
+    ):
         if title not in existing:
             db.add(KnowledgeBaseEntry(category=category, title=title, content=content, keywords=keywords))
             existing.add(title)

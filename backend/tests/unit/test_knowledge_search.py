@@ -121,3 +121,10 @@ def test_letter_classes_are_told_apart() -> None:
 def test_mercedes_class_question_finds_the_right_class(db) -> None:
     """UT-KB-24"""
     assert search(db, "Ich habe eine C-Klasse, wie viel Öl?")[0][0].title == "Ölmenge Mercedes C-Klasse"
+
+
+def test_model_group_without_clear_winner_is_left_out(db) -> None:
+    """UT-KB-25: Nennt die Frage kein bestimmtes Modell, kommt kein beliebiger Modell-Eintrag nach vorn."""
+    titles = [e.title for e, _ in search(db, "Welche Reifengröße hat mein Auto?")]
+    assert titles[0] == "Welche Reifengröße hat mein Auto?"
+    assert not any(t.startswith("Reifengrößen ") for t in titles)

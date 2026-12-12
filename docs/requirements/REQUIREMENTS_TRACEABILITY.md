@@ -37,6 +37,8 @@ Herkunft „Idee“/„Team“ = Produktidee des Teams; `DEF-…` = aus einem ge
 | US-26 Direktbuchung Routineleistungen | Team 10.12. | Terminanfragen, Einstellungen, Tool | `be/services/routine_services.py`, `appointment_service.py` (`auto_confirm_routine`, `rebook_routine`), `be/voice/tools.py`, `be/models/company.py` (`auto_confirm_services`) | `fe/app/dashboard/einstellungen/page.tsx` | AT-11..14, AT-16, UT-RTN-01..04, CT-SET-06, E2E-13 |
 | US-27 Reifengrößen | Team 10.12. | Wissensbasis | `be/seed_knowledge_tires.py`, `knowledge_service.py` | Webseite (FAQ) | AT-15, AT-15b, CT-PUB-02 |
 | US-34 Ölmengen | Team 12.12. | Wissensbasis | `be/seed_knowledge_oil.py`, `knowledge_service.py` (beste Modellgruppe, „C-Klasse“) | Webseite (FAQ) | AT-17, AT-17b, UT-KB-22..24, CT-PUB-02 |
+| US-35 Ratgeberfragen | Team 12.12. | Wissensbasis | `be/seed_knowledge_advice.py`, `knowledge_service.py` (nur ein Modell-Eintrag, keiner bei Gleichstand) | Webseite (FAQ, Leistungsseiten HU, Reifen, Unfall, Inspektion) | AT-18..23, UT-KB-25, CT-PUB-02 |
+| US-36 Zahnriemen und Motorabfrage | Team 12.12. | Wissensbasis, Leitfaden des Bots | `be/seed_knowledge_timing.py`, `knowledge_service.py` (Gruppe „Zahnriemen …“), `voice-agent/prompts/rufbot_system_prompt.md` | Webseite (FAQ) | AT-24..26, CT-PUB-02 |
 | US-28 Tagesfilter | Team 10.12. | Listen | `appointment_service.list_appointments`, `callback_service.list_callbacks`, `conversation_service.list_conversations` (`day`), `be/core/time.py` (`day_bounds`) | `components/lists/DayFilter.tsx`, Seiten `termine`, `rueckrufe`, `gespraeche` | CT-DAY-01, E2E-14 |
 | US-29 Erledigte löschen | Team 10.12. | Listen | `delete_finished` in den drei Services, Routen `…/delete-finished` | `components/lists/DeleteButtons.tsx`, `app/dashboard/termine/page.tsx` | CT-DEL-01/02, E2E-14, E2E-16 |
 | US-30 Erledigt abhaken | Team 10.12. | Kalender, Tagesplan, Zustandsautomat | `be/schemas/calendar.py` (`appointment_status`), `appointment_service.change_status` | `components/calendar/CalendarView.tsx`, `fe/app/dashboard/tagesplan/page.tsx` | CT-CAL-03, E2E-15 |
@@ -53,14 +55,14 @@ Herkunft „Idee“/„Team“ = Produktidee des Teams; `DEF-…` = aus einem ge
 | NFR-08 Wartbarkeit | SH-5/6 | – | ruff-Konfiguration `backend/pyproject.toml` | ESLint, Prettier | CI-Workflow |
 | NFR-09 Austauschbarkeit | SH-6 | Provider | `get_voice_provider`, `get_email_provider` | – | CT-VOICE-01, CT-NOTIF-07 |
 
-**Abdeckung:** Alle 34 User Stories und alle 10 NFR sind durch mindestens einen automatisierten Test
+**Abdeckung:** Alle 36 User Stories und alle 10 NFR sind durch mindestens einen automatisierten Test
 abgesichert. NFR-10 (Antwortzeit) misst PERF-01.
 
 ## 2. Vorgaben des Professors → Nachweis
 
 | PR | Kurz | Nachweis im Repository | Stand |
 |---|---|---|---|
-| PR-01..04 | Anforderungen, Detail, Rationale, mehrere Formen | [PRODUCT_REQUIREMENTS.md](PRODUCT_REQUIREMENTS.md): 34 User Stories, 10 NFR, Use-Case-Diagramm, Use-Case-Beschreibungen, Gesprächsszenarien, Zustandsdiagramm | erfüllt |
+| PR-01..04 | Anforderungen, Detail, Rationale, mehrere Formen | [PRODUCT_REQUIREMENTS.md](PRODUCT_REQUIREMENTS.md): 36 User Stories, 10 NFR, Use-Case-Diagramm, Use-Case-Beschreibungen, Gesprächsszenarien, Zustandsdiagramm | erfüllt |
 | PR-05 | Kundenfeedback | `docs/feedback/FEEDBACK_LOG.md` (Vorlage) | **Team** |
 | PR-06, PR-11 | Traceability | dieses Dokument | erfüllt (Herkunft je Anforderung angegeben) |
 | PR-07..10 | Architektur, Entwurf, Begründung, Prinzipien | [ARCHITECTURE.md](../architecture/ARCHITECTURE.md), [DECISIONS.md](../architecture/DECISIONS.md) | erfüllt |
