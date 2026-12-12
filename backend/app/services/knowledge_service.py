@@ -9,6 +9,9 @@ entfernt) und über Wortübereinstimmungen gewichtet bewertet:
 * Inhalt:       1 Punkt je Treffer
 
 Teilwort-Treffer (z. B. "reifen" in "reifenwechsel") zählen zu 70 %.
+Modellbezogene Einträge („Ölmenge …“, „Reifengrößen …“) gibt es für viele Modelle. Von ihnen kommt je
+Gruppe nur der beste Treffer (bei Gleichstand alle gleich guten) in das Ergebnis, damit der „1er“ nicht
+den Preis des Ölwechsels verdrängt, wenn nach dem „3er“ gefragt wird.
 Gibt es keinen Treffer, wird eine leere Liste geliefert – der Sprachagent
 muss dann offen sagen, dass er die Information nicht hat.
 """
@@ -43,6 +46,7 @@ STOPWORDS = frozenset(
 TITLE_WEIGHT, KEYWORD_WEIGHT, CONTENT_WEIGHT = 3.0, 2.0, 1.0
 PARTIAL_FACTOR = 0.7
 MIN_PARTIAL_LEN = 4
+MODEL_GROUPS = ("Ölmenge ", "Reifengrößen ")
 
 
 def normalize(text: str) -> str:
@@ -51,8 +55,13 @@ def normalize(text: str) -> str:
 
 
 def tokenize(text: str) -> list[str]:
-    """Normalisierte Wörter ohne Stoppwörter und ohne 1-Zeichen-Wörter."""
-    return [t for t in re.findall(r"[a-z0-9]+", normalize(text)) if len(t) > 1 and t not in STOPWORDS]
+    """Normalisierte Wörter ohne Stoppwörter und ohne 1-Zeichen-Wörter.
+
+    „C-Klasse“ und „C Klasse“ werden zu „cklasse“, sonst bliebe nur „klasse“ übrig und A-, C- und
+    E-Klasse wären nicht zu unterscheiden.
+    """
+    text = re.sub(r"\b([a-z])[- ]klasse", r"\1klasse", normalize(text))
+    return [t for t in re.findall(r"[a-z0-9]+", text) if len(t) > 1 and t not in STOPWORDS]
 
 
 def _match_strength(query_token: str, field_tokens: set[str]) -> float:
@@ -87,7 +96,19 @@ def search(db: Session, query: str, limit: int = 3, min_score: float = 1.0) -> l
     scored = [(e, score_entry(tokens, e)) for e in entries]
     hits = [(e, round(s, 2)) for e, s in scored if s >= min_score]
     hits.sort(key=lambda h: (-h[1], h[0].id))
-    return hits[:limit]
+    return _best_per_model_group(hits)[:limit]
+
+
+def _best_per_model_group(hits: list[tuple[KnowledgeBaseEntry, float]]) -> list[tuple[KnowledgeBaseEntry, float]]:
+    """Entfernt schwächere Einträge derselben Modellgruppe (Liste ist absteigend sortiert)."""
+    best: dict[str, float] = {}
+    kept = []
+    for entry, score in hits:
+        group = next((g for g in MODEL_GROUPS if entry.title.startswith(g)), None)
+        if group is not None and score < best.setdefault(group, score):
+            continue
+        kept.append((entry, score))
+    return kept
 
 
 # --- CRUD -------------------------------------------------------------------

@@ -30,14 +30,14 @@
 
 | Ebene | Was wird geprüft | Werkzeug | Ort | Anzahl |
 |---|---|---|---|---|
-| **Unit** (Backend) | Einzelne Regeln ohne Server: Statusautomat, Kalender-Überschneidung, Telefonnummern, Wissenssuche, Routineleistungen, Konfiguration | pytest | `backend/tests/unit/` | 93 |
+| **Unit** (Backend) | Einzelne Regeln ohne Server: Statusautomat, Kalender-Überschneidung, Telefonnummern, Wissenssuche, Routineleistungen, Konfiguration | pytest | `backend/tests/unit/` | 96 |
 | **Unit** (Frontend) | Hilfsfunktionen: API-Fehlermeldungen, Formatierung, Status-Labels, Leistungskatalog, Sprach-Fehlertexte | Vitest | `frontend/tests/unit/` | 29 |
 | **Komponente** (Backend) | REST-API mit echter (Test-)Datenbank: Endpunkte, Rechte, Validierung, Datenbankzustand | pytest + FastAPI TestClient + SQLite im Speicher | `backend/tests/component/` | 128 |
 | **Komponente** (Frontend) | React-Komponenten im simulierten Browser: Dialoge, Statusseite, Sprachwidget, Webseite, Dunkelmodus, Kundenübersicht, KI-Qualität | Vitest + Testing Library + jsdom | `frontend/tests/component/` | 37 |
-| **Akzeptanz** (Gesprächsszenarien) | Komplette Gesprächsabläufe mit den Bot-Tools, wie sie die Sprach-KI aufruft | pytest | `backend/tests/acceptance/` | 18 |
+| **Akzeptanz** (Gesprächsszenarien) | Komplette Gesprächsabläufe mit den Bot-Tools, wie sie die Sprach-KI aufruft | pytest | `backend/tests/acceptance/` | 20 |
 | **End-to-End / Akzeptanz** (Browser) | Ganze Abläufe aus Nutzersicht im echten Browser: Webseite, Dashboard, Statusseite | Playwright + Microsoft Edge | `frontend/e2e/` | 16 |
 | **Manuell** | Echte Sprachgespräche, echter E-Mail-Versand | Protokoll | `MANUAL_TEST_LOG.md` | 5 |
-| | | | **Automatisiert gesamt** | **321** |
+| | | | **Automatisiert gesamt** | **326** |
 
 Parametrisierte Tests (z. B. alle 30 Kombinationen des Statusautomaten in UT-APPT-02) zählen pytest einzeln.
 
@@ -85,6 +85,8 @@ Der Code jedes Tests steht in der genannten Datei; die ID steht im Testnamen ode
 | AT-15 | „Ich habe einen Golf, welche Reifengröße brauche ich?“ (`test_tire_sizes.py`) | Eintrag „Reifengrößen VW Golf“ zuerst, mit Hinweis auf Fahrzeugschein |
 | AT-15b | „Was kostet ein Reifenwechsel?“ / „Wie lange dauert …?“ | Preis- bzw. Ablaufeintrag weiterhin zuerst |
 | AT-16 | Bot meldet „erledigt“ nach reiner Direktbuchung; danach zusätzliche Anfrage | Erst **erledigt**, mit offener Anfrage **offen** |
+| AT-17 | „Ich habe einen 3er BMW und will einen Ölwechsel machen. Wie viel Liter Öl braucht mein Motor?“ (`test_oil_quantities.py`) | Eintrag „Ölmenge BMW 3er“ zuerst, kein weiteres Modell; Richtwert-Hinweis und Preis enthalten |
+| AT-17b | „Was kostet ein Ölwechsel?“ / „3er BMW Ölwechsel“ | Preis zuerst bzw. Ölmenge 3er zuerst und Preis unter den Treffern |
 | PERF-01 | Komplettes Gespräch mit allen 6 Tools, Zeit je HTTP-Aufruf gemessen (`test_response_time.py`, NFR-10) | Jeder Aufruf unter 1 s (gemessen am 10.12.2026: höchstens 29 ms) |
 
 ### 2.2 End-to-End-Tests im Browser (`frontend/e2e/customer-journey.spec.ts`)
@@ -232,6 +234,7 @@ Der Code jedes Tests steht in der genannten Datei; die ID steht im Testnamen ode
 | UT-APPT-01 / -02 | Alle Statuspaare (parametrisiert, 30 Fälle) | Nur erlaubte Übergänge laut Zustandsautomat, z. B. kein offen → bestätigt |
 | UT-CAL-01..07 | Aneinandergrenzende Termine, Öffnungszeiten, Sonntag, belegte und vergangene Fenster | Keine Überschneidung bei Berührung; 10 Fenster Mo–Fr ab 7:30; keine Fenster sonntags; Konflikt wirft Fehler; deutsches Format |
 | UT-PHONE | Gültige und ungültige Nummern (parametrisiert) | Einheitlich `+49…`; zu kurze/ungültige abgelehnt |
+| UT-KB-22..24 | „Golf 7 2.0 TDI, wie viel Öl?“; „C-Klasse“ / „C Klasse“ | Nur der passende Ölmengen-Eintrag, kein zweites Modell; C-Klasse von A- und E-Klasse unterschieden |
 | UT-KB-01..20 | Umlaute, Füllwörter, Detail- und Preisfragen, inaktive Einträge | Bester Eintrag vorn; unbekanntes Thema ohne Treffer; inaktive ignoriert |
 | UT-DEPLOY-01..07 | Datenbank-URL, SQLite auf Vercel, Pool, IP hinter Proxy | psycopg-Treiber; SQLite verweigert; kein eigener Pool; erste IP aus `X-Forwarded-For` |
 | UT-ISO-01 | Lokale `.env` mit echten Schlüsseln | Tests sehen keine Schlüssel (DEF-015) |
@@ -268,7 +271,7 @@ Letzter CI-Lauf auf GitHub Actions: Nr. 48610733218 (Commit `1680576`), alle dre
 
 | Ebene | Bestanden | Fehlgeschlagen | Wo ausgeführt |
 |---|---|---|---|
-| Backend: Unit + Komponente + Akzeptanz | 239 | 0 | lokal 10.12.2026 (Windows 11, Python 3.15), nach Antwortzeittest und Überarbeitung der Code-Standards; GitHub Actions 10.12.2026, Lauf 48610733218 mit damals 238 Tests (Ubuntu, Python 3.13) |
+| Backend: Unit + Komponente + Akzeptanz | 244 | 0 | lokal 12.12.2026 (Windows 11, Python 3.15), nach Ergänzung der Ölmengen (AT-17, UT-KB-22..24); davor 239 lokal 10.12.2026 nach Antwortzeittest und Überarbeitung der Code-Standards; GitHub Actions 10.12.2026, Lauf 48610733218 mit damals 238 Tests (Ubuntu, Python 3.13) |
 | Frontend: Unit + Komponente | 66 | 0 | lokal 12.12.2026, nach Behebung von DEF-024; davor 62 in GitHub Actions 10.12.2026, Lauf 48610733218 (Node 22) |
 | End-to-End (Browser) | 16 | 0 | lokal 12.12.2026 (Edge), nach neuem Design und Auswahl per Haken (E2E-16); davor 15 in GitHub Actions 10.12.2026, Lauf 48610733218 (Edge) |
 | Lint/Format/Typen | ruff, ESLint, Prettier, TypeScript ohne Befund | – | lokal und GitHub Actions 10.12.2026 |
@@ -290,7 +293,8 @@ Einspielen der Testdaten), `app/database/session.py` (81 %, Pfade nur für den O
 | 10.12.2026 (KI-Qualitätsprüfung) | 238 | 62 | 15 | CI-Lauf 48610733218 |
 | 10.12.2026 (Antwortzeittest NFR-10) | 239 | 62 | 15 | lokale Läufe oben |
 | 12.12.2026 (Werkstatt-Design, Auswahl per Haken) | 239 | 62 | 16 | lokale Läufe |
-| 12.12.2026 (Live-Hinweise, DEF-024) | 239 | 66 | 16 | lokale Läufe oben |
+| 12.12.2026 (Live-Hinweise, DEF-024) | 239 | 66 | 16 | lokale Läufe |
+| 12.12.2026 (Ölmengen, US-34) | 244 | 66 | 16 | lokale Läufe oben |
 
 ### Gefundene Fehler
 

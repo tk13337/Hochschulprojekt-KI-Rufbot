@@ -103,3 +103,21 @@ def test_ambiguous_question_returns_both_meanings(db, question: str, expected_ti
     das Sprachmodell wählt anhand des ganzen Satzes."""
     titles = [e.title for e, _ in search(db, question)]
     assert expected_title in titles, titles
+
+
+def test_model_entries_keep_only_best_of_each_group(db) -> None:
+    """UT-KB-22: Von vielen Modell-Einträgen derselben Art kommt nur der passende in das Ergebnis."""
+    titles = [e.title for e, _ in search(db, "Wie viel Öl braucht ein Golf 7 2.0 TDI?")]
+    assert titles[0] == "Ölmenge VW Golf"
+    assert sum(t.startswith("Ölmenge") for t in titles) == 1
+
+
+def test_letter_classes_are_told_apart() -> None:
+    """UT-KB-23: „C-Klasse“ und „C Klasse“ bleiben unterscheidbar von A- und E-Klasse."""
+    assert "cklasse" in tokenize("Meine C-Klasse")
+    assert "cklasse" in tokenize("C Klasse") and "aklasse" in tokenize("Mercedes A-Klasse")
+
+
+def test_mercedes_class_question_finds_the_right_class(db) -> None:
+    """UT-KB-24"""
+    assert search(db, "Ich habe eine C-Klasse, wie viel Öl?")[0][0].title == "Ölmenge Mercedes C-Klasse"
