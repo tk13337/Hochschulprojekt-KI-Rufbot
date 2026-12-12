@@ -37,7 +37,7 @@ Herkunft „Idee“/„Team“ = Produktidee des Teams; `DEF-…` = aus einem ge
 | US-26 Direktbuchung Routineleistungen | Team 10.12. | Terminanfragen, Einstellungen, Tool | `be/services/routine_services.py`, `appointment_service.py` (`auto_confirm_routine`, `rebook_routine`), `be/voice/tools.py`, `be/models/company.py` (`auto_confirm_services`) | `fe/app/dashboard/einstellungen/page.tsx` | AT-11..14, AT-16, UT-RTN-01..04, CT-SET-06, E2E-13 |
 | US-27 Reifengrößen | Team 10.12. | Wissensbasis | `be/seed_knowledge_tires.py`, `knowledge_service.py` | Webseite (FAQ) | AT-15, AT-15b, CT-PUB-02 |
 | US-28 Tagesfilter | Team 10.12. | Listen | `appointment_service.list_appointments`, `callback_service.list_callbacks`, `conversation_service.list_conversations` (`day`), `be/core/time.py` (`day_bounds`) | `components/lists/DayFilter.tsx`, Seiten `termine`, `rueckrufe`, `gespraeche` | CT-DAY-01, E2E-14 |
-| US-29 Erledigte löschen | Team 10.12. | Listen | `delete_finished` in den drei Services, Routen `…/delete-finished` | `components/lists/DeleteButtons.tsx` | CT-DEL-01/02, E2E-14 |
+| US-29 Erledigte löschen | Team 10.12. | Listen | `delete_finished` in den drei Services, Routen `…/delete-finished` | `components/lists/DeleteButtons.tsx`, `app/dashboard/termine/page.tsx` | CT-DEL-01/02, E2E-14, E2E-16 |
 | US-30 Erledigt abhaken | Team 10.12. | Kalender, Tagesplan, Zustandsautomat | `be/schemas/calendar.py` (`appointment_status`), `appointment_service.change_status` | `components/calendar/CalendarView.tsx`, `fe/app/dashboard/tagesplan/page.tsx` | CT-CAL-03, E2E-15 |
 | US-31 Dunkelmodus | Team 10.12. | Webseite, Dashboard, Login | – (nur Frontend) | `fe/lib/theme.ts`, `components/theme/ThemeToggle.tsx`, `fe/app/globals.css` (`.app-theme`), `fe/app/layout.tsx`, `components/site/SiteShell.tsx` | FE-CT-THEME-01..03 |
 | US-32 Kundenübersicht, Kundennummer | Team 10.12. | Dashboard „Kunden“, Listen, Suche, Kundenhistorie | `GET /api/customers/overview`; `customer_number` in Termin/Rückruf/Gespräch | `be/app/models/customer.py`, `customer_sync.py`, `services/customer_service.py`, `fe/app/dashboard/kunden/page.tsx` | CT-CUST-01..05, FE-CT-CUST-01..02 |
@@ -68,7 +68,7 @@ abgesichert. NFR-10 (Antwortzeit) misst PERF-01.
 | PR-15, PR-16 | Testebenen, wiederholbar, Orakel | [TESTING.md](../testing/TESTING.md) | erfüllt |
 | PR-17 | Review-Guidelines | [REVIEW_GUIDELINES.md](../testing/REVIEW_GUIDELINES.md), [REVIEW_LOG.md](../testing/REVIEW_LOG.md) | teilweise (Richtlinien und Checklisten vorhanden) |
 | PR-18 | Ergebnisse dokumentiert | TESTING.md §3, [DEFECT_LOG.md](../testing/DEFECT_LOG.md), [MANUAL_TEST_LOG.md](../testing/MANUAL_TEST_LOG.md) | erfüllt |
-| PR-19 | Defekte als Tickets | DEFECT_LOG.md (23 Einträge mit Ursache und Nachtest) | erfüllt |
+| PR-19 | Defekte als Tickets | DEFECT_LOG.md (24 Einträge mit Ursache und Nachtest) | erfüllt |
 | PR-20..28, PR-34 | Management | [MANAGEMENT.md](../management/MANAGEMENT.md), [PROJECT_STATISTICS.md](../management/PROJECT_STATISTICS.md) | **Team** (Rollen, Board, Commits, Reflexion) |
 | PR-29 | Nutzertests | FEEDBACK_LOG.md (FB-05, FB-06); Leitfaden [USER_TESTS.md](../testing/USER_TESTS.md) | erfüllt |
 | PR-30 | Online lauffähig | https://ki-rufbot.vercel.app, [DEPLOYMENT.md](../DEPLOYMENT.md) | erfüllt |

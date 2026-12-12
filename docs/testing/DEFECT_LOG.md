@@ -295,3 +295,18 @@ Testlauf: 02.12.2026, `pytest` im Ordner `backend` (Python 3.15.2, Windows 11).
 | Ursache 2 (Frontend) | Die Typen `PageProps`/`LayoutProps` erzeugt Next.js erst bei `next dev`/`next build`. Auf einem frischen Rechner fehlten sie bei `tsc`. |
 | Verbesserung | Tests nutzen `now_local()` (Firmenzeit), auch `next_weekday` in `conftest.py`. Die Typprüfung erzeugt die Typen vorher: `next typegen && tsc --noEmit`. |
 | Erneuter Test | Lokal bestanden (204 Backend-Tests, Typprüfung); auf GitHub: siehe nächster Lauf der Prüfung. |
+
+# Fehler aus Rückmeldung des Teams (12.12.2026)
+
+## DEF-024 – Live-Hinweis meldet alte Vorgänge als „neu“
+
+| Feld | Inhalt |
+|---|---|
+| Gefunden durch | Rückmeldung des Teams bei der Nutzung des Dashboards (12.12.2026) |
+| Schweregrad | Mittel – verwirrende Hinweise; wer ihnen folgt, landet bei längst bekannten Vorgängen |
+| Schritte zur Reproduktion | Dashboard geöffnet lassen, dann abgeschlossene Terminanfragen oder Rückrufe löschen. Beim nächsten Abgleich (alle 30 s) erscheint unten rechts z. B. „Neues Gespräch“; „Öffnen“ zeigt ein Gespräch vom 08.12. |
+| Erwartetes Verhalten | Hinweise nur für Vorgänge, die nach dem Öffnen des Dashboards eingegangen sind |
+| Tatsächliches Verhalten | Ältere Vorgänge werden als neu gemeldet |
+| Ursache | Die Hinweise vergleichen die Liste der letzten Aktivitäten (nur die neuesten Einträge) mit dem bisher Gesehenen. Wird ein Eintrag gelöscht, rutscht ein älterer in die Liste nach. Da er dort noch nie stand, galt er als neu. |
+| Verbesserung | Neu ist ein Eintrag nur noch, wenn er nicht gesehen wurde **und** später eingegangen ist als der neueste bekannte (`findNewActivity` in `components/live/LiveAlerts.tsx`). |
+| Erneuter Test | Bestanden: Unit-Tests FE-UT-LIVE-01..04 (u. a. nachrutschender Eintrag vom 08.12. wird nicht gemeldet); E2E-11 (Live-Hinweis bei neuem Rückrufwunsch) weiterhin grün; 16/16 Browser-Tests. |

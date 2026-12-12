@@ -44,7 +44,7 @@ Es umfasst Testfälle, Inspektions-Guidelines und Testergebnisse.
 | Testfälle wiederholbar/ausführbar; Inputs und Orakel klar bzw. Tests implementiert | Testfallkatalog (ID, Eingabe, erwartetes Ergebnis); Teststrategie → Tests ausführen; Kontinuierliche Integration |
 | Material/Guidelines für Reviews und Inspektionen | Reviews und Inspektionen → Richtlinien (Ablauf, Schweregrade, 5 Checklisten) |
 | Test- und Review-Ergebnisse dokumentiert (bestanden/fehlgeschlagen) | Testergebnisse; Manuelle Tests; Reviews → Durchgeführte Reviews |
-| Klare Bug-Beschreibungen; Defekte nachverfolgt | Fehlerprotokoll (23 Fehler mit Reproduktion, Ursache, Behebung, Nachtest) |
+| Klare Bug-Beschreibungen; Defekte nachverfolgt | Fehlerprotokoll (24 Fehler mit Reproduktion, Ursache, Behebung, Nachtest) |
 | Kontinuierliche Tests | Kontinuierliche Integration (bei jedem Push); Testergebnisse → Entwicklung der Testanzahl |
 | End-User-Tests mit realen Personen (P6) | Nutzertests mit realen Personen |
 
@@ -133,9 +133,9 @@ bei dem sie gefunden wurden.
 Die automatisierten Tests decken alle drei Ebenen ab:
 - 93 Unit-Tests im Backend und 25 im Frontend
 - 165 Komponententests (128 im Backend, 37 im Frontend)
-- 33 Akzeptanztests (17 Gesprächsszenarien, 1 Antwortzeitmessung und 15 Browser-Abläufe)
+- 34 Akzeptanztests (17 Gesprächsszenarien, 1 Antwortzeitmessung und 16 Browser-Abläufe)
 
-Alle 316 Tests bestehen, im Backend sind 95 % der Anweisungen abgedeckt. Die Tests laufen bei jeder
+Alle 321 Tests bestehen, im Backend sind 95 % der Anweisungen abgedeckt. Die Tests laufen bei jeder
 Änderung automatisch in GitHub Actions. Sie sind wiederholbar, weil sie mit frischer Testdatenbank,
 festen Testdaten und ohne echte externe Dienste laufen.
 
@@ -145,7 +145,7 @@ Das Fehlerprotokoll zeigt, dass die Ebenen einander ergänzen:
   Zusammenspiel mit der Sprach-KI auftreten, z. B. DEF-010..013.
 - **Die CI** fand einen Fehler, der nur außerhalb des Entwicklungsrechners auftrat (DEF-023).
 
-Alle 23 Fehler sind behoben und durch Regressionstests abgesichert.
+Alle 24 Fehler sind behoben und durch Regressionstests abgesichert.
 
 Mit realen Personen wurde die Online-Version in offenen Tests und Gesprächen geprüft: von
 Kommilitoninnen und Kommilitonen, weiteren Personen und Mitarbeitenden aus der Praxis. Die

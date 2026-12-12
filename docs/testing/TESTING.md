@@ -31,13 +31,13 @@
 | Ebene | Was wird geprüft | Werkzeug | Ort | Anzahl |
 |---|---|---|---|---|
 | **Unit** (Backend) | Einzelne Regeln ohne Server: Statusautomat, Kalender-Überschneidung, Telefonnummern, Wissenssuche, Routineleistungen, Konfiguration | pytest | `backend/tests/unit/` | 93 |
-| **Unit** (Frontend) | Hilfsfunktionen: API-Fehlermeldungen, Formatierung, Status-Labels, Leistungskatalog, Sprach-Fehlertexte | Vitest | `frontend/tests/unit/` | 25 |
+| **Unit** (Frontend) | Hilfsfunktionen: API-Fehlermeldungen, Formatierung, Status-Labels, Leistungskatalog, Sprach-Fehlertexte | Vitest | `frontend/tests/unit/` | 29 |
 | **Komponente** (Backend) | REST-API mit echter (Test-)Datenbank: Endpunkte, Rechte, Validierung, Datenbankzustand | pytest + FastAPI TestClient + SQLite im Speicher | `backend/tests/component/` | 128 |
 | **Komponente** (Frontend) | React-Komponenten im simulierten Browser: Dialoge, Statusseite, Sprachwidget, Webseite, Dunkelmodus, Kundenübersicht, KI-Qualität | Vitest + Testing Library + jsdom | `frontend/tests/component/` | 37 |
 | **Akzeptanz** (Gesprächsszenarien) | Komplette Gesprächsabläufe mit den Bot-Tools, wie sie die Sprach-KI aufruft | pytest | `backend/tests/acceptance/` | 18 |
-| **End-to-End / Akzeptanz** (Browser) | Ganze Abläufe aus Nutzersicht im echten Browser: Webseite, Dashboard, Statusseite | Playwright + Microsoft Edge | `frontend/e2e/` | 15 |
+| **End-to-End / Akzeptanz** (Browser) | Ganze Abläufe aus Nutzersicht im echten Browser: Webseite, Dashboard, Statusseite | Playwright + Microsoft Edge | `frontend/e2e/` | 16 |
 | **Manuell** | Echte Sprachgespräche, echter E-Mail-Versand | Protokoll | `MANUAL_TEST_LOG.md` | 5 |
-| | | | **Automatisiert gesamt** | **316** |
+| | | | **Automatisiert gesamt** | **321** |
 
 Parametrisierte Tests (z. B. alle 30 Kombinationen des Statusautomaten in UT-APPT-02) zählen pytest einzeln.
 
@@ -106,6 +106,7 @@ Der Code jedes Tests steht in der genannten Datei; die ID steht im Testnamen ode
 | E2E-13 | Admin wählt in den Einstellungen „Inspektion“ statt „Reifenwechsel“ für die Direktbuchung | Standard Reifen-/Ölwechsel angehakt; nach Speichern und Neuladen bleibt die Auswahl |
 | E2E-14 | Rückrufe: „Heute“, gestriges Datum, „Erledigte löschen“ abbrechen und bestätigen, einzelne Zeile löschen | Gestern leer mit Hinweis; Abbrechen löscht nichts; nur Erledigte verschwinden; Knopf danach „(0)“ und gesperrt |
 | E2E-15 | Bestätigten Termin im Tagesplan abhaken, zweiten im Kalender | Status „Erledigt“ mit ✓; im Kalender „✓ erledigt“, Knopf verschwindet |
+| E2E-16 | Terminanfragen: zwei abgelehnte und eine offene; eine abgelehnte per Haken auswählen und löschen | Haken der offenen Anfrage gesperrt; Haken öffnet keine Detailansicht; Rückfrage nennt „1 ausgewählte Terminanfrage“; nur die ausgewählte verschwindet; Knopf danach „(0)“ und gesperrt |
 
 ### 2.3 Komponententests Backend (`backend/tests/component/`)
 
@@ -247,6 +248,7 @@ Der Code jedes Tests steht in der genannten Datei; die ID steht im Testnamen ode
 | FE-UT-LBL-01..03 | Statusübergänge im Frontend | Identisch mit dem Backend; jedes Label deutsch |
 | FE-UT-SVC-01..06 | Leistungskatalog aus der Wissensbasis | Beschreibung, Preis, Details gebündelt; eindeutige Adressen |
 | FE-UT-VOICE-01..04 | Trennungsgründe der Sprach-KI | Normales Ende ohne Meldung; Code 3000 verständlich erklärt (DEF-013) |
+| FE-UT-LIVE-01..04 | Live-Hinweise unten rechts | Beim ersten Laden kein Hinweis; neuer Vorgang genau einmal; nach Löschen nachrutschender alter Vorgang wird nicht gemeldet (DEF-024) |
 | FE-CT-01..05 | StatusBadge, Modal, Sprachdemo | Deutsche Status; Escape schließt; ohne Zugangsdaten deaktiviert; Mikrofon verweigert → Meldung |
 | FE-CT-07..10 | Gesprächsende, Ablehnung, Auflegen durch Bot, Datums-Kontext | Kein Absturz (DEF-012); Kontext genau einmal |
 | FE-CT-NOTIF-01..04 | Benachrichtigungsdialog und -protokoll | Vorschau, Empfänger, Häkchen steuert Versand; Fehlergrund sichtbar |
@@ -267,8 +269,8 @@ Letzter CI-Lauf auf GitHub Actions: Nr. 48610733218 (Commit `1680576`), alle dre
 | Ebene | Bestanden | Fehlgeschlagen | Wo ausgeführt |
 |---|---|---|---|
 | Backend: Unit + Komponente + Akzeptanz | 239 | 0 | lokal 10.12.2026 (Windows 11, Python 3.15), nach Antwortzeittest und Überarbeitung der Code-Standards; GitHub Actions 10.12.2026, Lauf 48610733218 mit damals 238 Tests (Ubuntu, Python 3.13) |
-| Frontend: Unit + Komponente | 62 | 0 | lokal 10.12.2026, nach Ergänzung der Code-Kommentare; GitHub Actions 10.12.2026, Lauf 48610733218 (Node 22) |
-| End-to-End (Browser) | 15 | 0 | lokal 10.12.2026 (Edge), nach Überarbeitung der Code-Standards; GitHub Actions 10.12.2026, Lauf 48610733218 (Edge) |
+| Frontend: Unit + Komponente | 66 | 0 | lokal 12.12.2026, nach Behebung von DEF-024; davor 62 in GitHub Actions 10.12.2026, Lauf 48610733218 (Node 22) |
+| End-to-End (Browser) | 16 | 0 | lokal 12.12.2026 (Edge), nach neuem Design und Auswahl per Haken (E2E-16); davor 15 in GitHub Actions 10.12.2026, Lauf 48610733218 (Edge) |
 | Lint/Format/Typen | ruff, ESLint, Prettier, TypeScript ohne Befund | – | lokal und GitHub Actions 10.12.2026 |
 
 **Testabdeckung Backend:** 95 % der Anweisungen (`pytest --cov=app`). Am niedrigsten: `app/seed.py` (51 %,
@@ -287,17 +289,19 @@ Einspielen der Testdaten), `app/database/session.py` (81 %, Pfade nur für den O
 | 10.12.2026 (Kundenübersicht, Kundennummer) | 234 | 59 | 15 | CI-Lauf 48604867813 |
 | 10.12.2026 (KI-Qualitätsprüfung) | 238 | 62 | 15 | CI-Lauf 48610733218 |
 | 10.12.2026 (Antwortzeittest NFR-10) | 239 | 62 | 15 | lokale Läufe oben |
+| 12.12.2026 (Werkstatt-Design, Auswahl per Haken) | 239 | 62 | 16 | lokale Läufe |
+| 12.12.2026 (Live-Hinweise, DEF-024) | 239 | 66 | 16 | lokale Läufe oben |
 
 ### Gefundene Fehler
 
-23 Fehler sind dokumentiert ([DEFECT_LOG.md](DEFECT_LOG.md)), alle behoben und nachgetestet:
+24 Fehler sind dokumentiert ([DEFECT_LOG.md](DEFECT_LOG.md)), alle behoben und nachgetestet:
 
 | Gefunden durch | Anzahl | Beispiele |
 |---|---|---|
 | Automatisierte Tests (Unit, Komponente, Browser, CI) | 11 | DEF-001..004, DEF-015, DEF-017..019, DEF-021..023 |
 | Integrationstests bei der Einrichtung der Sprach-KI | 2 | DEF-008, DEF-009 |
 | Manuelle Tests (Klicktests, erstes echtes Sprachgespräch) | 5 | DEF-005..007, DEF-010, DEF-011 |
-| Rückmeldung des Teams zur Online-Version | 3 | DEF-012, DEF-013, DEF-016 |
+| Rückmeldung des Teams zur Online-Version | 4 | DEF-012, DEF-013, DEF-016, DEF-024 |
 | Durchsicht von Skript- und Server-Ausgaben | 2 | DEF-014, DEF-020 |
 
 _(Zuordnung nach dem Feld „Gefunden durch“ im Fehlerprotokoll.)_

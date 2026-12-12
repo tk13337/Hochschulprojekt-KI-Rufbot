@@ -6,6 +6,8 @@
  * Das Dashboard-Layout fragt ohnehin alle 30 s die Kennzahlen ab; `useLiveAlerts().handle`
  * vergleicht die „letzten Aktivitäten“ mit dem bisher Gesehenen. Beim ersten Laden wird nichts
  * gemeldet (sonst gäbe es nach jedem Login eine Flut von Hinweisen).
+ * Gemeldet wird nur, was nach dem neuesten bekannten Eintrag eingegangen ist: Die Liste zeigt nur die
+ * letzten Einträge, und wenn einer gelöscht wird, rutscht ein älterer nach – der ist nicht neu.
  * Optional – pro Browser über die Glocke einstellbar – gibt es einen Ton und eine
  * Desktop-Benachrichtigung des Browsers.
  */
@@ -55,23 +57,43 @@ function useSettings(): AlertSettings {
   return useSyncExternalStore(subscribeAlertSettings, getAlertSettings, getServerAlertSettings);
 }
 
+/** Stand der Live-Hinweise: bereits gesehene Einträge und der Zeitpunkt des neuesten davon (ms). */
+export interface SeenState {
+  keys: Set<string>;
+  newest: number;
+}
+
+/**
+ * Ermittelt, welche Aktivitäten wirklich neu sind, und den neuen Stand.
+ * Neu ist ein Eintrag nur, wenn er noch nicht gesehen wurde UND später als der neueste bekannte
+ * eingegangen ist. Ältere Einträge, die nach einem Löschen in die Liste nachrutschen, zählen nicht.
+ * Beim ersten Aufruf (`state` = null) wird nur der Stand gemerkt, nichts gemeldet.
+ */
+export function findNewActivity(
+  activity: ActivityItem[],
+  state: SeenState | null,
+): { fresh: ActivityItem[]; state: SeenState } {
+  const time = (a: ActivityItem) => Date.parse(a.timestamp);
+  const latest = activity.reduce((max, a) => Math.max(max, time(a)), Number.NEGATIVE_INFINITY);
+  const keys = new Set(state?.keys);
+  activity.forEach((a) => keys.add(`${a.kind}-${a.id}`));
+  if (state === null) return { fresh: [], state: { keys, newest: latest } };
+  const fresh = activity.filter((a) => !state.keys.has(`${a.kind}-${a.id}`) && time(a) > state.newest);
+  return { fresh, state: { keys, newest: Math.max(state.newest, latest) } };
+}
+
 /** Verwaltet die Live-Hinweise: `handle` prüft neue Aktivitäten, `toasts` sind die sichtbaren Hinweise, `dismiss` schließt einen. */
 export function useLiveAlerts() {
-  const seen = useRef<Set<string> | null>(null);
+  const seen = useRef<SeenState | null>(null);
   const [toasts, setToasts] = useState<Toast[]>([]);
 
   const dismiss = useCallback((key: string) => setToasts((t) => t.filter((x) => x.key !== key)), []);
 
   const handle = useCallback(
     (activity: ActivityItem[]) => {
-      const keys = activity.map((a) => `${a.kind}-${a.id}`);
-      if (seen.current === null) {
-        seen.current = new Set(keys);
-        return;
-      }
-      const known = seen.current;
-      const fresh = activity.filter((a) => !known.has(`${a.kind}-${a.id}`));
-      keys.forEach((k) => known.add(k));
+      const result = findNewActivity(activity, seen.current);
+      seen.current = result.state;
+      const fresh = result.fresh;
       if (fresh.length === 0) return;
 
       setToasts((t) => [...fresh.map((item) => ({ key: `${item.kind}-${item.id}`, item })), ...t].slice(0, MAX_TOASTS));

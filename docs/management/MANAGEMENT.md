@@ -62,9 +62,9 @@ Auswertung (E3). Als Backlog diente die User-Story-Tabelle der Anforderungsspezi
 |---|---|---|
 | Versionsverwaltung mit Git/GitHub | Nachvollziehbarkeit „wer, wann, was“ (PR-20) | Historie, [PROJECT_STATISTICS.md](PROJECT_STATISTICS.md) |
 | Continuous Integration | Fehler früh finden; „es läuft bei mir“ vermeiden (Fowler 2006) | `.github/workflows/ci.yml`; DEF-023 durch CI gefunden |
-| Automatisierte Tests auf mehreren Ebenen | Regressionen verhindern (Testpyramide, Cohn 2009) | [TESTING.md](../testing/TESTING.md): 316 automatisierte Tests |
+| Automatisierte Tests auf mehreren Ebenen | Regressionen verhindern (Testpyramide, Cohn 2009) | [TESTING.md](../testing/TESTING.md): 321 automatisierte Tests |
 | Regressionstest je Fehler | Fehler kommen nicht wieder | DEFECT_LOG: Spalte „Nachtest“ |
-| Fehlerprotokoll | Fehler mit Ursache und Lösung dokumentieren (PR-18/19) | [DEFECT_LOG.md](../testing/DEFECT_LOG.md), 23 Einträge |
+| Fehlerprotokoll | Fehler mit Ursache und Lösung dokumentieren (PR-18/19) | [DEFECT_LOG.md](../testing/DEFECT_LOG.md), 24 Einträge |
 | Coding-Standards, automatisch geprüft | Einheitlicher, lesbarer Code (PR-14) | [CODING_GUIDELINES.md](../CODING_GUIDELINES.md), ruff/ESLint/Prettier in CI |
 | Architekturentscheidungen als ADR | Begründungen bleiben erhalten (Nygard 2011) | [DECISIONS.md](../architecture/DECISIONS.md) |
 | Reviews mit Checklisten | Fehler finden, die Tests nicht finden (Fagan 1976) | [REVIEW_GUIDELINES.md](../testing/REVIEW_GUIDELINES.md), [REVIEW_LOG.md](../testing/REVIEW_LOG.md) |
@@ -168,7 +168,7 @@ Mitglied committet mit dem eigenen Konto (siehe Reflexion).
 |---|---|
 | Commits | 35 |
 | Zeilen Code und Doku (ohne generierte Dateien) | ca. 31 000 hinzugefügt |
-| Automatisierte Tests | 316 (239 Backend, 62 Frontend, 15 Browser) |
+| Automatisierte Tests | 321 (239 Backend, 66 Frontend, 16 Browser) |
 | Testabdeckung Backend | 95 % |
 | Dokumentierte Fehler | 23, alle behoben |
 | Architekturentscheidungen | 16 ADR |
