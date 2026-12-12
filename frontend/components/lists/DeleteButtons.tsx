@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Löschen abgearbeiteter Vorgänge – einzeln in der Zeile oder alle sichtbaren auf einmal.
+ * Löschen abgearbeiteter Vorgänge – einzeln in der Zeile, per Haken ausgewählte oder alle sichtbaren auf einmal.
  * Gelöscht wird nur nach Rückfrage; das Backend lehnt nicht abgeschlossene Vorgänge ab (alles oder nichts).
  */
 
@@ -67,6 +67,71 @@ export function DeleteFinishedButton({
     >
       {busy ? "Wird gelöscht …" : `Erledigte löschen (${ids.length})`}
     </Button>
+  );
+}
+
+/** „Ausgewählte löschen (n)“ für die per Haken markierten, abgeschlossenen Vorgänge. */
+export function DeleteSelectedButton({
+  kind,
+  ids,
+  onDone,
+}: {
+  kind: Kind;
+  ids: number[];
+  /** Wird nach erfolgreichem Löschen aufgerufen (Auswahl leeren, Liste neu laden). */
+  onDone: () => void;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [one, many] = NOUN[kind];
+
+  async function run() {
+    const what = ids.length === 1 ? `1 ausgewählte ${one}` : `${ids.length} ausgewählte ${many}`;
+    if (!window.confirm(`Wirklich löschen?\n\n${what} werden endgültig gelöscht, samt Verlauf.`)) return;
+    setBusy(true);
+    try {
+      await deleteFinished(kind, ids);
+      onDone();
+    } catch (err) {
+      window.alert(err instanceof ApiError ? err.message : "Löschen fehlgeschlagen.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Button size="sm" variant="danger" onClick={run} disabled={busy || ids.length === 0}>
+      {busy ? "Wird gelöscht …" : `Ausgewählte löschen (${ids.length})`}
+    </Button>
+  );
+}
+
+/** Haken zum Auswählen einer Tabellenzeile; Klicks öffnen nicht die Detailansicht der Zeile. */
+export function SelectBox({
+  checked,
+  onChange,
+  label,
+  disabled = false,
+  title,
+}: {
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  /** Beschriftung für Screenreader, z. B. „Terminanfrage Erika Muster auswählen“. */
+  label: string;
+  disabled?: boolean;
+  /** Hinweis beim Überfahren, z. B. warum der Haken gesperrt ist. */
+  title?: string;
+}) {
+  return (
+    <input
+      type="checkbox"
+      className="h-4 w-4 cursor-pointer accent-rust-700 disabled:cursor-not-allowed disabled:opacity-40"
+      checked={checked}
+      disabled={disabled}
+      title={title}
+      aria-label={label}
+      onClick={(e) => e.stopPropagation()}
+      onChange={(e) => onChange(e.target.checked)}
+    />
   );
 }
 

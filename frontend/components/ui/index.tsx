@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Wiederverwendbare UI-Bausteine im einheitlichen Design (Dunkelblau / Weiß / Bordeaux).
+ * Wiederverwendbare UI-Bausteine im einheitlichen Werkstatt-Design (Anthrazit / Papierweiß / Signalorange).
  */
 
 import { type ButtonHTMLAttributes, type ReactNode, useEffect, useId } from "react";
@@ -286,15 +286,15 @@ export function Modal({
 // --- Tabelle ------------------------------------------------------------------
 
 /** Tabelle mit Kopfzeile; die Zeilen kommen als `children`. */
-export function Table({ head, children }: { head: string[]; children: ReactNode }) {
+export function Table({ head, children }: { head: ReactNode[]; children: ReactNode }) {
   return (
     <div className="-mx-6 overflow-x-auto">
       <table className="min-w-full text-sm">
         <thead>
           <tr className="border-y border-ink-100 bg-ink-50/70">
-            {head.map((h) => (
+            {head.map((h, i) => (
               <th
-                key={h}
+                key={i}
                 scope="col"
                 className="whitespace-nowrap px-3 py-3 text-left text-xs font-bold uppercase tracking-[0.08em] text-ink-700 first:pl-6 last:pr-6"
               >

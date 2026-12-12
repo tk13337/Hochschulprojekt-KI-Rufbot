@@ -534,3 +534,48 @@ test("E2E-15: Termine im Tagesplan und im Kalender als erledigt abhaken", async 
   await expect(open.getByRole("button", { name: /als erledigt markieren/ })).toHaveCount(0);
   await page.screenshot({ path: "test-results/kalender-erledigt.png", fullPage: true });
 });
+
+test("E2E-16: Terminanfragen per Haken auswählen und nur die ausgewählten löschen", async ({ page }) => {
+  const api = await apiAsStaff();
+  const ids: Record<string, number> = {};
+  for (const name of ["Haken Eins", "Haken Zwei", "Haken Offen"]) {
+    const res = await api.post("/api/appointments", {
+      data: {
+        customer_name: name,
+        customer_phone: "0461 5550666",
+        service_type: "Ölwechsel",
+        preferred_period: "egal",
+      },
+    });
+    expect(res.status(), await res.text()).toBe(201);
+    ids[name] = (await res.json()).id;
+  }
+  for (const name of ["Haken Eins", "Haken Zwei"]) {
+    const res = await api.post(`/api/appointments/${ids[name]}/status`, { data: { status: "abgelehnt" } });
+    expect(res.ok(), await res.text()).toBeTruthy();
+  }
+  await api.dispose();
+
+  await login(page);
+  await page.goto("/dashboard/termine");
+  await expect(page.getByText("Haken Offen")).toBeVisible();
+
+  // Offene Anfragen lassen sich nicht auswählen; ohne Auswahl ist der Knopf gesperrt
+  await expect(page.getByLabel("Terminanfrage Haken Offen auswählen")).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Ausgewählte löschen (0)" })).toBeDisabled();
+
+  // Haken setzen öffnet nicht die Detailansicht
+  await page.getByLabel("Terminanfrage Haken Eins auswählen").check();
+  await expect(page.getByRole("dialog")).toBeHidden();
+
+  page.once("dialog", (d) => {
+    expect(d.message()).toContain("1 ausgewählte Terminanfrage");
+    void d.accept();
+  });
+  await page.getByRole("button", { name: "Ausgewählte löschen (1)" }).click();
+  await expect(page.getByText("Haken Eins")).toBeHidden();
+  await expect(page.getByText("Haken Zwei")).toBeVisible();
+  await expect(page.getByText("Haken Offen")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Ausgewählte löschen (0)" })).toBeDisabled();
+  await page.screenshot({ path: "test-results/termine-auswahl.png", fullPage: true });
+});

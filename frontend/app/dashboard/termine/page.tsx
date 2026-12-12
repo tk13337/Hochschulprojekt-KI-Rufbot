@@ -2,7 +2,7 @@
 
 /**
  * Terminanfragen (US-08, US-09, US-10, US-28, US-29): Liste mit Status- und Tagesfilter, CSV-Export und
- * Löschen abgeschlossener Anfragen; Detailansicht mit
+ * Löschen abgeschlossener Anfragen (einzeln, per Haken ausgewählt oder alle); Detailansicht mit
  * Zeitfensterwahl aus dem Kalender, Statuswechsel nach dem Zustandsmodell, Kundenbenachrichtigung,
  * Benachrichtigungsprotokoll und Verlauf; Formular für manuell erfasste Anfragen.
  * Erlaubte Statuswechsel prüft das Backend; `lib/labels.ts` spiegelt sie nur für die Anzeige.
@@ -29,7 +29,12 @@ import { NotifyDialog } from "@/components/appointments/NotifyDialog";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { ExportButton } from "@/components/ExportButton";
 import { DayFilter } from "@/components/lists/DayFilter";
-import { DeleteFinishedButton, DeleteRowButton } from "@/components/lists/DeleteButtons";
+import {
+  DeleteFinishedButton,
+  DeleteRowButton,
+  DeleteSelectedButton,
+  SelectBox,
+} from "@/components/lists/DeleteButtons";
 import { OpenFromUrl } from "@/components/search/OpenFromUrl";
 import { CustomerLink } from "@/components/search/CustomerLink";
 import { CustomerNumber } from "@/components/search/CustomerNumber";
@@ -56,7 +61,25 @@ export default function AppointmentsPage() {
   const [day, setDay] = useState("");
   const list = useApi<Appointment[]>(`/api/appointments${query({ status, day })}`, { refreshMs: LIVE_REFRESH_MS });
   const finishedIds = (list.data ?? []).filter((a) => FINISHED.has(a.status)).map((a) => a.id);
+  // Auswahl per Haken; zählt nur, was die Liste gerade als abgeschlossen zeigt (Filter, Statuswechsel)
+  const [picked, setPicked] = useState<Set<number>>(new Set());
+  const selectedIds = finishedIds.filter((id) => picked.has(id));
+  const allSelected = finishedIds.length > 0 && selectedIds.length === finishedIds.length;
   const [openId, setOpenId] = useState<number | null>(null);
+
+  function toggle(id: number, on: boolean) {
+    setPicked((prev) => {
+      const next = new Set(prev);
+      if (on) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+  }
+
+  function afterDelete() {
+    setPicked(new Set());
+    void list.reload();
+  }
   const [creating, setCreating] = useState(false);
 
   return (
@@ -86,12 +109,15 @@ export default function AppointmentsPage() {
         </div>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <DayFilter label="Termin am" value={day} onChange={setDay} />
-          <DeleteFinishedButton
-            kind="appointments"
-            ids={finishedIds}
-            finishedText="erledigt, abgelehnt oder abgesagt"
-            onDone={list.reload}
-          />
+          <div className="flex flex-wrap items-center gap-2">
+            <DeleteSelectedButton kind="appointments" ids={selectedIds} onDone={afterDelete} />
+            <DeleteFinishedButton
+              kind="appointments"
+              ids={finishedIds}
+              finishedText="erledigt, abgelehnt oder abgesagt"
+              onDone={afterDelete}
+            />
+          </div>
         </div>
         {list.error && <Alert>{list.error}</Alert>}
         {list.loading && <Loading />}
@@ -99,9 +125,40 @@ export default function AppointmentsPage() {
           <EmptyState>{day ? "Für diesen Tag gibt es keine Termine." : "Keine Terminanfragen vorhanden."}</EmptyState>
         )}
         {list.data && list.data.length > 0 && (
-          <Table head={["Eingang", "Kunde", "Leistung", "Wunschzeitraum", "Zeitfenster", "Status", ""]}>
+          <Table
+            head={[
+              <SelectBox
+                key="all"
+                checked={allSelected}
+                onChange={(on) => setPicked(on ? new Set(finishedIds) : new Set())}
+                label="Alle abgeschlossenen Terminanfragen auswählen"
+                disabled={finishedIds.length === 0}
+                title={finishedIds.length === 0 ? "Keine abgeschlossenen Anfragen in der Liste" : undefined}
+              />,
+              "Eingang",
+              "Kunde",
+              "Leistung",
+              "Wunschzeitraum",
+              "Zeitfenster",
+              "Status",
+              "",
+            ]}
+          >
             {list.data.map((a) => (
               <tr key={a.id} className="cursor-pointer hover:bg-ink-50" onClick={() => setOpenId(a.id)}>
+                <td className="w-10 px-3 py-2">
+                  <SelectBox
+                    checked={picked.has(a.id) && FINISHED.has(a.status)}
+                    onChange={(on) => toggle(a.id, on)}
+                    label={`Terminanfrage ${a.customer_name} auswählen`}
+                    disabled={!FINISHED.has(a.status)}
+                    title={
+                      FINISHED.has(a.status)
+                        ? undefined
+                        : "Nur erledigte, abgelehnte oder abgesagte Anfragen lassen sich löschen"
+                    }
+                  />
+                </td>
                 <td className="whitespace-nowrap px-3 py-2">{formatDateTime(a.created_at)}</td>
                 <td className="px-3 py-2">
                   <div className="flex flex-wrap items-center gap-2">
@@ -123,7 +180,7 @@ export default function AppointmentsPage() {
                 </td>
                 <td className="px-3 py-2 text-right">
                   {FINISHED.has(a.status) && (
-                    <DeleteRowButton kind="appointments" id={a.id} label={a.customer_name} onDone={list.reload} />
+                    <DeleteRowButton kind="appointments" id={a.id} label={a.customer_name} onDone={afterDelete} />
                   )}
                 </td>
               </tr>
