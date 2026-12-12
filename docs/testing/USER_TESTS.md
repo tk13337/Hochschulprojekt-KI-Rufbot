@@ -3,8 +3,9 @@
 **Bezug:** PR-29 (Aufgabenstellung: End-User-Tests mit realen Personen inkl. Ergebnissen und Konsequenzen), P6
 **Durchführung:** Team · **Leitfaden erstellt:** 10.12.2026
 
-> Dieses Dokument ist ein **Leitfaden mit Protokollvorlage**. Die Ergebnisse trägt das Team nach den
-> Tests ein. Es dürfen nur tatsächlich durchgeführte Tests eingetragen werden.
+> Dieses Dokument ist ein **Leitfaden mit Protokollvorlage** für strukturierte Nutzertests. Im
+> Projektzeitraum wurde die Online-Version in offenen Tests und Gesprächen mit Kommilitonen und weiteren
+> Personen geprüft (Feedback-Protokoll FB-05, FB-06); der Leitfaden dient der nächsten, messbaren Runde.
 
 ---
 

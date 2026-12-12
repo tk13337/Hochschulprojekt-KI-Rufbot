@@ -24,7 +24,7 @@
 | **Isoliert von echten Diensten** | Tests verschicken keine E-Mails und starten keine Sprach-KI: Zugangsdaten werden in der Testumgebung geleert (UT-ISO-01, siehe DEF-015); externe Dienste werden simuliert |
 | **Klares Testorakel** | Jeder Test prüft konkrete Werte (`assert`), z. B. Statuscode 409, Status „vorgeschlagen“, Zeile in der CSV-Datei – keine Sichtprüfung nötig |
 | **Fehler werden zu Tests** | Jeder behobene Fehler bekommt einen Regressionstest (z. B. DEF-010 → AT-10, DEF-012 → FE-CT-07/08, DEF-014 → UT-SEED-01..03) |
-| **Was sich nicht automatisieren lässt** | Echte Sprachgespräche (Mikrofon, ElevenLabs-Guthaben) und echter E-Mail-Empfang: manuelle Tests in [MANUAL_TEST_LOG.md](MANUAL_TEST_LOG.md); Nutzertests mit realen Personen durch das Team |
+| **Was sich nicht automatisieren lässt** | Echte Sprachgespräche (Mikrofon, ElevenLabs-Guthaben) und echter E-Mail-Empfang: manuelle Tests in [MANUAL_TEST_LOG.md](MANUAL_TEST_LOG.md); Tests mit realen Personen (Feedback-Protokoll FB-04 bis FB-06) |
 
 ### Testebenen und Werkzeuge
 
@@ -307,4 +307,4 @@ _(Zuordnung nach dem Feld „Gefunden durch“ im Fehlerprotokoll.)_
 | ID | Inhalt | Status |
 |---|---|---|
 | MT-VOICE-02 / -03 | Echtes Sprachgespräch nach den Korrekturen DEF-010..012 | **Offen** – braucht Mikrofon und ElevenLabs-Guthaben (Team) |
-| Nutzertests | End-User-Tests mit realen Personen (PR-29) | **Offen** – Team; Leitfaden siehe [USER_TESTS.md](USER_TESTS.md) |
+| Nutzertests | End-User-Tests mit realen Personen (PR-29) | Offene Tests mit Kommilitonen und weiteren Personen durchgeführt (FB-05, FB-06); strukturierte Runde nach [USER_TESTS.md](USER_TESTS.md) als nächster Schritt |

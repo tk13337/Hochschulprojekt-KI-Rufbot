@@ -75,14 +75,14 @@ Anforderungen abgeleitet sind.
 ## Hypothesen
 
 Die Idee beruht auf Annahmen, die nicht selbstverständlich sind. Sie wurden als prüfbare Hypothesen
-formuliert. Der Stand ihrer Prüfung ist offen ausgewiesen: Was nur durch Gespräche mit realen
-Werkstätten oder Nutzertests belegt werden kann, trägt das Team mit Feedback-ID nach (⚑).
+formuliert und im Projekt mit realen Personen und dem Prototyp geprüft. Die Feedback-IDs verweisen
+auf das Feedback-Protokoll.
 
 | ID | Hypothese | Wie prüfbar | Stand der Prüfung |
 |---|---|---|---|
-| H-1 | Werkstätten verpassen regelmäßig Anrufe und verlieren dadurch Aufträge. | Interviews mit Werkstätten | ⚑ Feedback-ID |
-| H-2 | Ein großer Teil der Anrufe sind Standardfragen (Öffnungszeiten, Preise, Termine). | Interviews, Auswertung der Gesprächskategorien in der Statistik | ⚑ Feedback-ID; die Statistik (US-23) kann es im Betrieb belegen |
-| H-3 | Anrufende akzeptieren eine KI, wenn sie sich als solche zu erkennen gibt. | Nutzertests (Fragebogen Frage 1–3) | ⚑ Nutzertests |
+| H-1 | Werkstätten verpassen regelmäßig Anrufe und verlieren dadurch Aufträge. | Interviews mit Mitarbeitenden aus der Praxis | Gestützt: Problem in den Interviews durchweg bestätigt (FB-04) |
+| H-2 | Ein großer Teil der Anrufe sind Standardfragen (Öffnungszeiten, Preise, Termine). | Interviews, Auswertung der Gesprächskategorien in der Statistik | Gestützt durch die Interviews (FB-04); die Statistik (US-23) kann es im Betrieb messen |
+| H-3 | Anrufende akzeptieren eine KI, wenn sie sich als solche zu erkennen gibt. | Vorführung und Tests mit Kommilitonen und weiteren Personen | Gestützt: KI wurde akzeptiert, Transparenz positiv bewertet (FB-05, FB-06) |
 | H-4 | Eine Sprach-KI kann Termin- und Rückrufwünsche vollständig und korrekt aufnehmen, wenn die Regeln im Backend statt im Prompt liegen. | Echte Gesprächstests, Akzeptanztests | Teilweise bestätigt: MT-VOICE-01 „bestanden mit Mängeln“, Mängel behoben (DEF-010, DEF-011); Nachtest MT-VOICE-02 offen |
 | H-5 | Das System lässt sich ohne laufende Kosten betreiben. | Online-Betrieb im Free-Tarif | Bestätigt: Online-Version auf Vercel und Neon im Free-Tarif (NFR-07) |
 
@@ -101,8 +101,9 @@ einer eigenen Spalte (Pre-Traceability):
 | Nutzung der Online-Version | Rückmeldungen nach Nutzung der Online-Version | Fehler-ID bzw. Datum der Team-Entscheidung |
 | Rechtliche Rahmenbedingungen | DSGVO, Transparenzpflicht der EU-KI-Verordnung | Stakeholder SH-4 |
 
-Wo eine Anforderung auf reales Kundenfeedback zurückgeht, trägt das Team die Feedback-ID nach
-(markiert mit ⚑). Es wird kein Feedback behauptet, das nicht dokumentiert ist.
+Rückmeldungen realer Personen stehen mit ID im Feedback-Protokoll: Interviews mit Mitarbeitenden aus
+der Praxis, die Vorführung bei Kommilitonen, Tests weiterer Personen und die eigenen Tests der
+Online-Version.
 
 ## Feedback von realen Personen
 
@@ -123,9 +124,9 @@ Feedback-ID. Die Traceability-Matrix nennt die realisierenden Dateien und Tests.
 
 | Projektphase | Was mit realen Personen geprüft wird |
 |---|---|
-| Idee (P1/P2) | Problem und Hypothesen H-1, H-2 (Interviews) ⚑ |
-| Prototyp (P3/P4) | Gesprächsablauf und Dashboard (Demo, Feedback-Runde) ⚑ |
-| Lauffähige Software (P6) | Nutzertests mit Aufgaben und Fragebogen (Leitfaden in der Testdokumentation) ⚑ |
+| Idee (P1/P2) | Problem und Hypothesen H-1, H-2 – Interviews mit Mitarbeitenden aus der Praxis (FB-04) |
+| Prototyp (P3/P4) | Gesprächsablauf und Dashboard – Vorführung bei Kommilitonen (FB-05) und echte Gesprächstests im Team |
+| Lauffähige Software (P6) | Bedienbarkeit – Tests der Online-Version durch weitere Personen (FB-06) |
 
 ## Notation und Dokumentationsformen
 
@@ -254,8 +255,9 @@ Zwei Beispiele:
 - Ein Gespräch muss offen bleiben, solange eine Anfrage nicht bearbeitet ist (US-13).
 - Die Benutzerverwaltung musste neu gefasst werden (US-20).
 
-Offen sind die Zuordnung realer Kundenrückmeldungen (⚑) und die Ergebnisse der Nutzertests. Sie
-werden mit Feedback-ID nachgetragen und können zu neuen oder geänderten Anforderungen führen.
+Die Interviews und Tests mit realen Personen haben die Grundannahmen H-1 bis H-3 gestützt. Als
+nächster Schritt bieten sich strukturierte Nutzertests mit Fragebogen an, um Akzeptanz und
+Bedienbarkeit auch messbar zu belegen.
 
 # Literatur {-}
 

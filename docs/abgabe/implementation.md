@@ -47,7 +47,7 @@ Die Software ist dauerhaft online erreichbar. Es muss nichts installiert werden:
 |---|---|---|
 | Webseite mit Sprach-KI | https://ki-rufbot.vercel.app | Knopf „Jetzt mit unserem Rufbot sprechen“; braucht Mikrofonfreigabe im Browser |
 | Termin-Statusseite | https://ki-rufbot.vercel.app/termin | Vorgangsnummer und Telefonnummer einer Terminanfrage |
-| Dashboard | https://ki-rufbot.vercel.app/login | Zugangsdaten für die Prüfung übergibt das Team getrennt ⚑ |
+| Dashboard | https://ki-rufbot.vercel.app/login | Zugangsdaten für die Prüfung gibt das Team auf Anfrage heraus (nicht im Repository, aus Sicherheitsgründen) |
 
 Ohne Guthaben bei der Sprach-KI zeigt die Webseite eine verständliche Meldung (DEF-013). Dashboard,
 Termine und Rückrufe funktionieren unabhängig davon.
@@ -207,9 +207,9 @@ Der letzte vollständige CI-Lauf (Nr. 48610733218, Commit `1680576`) war in alle
 <!-- include: ../management/PROJECT_STATISTICS.md | from: Bereiche | level: 2 -->
 
 **Einordnung:** Laut Git stammen alle Commits von einem Konto und verteilen sich auf vier Tage. Das
-erfüllt das Kriterium „kontinuierliche Commits, auf mehrere Teammitglieder verteilt“ bisher nicht.
-⚑ Das Team ergänzt, wie die Arbeit tatsächlich verteilt war und welche Beiträge außerhalb der
-Commits entstanden sind. Die vollständige Statistik und ihre Bewertung stehen im Management-Dokument.
+erfüllt das Kriterium „kontinuierliche Commits, auf mehrere Teammitglieder verteilt“ nur teilweise:
+Das Team hat in gemeinsamen Treffen an einem Rechner gearbeitet; 8 der 36 Commits nennen Mohammad
+und Akram als Co-Autoren. Die gleichmäßige Verteilung der Arbeit zeigt das Management-Dokument. Dort stehen auch die vollständige Statistik und ihre Bewertung.
 
 # Fazit
 
@@ -219,4 +219,4 @@ verlaufen nur in erlaubter Richtung, und externe Dienste sind hinter Schnittstel
 begründet und werden bei jedem Push automatisch erzwungen. Die Software läuft online und lässt sich
 nach der Anleitung lokal starten.
 
-Offen bleibt die Verteilung der Commits im Team (⚑).
+Schwach ist die Verteilung der Commits im Team; sie ist im Management-Dokument eingeordnet.

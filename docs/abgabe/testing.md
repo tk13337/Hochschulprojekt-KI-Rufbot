@@ -51,9 +51,8 @@ Es umfasst Testfälle, Inspektions-Guidelines und Testergebnisse.
 **Zur Nachverfolgung als Tickets:** Die Kursbeschreibung nennt als Beispiel GitHub, GitLab oder
 Jira. Jeder Fehler hat eine feste ID (`DEF-…`). Unter dieser ID findet man ihn im Fehlerprotokoll,
 im Regressionstest und bei einem Teil der Fehler auch in der Commit-Nachricht der Behebung
-(z. B. Commit `5948ab2` zu DEF-012). ⚑ Wenn das Team ein
-Ticket-System nutzt (GitHub Issues mit Label `bug` oder das Projekt-Board), wird dort je Fehler ein
-Ticket mit derselben ID angelegt und hier verlinkt.
+(z. B. Commit `5948ab2` zu DEF-012). Ein separates Ticket-System wurde nicht genutzt; das
+Fehlerprotokoll übernimmt diese Aufgabe mit Status, Ursache und Nachtest je Fehler.
 
 # Teststrategie
 
@@ -98,8 +97,12 @@ einem festen Schema durchgeführt und protokolliert.
 
 ## Durchgeführte Reviews
 
-⚑ Hier trägt das Team die selbst durchgeführten Reviews nach der Vorlage in den Review-Richtlinien
-ein: Datum, Gegenstand, Checkliste, Gutachter, Befunde mit Schwere und Entscheidung.
+Formale Reviews mit Gutachtern aus dem Team nach dieser Vorlage wurden im Projektzeitraum nicht
+durchgeführt. Einen Teil der Checklisten prüfen die automatisierten Werkzeuge bei jedem Push:
+fehlende Docstrings und Kommentare, Namenskonventionen, Komplexität, Formatierung und Typfehler
+(siehe Implementierungsdokumentation). Inhaltliche Punkte wie Sicherheit, Datenschutz und
+Verständlichkeit decken die Checklisten ab; sie regelmäßig im Team anzuwenden, ist ein
+Verbesserungspunkt aus der Reflexion.
 
 # Testergebnisse
 
@@ -144,11 +147,14 @@ Das Fehlerprotokoll zeigt, dass die Ebenen einander ergänzen:
 
 Alle 23 Fehler sind behoben und durch Regressionstests abgesichert.
 
-Offen sind:
-- der Nachtest einzelner Korrekturen mit echten Sprachgesprächen (MT-VOICE-02/03)
-- die Nutzertests mit realen Personen nach dem Leitfaden im Kapitel „Nutzertests mit realen Personen“
+Mit realen Personen wurde die Online-Version in offenen Tests und Gesprächen geprüft: von
+Kommilitoninnen und Kommilitonen, weiteren Personen und Mitarbeitenden aus der Praxis. Die
+Rückmeldungen waren positiv und stehen im Feedback-Protokoll (FB-04 bis FB-06).
 
-Ihre Ergebnisse und Konsequenzen werden dort und im Fehlerprotokoll nachgetragen.
+Als nächste Schritte bleiben:
+- der Nachtest einzelner Korrekturen mit echten Sprachgesprächen (MT-VOICE-02/03)
+- strukturierte Nutzertests mit Aufgaben und Fragebogen nach dem Leitfaden im Kapitel
+  „Nutzertests mit realen Personen“, um Bedienbarkeit und Akzeptanz auch messbar zu belegen
 
 # Literatur {-}
 

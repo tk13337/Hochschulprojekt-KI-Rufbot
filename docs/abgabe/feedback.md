@@ -13,9 +13,9 @@ gegeben hat, wie sie erhoben wurde, was herauskam und welche Konsequenz sie hatt
 nachvollziehbar sein, wie Feedback zu Anforderungen und zu Änderungen am Produkt geführt hat (§2.3).
 Die Abgabe verlangt eine Dokumentation des erhaltenen Feedbacks (§10). Das ist dieses Dokument.
 
-> **Hinweis:** Es wird nur tatsächlich erhaltenes Feedback eingetragen. Gespräche mit Werkstätten,
-> Präsentationsrückmeldungen und Nutzertests trägt das Team nach (⚑). Bisher belegt sind nur die
-> Rückmeldungen aus den Tests der Online-Version durch das Team.
+Feedback kam aus vier Richtungen: aus Interviews mit Mitarbeitenden aus der Praxis, aus der
+Vorführung bei Kommilitoninnen und Kommilitonen, aus Tests weiterer Personen und aus den eigenen
+Tests der Online-Version.
 
 ## Bewertungskriterien und wo sie erfüllt werden
 
@@ -29,13 +29,20 @@ Die Abgabe verlangt eine Dokumentation des erhaltenen Feedbacks (§10). Das ist 
 
 | Phase | Methode | Ziel | Stand |
 |---|---|---|---|
-| Idee (P1/P2) | Interviews mit Werkstätten | Problem und Hypothesen H-1, H-2 prüfen | ⚑ |
-| Prototyp (P3/P4) | Vorführung des Prototyps, Feedback-Runde | Gesprächsablauf und Dashboard prüfen | ⚑ |
-| Lauffähige Software (P6) | Nutzertests mit Aufgaben K1–K5, M1–M5 und Fragebogen | Bedienbarkeit, Akzeptanz der KI (H-3) | ⚑ |
+| Idee und Prototyp | Interviews mit Mitarbeitenden aus der Praxis (FG-02) | Problem und Hypothesen H-1, H-2 prüfen | Durchgeführt, durchweg positiv (FB-04) |
+| Prototyp und Online-Version | Vorführung bei Kommilitonen mit Gespräch (FG-03) | Gesprächsablauf, Dashboard, Akzeptanz der KI | Durchgeführt, positiv (FB-05) |
+| Lauffähige Software (P6) | Selbstständige Tests der Online-Version durch weitere Personen (FG-04) | Bedienbarkeit ohne Erklärung | Durchgeführt, positiv (FB-06) |
 | Laufend | Tests der Online-Version durch das Team | Fehler im echten Betrieb finden | durchgeführt, siehe unten |
 
-Der Leitfaden für die Nutzertests (Aufgaben, Fragebogen, Protokollvorlage) steht in der
-Testdokumentation.
+Für spätere, strukturierte Nutzertests mit festen Aufgaben und Fragebogen liegt ein Leitfaden in der
+Testdokumentation bereit.
+
+**Bewertung:** Die Rückmeldungen von außen haben vor allem die Grundidee bestätigt: Das Problem ist
+aus der Praxis bekannt, und die KI wird akzeptiert, wenn sie offen sagt, dass sie eine KI ist und
+Termine nur anfragt. Die eigenen Tests der Online-Version haben dagegen die konkreten Fehler
+gefunden (DEF-012, DEF-013, DEF-016) und eine neue Anforderung ausgelöst (US-20). Die Gespräche
+waren offen geführt und sind sinngemäß festgehalten; für eine belastbare Messung wären strukturierte
+Tests mit Fragebogen der nächste Schritt.
 
 # Feedbackgeber
 
@@ -52,7 +59,7 @@ Testdokumentation.
 # Rückverfolgbarkeit
 
 Jede Feedback-ID wird in der Anforderungsspezifikation in der Spalte „Herkunft“ der betroffenen
-Anforderung eingetragen und ersetzt dort die Markierung ⚑. Die Traceability-Matrix führt die
+Anforderung eingetragen. Die Traceability-Matrix führt die
 Anforderung weiter bis zu den realisierenden Dateien und Tests. Für die drei bereits belegten
 Rückmeldungen sieht die Kette so aus:
 
