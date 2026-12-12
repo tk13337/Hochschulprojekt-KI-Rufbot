@@ -37,12 +37,12 @@ const KIND = {
   callback: {
     label: "Neuer Rückrufwunsch",
     icon: IconPhoneBack,
-    tone: "bg-bordeaux-50 text-bordeaux-700",
+    tone: "bg-rust-50 text-rust-700",
   },
   conversation: {
     label: "Neues Gespräch",
     icon: IconChat,
-    tone: "bg-navy-50 text-navy-800",
+    tone: "bg-ink-50 text-ink-800",
   },
 } as const;
 
@@ -112,18 +112,18 @@ export function LiveToasts({ toasts, onDismiss }: { toasts: Toast[]; onDismiss: 
           <div
             key={key}
             role="status"
-            className="pointer-events-auto flex items-start gap-3 rounded-2xl border border-navy-100 bg-white p-4 shadow-2xl shadow-navy-900/20 motion-safe:animate-rise"
+            className="pointer-events-auto flex items-start gap-3 rounded-lg border border-ink-100 bg-white p-4 shadow-2xl shadow-ink-900/20 motion-safe:animate-rise"
           >
             <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${kind.tone}`}>
               <Icon className="h-5 w-5" />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold text-navy-950">{kind.label}</p>
-              <p className="truncate text-sm text-navy-700">{item.title}</p>
+              <p className="text-sm font-semibold text-ink-950">{kind.label}</p>
+              <p className="truncate text-sm text-ink-700">{item.title}</p>
               <Link
                 href={hitHref(item.kind, item.id)}
                 onClick={() => onDismiss(key)}
-                className="mt-1 inline-block text-sm font-semibold text-bordeaux-700 hover:underline"
+                className="mt-1 inline-block text-sm font-semibold text-rust-700 hover:underline"
               >
                 Öffnen →
               </Link>
@@ -132,7 +132,7 @@ export function LiveToasts({ toasts, onDismiss }: { toasts: Toast[]; onDismiss: 
               type="button"
               onClick={() => onDismiss(key)}
               aria-label="Hinweis schließen"
-              className="rounded-lg p-1 text-navy-700 hover:bg-navy-50"
+              className="rounded-lg p-1 text-ink-700 hover:bg-ink-50"
             >
               <IconClose className="h-4 w-4" />
             </button>
@@ -180,18 +180,18 @@ export function AlertBell() {
         aria-expanded={open}
         aria-label="Hinweise bei neuen Anfragen einstellen"
         title="Hinweise bei neuen Anfragen"
-        className="relative rounded-xl p-2.5 text-navy-800 hover:bg-navy-50"
+        className="relative rounded-xl p-2.5 text-ink-800 hover:bg-ink-50"
       >
         <IconBell className="h-5 w-5" />
-        {active && <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-bordeaux-600 ring-2 ring-white" />}
+        {active && <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-rust-600 ring-2 ring-white" />}
       </button>
       {open && (
-        <div className="absolute right-0 top-full z-40 mt-2 w-80 rounded-2xl border border-navy-100 bg-white p-4 shadow-2xl shadow-navy-900/15">
-          <p className="text-sm font-semibold text-navy-950">Hinweise bei neuen Anfragen</p>
-          <p className="mt-1 text-xs text-navy-700">
+        <div className="absolute right-0 top-full z-40 mt-2 w-80 rounded-lg border border-ink-100 bg-white p-4 shadow-2xl shadow-ink-900/15">
+          <p className="text-sm font-semibold text-ink-950">Hinweise bei neuen Anfragen</p>
+          <p className="mt-1 text-xs text-ink-700">
             Neue Gespräche, Terminanfragen und Rückrufwünsche erscheinen unten rechts. Zusätzlich möglich:
           </p>
-          <label className="mt-3 flex items-center gap-3 text-sm text-navy-900">
+          <label className="mt-3 flex items-center gap-3 text-sm text-ink-900">
             <input
               type="checkbox"
               checked={settings.sound}
@@ -202,12 +202,12 @@ export function AlertBell() {
             />
             Ton abspielen
           </label>
-          <label className="mt-2 flex items-center gap-3 text-sm text-navy-900">
+          <label className="mt-2 flex items-center gap-3 text-sm text-ink-900">
             <input type="checkbox" checked={settings.desktop} onChange={(e) => void toggleDesktop(e.target.checked)} />
             Desktop-Benachrichtigung (auch bei anderem Tab)
           </label>
           {hint && <p className="mt-2 text-xs text-amber-800">{hint}</p>}
-          <p className="mt-3 text-[11px] text-navy-700/80">Gilt nur für diesen Browser.</p>
+          <p className="mt-3 text-[11px] text-ink-700/80">Gilt nur für diesen Browser.</p>
         </div>
       )}
     </div>

@@ -245,9 +245,9 @@ function VoiceDemoInner({ compact = false, onActiveChange }: VoiceDemoProps) {
   }, [callActive]);
 
   return (
-    <div className={compact ? "" : "rounded-2xl border border-navy-100 bg-white p-6 shadow-lg sm:p-8"}>
+    <div className={compact ? "" : "rounded-lg border border-ink-100 bg-white p-6 shadow-lg sm:p-8"}>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        {!compact && <h2 className="text-lg font-semibold text-navy-900">Sprachgespräch</h2>}
+        {!compact && <h2 className="text-lg font-semibold text-ink-900">Sprachgespräch</h2>}
         <div className="flex flex-wrap gap-2" aria-live="polite">
           <Badge
             tone={
@@ -318,12 +318,12 @@ function VoiceDemoInner({ compact = false, onActiveChange }: VoiceDemoProps) {
       </div>
 
       <div
-        className={`${compact ? "mt-4 h-56" : "mt-6 h-72"} overflow-y-auto rounded-xl bg-navy-50 p-4 text-sm`}
+        className={`${compact ? "mt-4 h-56" : "mt-6 h-72"} overflow-y-auto rounded-xl bg-ink-50 p-4 text-sm`}
         aria-live="polite"
         aria-label="Gesprächsverlauf"
       >
         {lines.length === 0 ? (
-          <p className="text-navy-700">
+          <p className="text-ink-700">
             {phase === "ended"
               ? compact
                 ? "Vielen Dank für Ihren Anruf!"
@@ -336,14 +336,14 @@ function VoiceDemoInner({ compact = false, onActiveChange }: VoiceDemoProps) {
           <ul className="space-y-2">
             {lines.map((l) =>
               l.role === "system" ? (
-                <li key={l.id} className="text-center text-xs text-navy-700">
+                <li key={l.id} className="text-center text-xs text-ink-700">
                   — {l.text} —
                 </li>
               ) : (
                 <li key={l.id} className={l.role === "agent" ? "pr-10" : "pl-10 text-right"}>
                   <span
-                    className={`inline-block rounded-2xl px-3 py-2 ${
-                      l.role === "agent" ? "bg-white text-navy-950 shadow-sm" : "bg-navy-900 text-white"
+                    className={`inline-block rounded-lg px-3 py-2 ${
+                      l.role === "agent" ? "bg-white text-ink-950 shadow-sm" : "bg-ink-900 text-white"
                     }`}
                   >
                     {l.text}
@@ -355,7 +355,7 @@ function VoiceDemoInner({ compact = false, onActiveChange }: VoiceDemoProps) {
         )}
       </div>
       {phase === "ended" && (
-        <p className="mt-3 text-xs text-navy-700">
+        <p className="mt-3 text-xs text-ink-700">
           Gesprächsnummer #{conversationId}. Termine sind erst nach Bestätigung durch einen Mitarbeiter verbindlich.
         </p>
       )}

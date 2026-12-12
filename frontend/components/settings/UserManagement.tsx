@@ -74,7 +74,7 @@ export function PasswordFields({
           onChange={(e) => onChange(password, e.target.value)}
         />
       </Field>
-      <label className="flex items-center gap-2 text-xs text-navy-700">
+      <label className="flex items-center gap-2 text-xs text-ink-700">
         <input type="checkbox" checked={visible} onChange={(e) => setVisible(e.target.checked)} />
         Passwort anzeigen
       </label>
@@ -207,7 +207,7 @@ function ResetPasswordDialog({ user, onClose, onDone }: { user: User; onClose: (
       }
     >
       <form id="reset-password" onSubmit={submit} autoComplete="off" className="space-y-4">
-        <p className="text-sm text-navy-700">
+        <p className="text-sm text-ink-700">
           Teilen Sie das neue Passwort der Person persönlich mit. Sie meldet sich damit unter „Mitarbeiter-Login“ an.
         </p>
         <PasswordFields
@@ -277,10 +277,10 @@ export function UserManagement({ currentUserId }: { currentUserId: number }) {
             return (
               <tr key={u.id}>
                 <td className="px-3 py-3">
-                  <span className="font-medium text-navy-900">{u.full_name}</span>
-                  {self && <span className="ml-2 text-xs text-navy-700">(Sie)</span>}
-                  <div className="text-xs text-navy-700">{u.email}</div>
-                  <div className="text-xs text-navy-700/70">seit {formatDate(u.created_at)}</div>
+                  <span className="font-medium text-ink-900">{u.full_name}</span>
+                  {self && <span className="ml-2 text-xs text-ink-700">(Sie)</span>}
+                  <div className="text-xs text-ink-700">{u.email}</div>
+                  <div className="text-xs text-ink-700/70">seit {formatDate(u.created_at)}</div>
                 </td>
                 <td className="px-3 py-3">
                   {self ? (

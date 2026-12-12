@@ -101,17 +101,17 @@ export default function AppointmentsPage() {
         {list.data && list.data.length > 0 && (
           <Table head={["Eingang", "Kunde", "Leistung", "Wunschzeitraum", "Zeitfenster", "Status", ""]}>
             {list.data.map((a) => (
-              <tr key={a.id} className="cursor-pointer hover:bg-navy-50" onClick={() => setOpenId(a.id)}>
+              <tr key={a.id} className="cursor-pointer hover:bg-ink-50" onClick={() => setOpenId(a.id)}>
                 <td className="whitespace-nowrap px-3 py-2">{formatDateTime(a.created_at)}</td>
                 <td className="px-3 py-2">
                   <div className="flex flex-wrap items-center gap-2">
                     {a.customer_name} <CustomerNumber value={a.customer_number} />
                   </div>
-                  <div className="text-xs text-navy-700">{a.customer_phone}</div>
-                  {a.reference_code && <div className="text-xs text-navy-700">{a.reference_code}</div>}
+                  <div className="text-xs text-ink-700">{a.customer_phone}</div>
+                  {a.reference_code && <div className="text-xs text-ink-700">{a.reference_code}</div>}
                 </td>
                 <td className="px-3 py-2">{a.service_type}</td>
-                <td className="px-3 py-2 text-navy-700">{truncate(a.preferred_period, 40)}</td>
+                <td className="px-3 py-2 text-ink-700">{truncate(a.preferred_period, 40)}</td>
                 <td className="whitespace-nowrap px-3 py-2">{formatSlot(a.requested_start, a.requested_end)}</td>
                 <td className="px-3 py-2">
                   <StatusBadge kind="appointment" status={a.status} />
@@ -277,54 +277,54 @@ function AppointmentDetail({ id, onClose, onChanged }: { id: number; onClose: ()
           )}
           <div className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
             <p>
-              <span className="text-navy-700">Status: </span>
+              <span className="text-ink-700">Status: </span>
               <StatusBadge kind="appointment" status={a.status} />
             </p>
             <p>
-              <span className="text-navy-700">Eingang: </span>
+              <span className="text-ink-700">Eingang: </span>
               {formatDateTime(a.created_at)}
             </p>
             <p>
-              <span className="text-navy-700">Kunde: </span>
+              <span className="text-ink-700">Kunde: </span>
               {a.customer_name} <CustomerNumber value={a.customer_number} />
             </p>
             <p>
-              <span className="text-navy-700">Telefon: </span>
+              <span className="text-ink-700">Telefon: </span>
               {a.customer_phone}
               <CustomerLink phone={a.customer_phone} />
             </p>
             <p>
-              <span className="text-navy-700">E-Mail: </span>
+              <span className="text-ink-700">E-Mail: </span>
               {a.customer_email ?? "– (Benachrichtigung nur telefonisch)"}
             </p>
             <p>
-              <span className="text-navy-700">Vorgangsnummer: </span>
+              <span className="text-ink-700">Vorgangsnummer: </span>
               {a.reference_code ?? "–"}
             </p>
             <p>
-              <span className="text-navy-700">Leistung: </span>
+              <span className="text-ink-700">Leistung: </span>
               {a.service_type}
             </p>
             <p>
-              <span className="text-navy-700">Wunschzeitraum: </span>
+              <span className="text-ink-700">Wunschzeitraum: </span>
               {a.preferred_period ?? "–"}
             </p>
             <p className="sm:col-span-2">
-              <span className="text-navy-700">Zeitfenster: </span>
+              <span className="text-ink-700">Zeitfenster: </span>
               {formatSlot(a.requested_start, a.requested_end)}
               {a.calendar_event &&
                 ` (Kalender: ${a.calendar_event.status === "bestaetigt" ? "bestätigt" : "reserviert"})`}
             </p>
             <p className="sm:col-span-2">
-              <span className="text-navy-700">Notizen: </span>
+              <span className="text-ink-700">Notizen: </span>
               {a.notes ?? "–"}
             </p>
             <p className="sm:col-span-2">
-              <span className="text-navy-700">Interne Notiz: </span>
+              <span className="text-ink-700">Interne Notiz: </span>
               {a.staff_note ?? "–"}
             </p>
             <p className="sm:col-span-2">
-              <span className="text-navy-700">Aus Gespräch: </span>
+              <span className="text-ink-700">Aus Gespräch: </span>
               {a.conversation_id ? `#${a.conversation_id}` : "manuell angelegt"}
             </p>
           </div>
@@ -343,7 +343,7 @@ function AppointmentDetail({ id, onClose, onChanged }: { id: number; onClose: ()
               }
             />
           ) : (
-            <p className="rounded-lg bg-navy-50 p-3 text-xs text-navy-700">
+            <p className="rounded-lg bg-ink-50 p-3 text-xs text-ink-700">
               Das Zeitfenster kann im Status „{APPOINTMENT_STATUS[a.status].label}“ nicht mehr geändert werden.
             </p>
           )}
@@ -372,8 +372,8 @@ function SlotPicker({
   const [manual, setManual] = useState(toLocalInput(current));
 
   return (
-    <div className="rounded-lg border border-navy-100 p-4">
-      <h3 className="mb-3 text-sm font-semibold text-navy-900">
+    <div className="rounded-lg border border-ink-100 p-4">
+      <h3 className="mb-3 text-sm font-semibold text-ink-900">
         {current ? "Zeitfenster ändern" : "Zeitfenster vorschlagen"}
       </h3>
       <div className="mb-3 flex flex-wrap items-end gap-3">
@@ -393,7 +393,7 @@ function SlotPicker({
           ))}
         </div>
       )}
-      <div className="mt-4 flex flex-wrap items-end gap-3 border-t border-navy-100 pt-3">
+      <div className="mt-4 flex flex-wrap items-end gap-3 border-t border-ink-100 pt-3">
         <Field label="Oder Zeitpunkt manuell (Dauer laut Einstellungen)">
           <input
             type="datetime-local"
@@ -407,7 +407,7 @@ function SlotPicker({
         </Button>
       </div>
       {canNotify && (
-        <label className="mt-3 flex items-center gap-2 text-xs text-navy-800">
+        <label className="mt-3 flex items-center gap-2 text-xs text-ink-800">
           <input type="checkbox" checked={notify} onChange={(e) => setNotify(e.target.checked)} />
           Kunden per E-Mail über den Terminvorschlag informieren
         </label>
@@ -512,7 +512,7 @@ function AppointmentForm({
           </Field>
         )}
         {!existing && (
-          <p className="text-xs text-navy-700">Das Zeitfenster wählen Sie nach dem Speichern in der Detailansicht.</p>
+          <p className="text-xs text-ink-700">Das Zeitfenster wählen Sie nach dem Speichern in der Detailansicht.</p>
         )}
         {error && <Alert>{error}</Alert>}
       </form>

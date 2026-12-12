@@ -20,15 +20,15 @@ import type { CustomerHistory, SearchHitKind } from "@/lib/types";
 
 const KIND_STYLE: Record<SearchHitKind, { icon: typeof IconChat; ring: string }> = {
   appointment: { icon: IconInbox, ring: "bg-chart-100 text-chart-700" },
-  callback: { icon: IconPhoneBack, ring: "bg-bordeaux-50 text-bordeaux-700" },
-  conversation: { icon: IconChat, ring: "bg-navy-50 text-navy-800" },
+  callback: { icon: IconPhoneBack, ring: "bg-rust-50 text-rust-700" },
+  conversation: { icon: IconChat, ring: "bg-ink-50 text-ink-800" },
 };
 
 function Count({ label, value }: { label: string; value: number }) {
   return (
-    <div className="rounded-2xl border border-navy-100 bg-white px-5 py-4 shadow-sm">
-      <p className="text-sm text-navy-700">{label}</p>
-      <p className="mt-1 font-display text-3xl font-extrabold text-navy-900">{value}</p>
+    <div className="rounded-lg border border-ink-100 bg-white px-5 py-4 shadow-sm">
+      <p className="text-sm text-ink-700">{label}</p>
+      <p className="mt-1 font-display text-3xl font-extrabold text-ink-900">{value}</p>
     </div>
   );
 }
@@ -49,7 +49,7 @@ function History() {
         title={data.name}
         description={`Kundenhistorie${data.number ? ` · Kundennummer ${data.number}` : ""} – alle Kontakte zu dieser Telefonnummer.`}
         actions={
-          <Link href="/dashboard/kunden" className="text-sm font-semibold text-bordeaux-700 hover:underline">
+          <Link href="/dashboard/kunden" className="text-sm font-semibold text-rust-700 hover:underline">
             ← Alle Kunden
           </Link>
         }
@@ -60,28 +60,28 @@ function History() {
           <ul className="space-y-3 text-sm">
             {data.number && (
               <li className="flex items-center gap-3">
-                <IconUser className="h-5 w-5 text-navy-700" />
-                <span className="text-navy-900">Kundennummer</span>
+                <IconUser className="h-5 w-5 text-ink-700" />
+                <span className="text-ink-900">Kundennummer</span>
                 <CustomerNumber value={data.number} />
               </li>
             )}
             <li className="flex items-center gap-3">
-              <IconPhone className="h-5 w-5 text-navy-700" />
-              <a href={`tel:${data.phone}`} className="font-medium text-navy-900 hover:underline">
+              <IconPhone className="h-5 w-5 text-ink-700" />
+              <a href={`tel:${data.phone}`} className="font-medium text-ink-900 hover:underline">
                 {data.phone}
               </a>
             </li>
             {data.email && (
               <li className="flex items-center gap-3">
-                <IconMail className="h-5 w-5 text-navy-700" />
-                <a href={`mailto:${data.email}`} className="break-all font-medium text-navy-900 hover:underline">
+                <IconMail className="h-5 w-5 text-ink-700" />
+                <a href={`mailto:${data.email}`} className="break-all font-medium text-ink-900 hover:underline">
                   {data.email}
                 </a>
               </li>
             )}
             <li className="flex items-center gap-3">
-              <IconCalendar className="h-5 w-5 text-navy-700" />
-              <span className="text-navy-900">Erster Kontakt am {formatDate(data.first_contact)}</span>
+              <IconCalendar className="h-5 w-5 text-ink-700" />
+              <span className="text-ink-900">Erster Kontakt am {formatDate(data.first_contact)}</span>
             </li>
           </ul>
         </Card>
@@ -96,7 +96,7 @@ function History() {
         {data.timeline.length === 0 ? (
           <EmptyState>Keine Kontakte.</EmptyState>
         ) : (
-          <ol className="relative space-y-1 before:absolute before:bottom-4 before:left-[1.4rem] before:top-4 before:w-px before:bg-navy-100">
+          <ol className="relative space-y-1 before:absolute before:bottom-4 before:left-[1.4rem] before:top-4 before:w-px before:bg-ink-100">
             {data.timeline.map((h) => {
               const style = KIND_STYLE[h.kind];
               const Icon = style.icon;
@@ -104,7 +104,7 @@ function History() {
                 <li key={`${h.kind}-${h.id}`}>
                   <Link
                     href={hitHref(h.kind, h.id)}
-                    className="relative flex items-start gap-4 rounded-xl px-2 py-3 transition-colors hover:bg-navy-50"
+                    className="relative flex items-start gap-4 rounded-xl px-2 py-3 transition-colors hover:bg-ink-50"
                   >
                     <span
                       className={`relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full ring-4 ring-white ${style.ring}`}
@@ -113,11 +113,11 @@ function History() {
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                        <span className="text-sm font-semibold text-navy-950">{KIND_LABELS[h.kind]}</span>
-                        <span className="text-xs text-navy-700">{formatDateTime(h.timestamp)}</span>
+                        <span className="text-sm font-semibold text-ink-950">{KIND_LABELS[h.kind]}</span>
+                        <span className="text-xs text-ink-700">{formatDateTime(h.timestamp)}</span>
                         <HitBadge hit={h} />
                       </span>
-                      {h.subtitle && <span className="mt-1 block text-sm text-navy-800">{h.subtitle}</span>}
+                      {h.subtitle && <span className="mt-1 block text-sm text-ink-800">{h.subtitle}</span>}
                     </span>
                   </Link>
                 </li>

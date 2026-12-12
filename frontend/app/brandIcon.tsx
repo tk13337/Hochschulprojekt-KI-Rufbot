@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 
 /**
  * Tab-Symbol und App-Symbol im Stil des Dashboard-Logos (components/layout/Brand.tsx):
- * „KI“ in Weiß auf bordeauxrotem Verlauf mit abgerundeten Ecken. Wird beim Build als PNG erzeugt.
+ * „KI“ in Weiß auf signalorangem Verlauf mit abgerundeten Ecken. Wird beim Build als PNG erzeugt.
  * Die Buchstaben sind als Formen gezeichnet, weil der Bildgenerator keine fette Schrift mitbringt.
  */
 export function brandIcon(size: number, radius: number) {
@@ -13,7 +13,7 @@ export function brandIcon(size: number, radius: number) {
         height: "100%",
         display: "flex",
         borderRadius: radius,
-        background: "linear-gradient(135deg, #8e2a37 0%, #5e1520 100%)",
+        background: "linear-gradient(135deg, #c44d14 0%, #8a2f0c 100%)",
       }}
     >
       <svg width={size} height={size} viewBox="0 0 100 100">

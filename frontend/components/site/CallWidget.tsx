@@ -70,17 +70,17 @@ export function CallWidget({ companyName }: { companyName: string }) {
           aria-modal="false"
           aria-label={`Anruf beim KI-Assistenten von ${companyName}`}
           hidden={!open}
-          className={`flex fixed bottom-24 right-4 z-50 w-[min(24rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-navy-100 sm:right-6`}
+          className={`flex fixed bottom-24 right-4 z-50 w-[min(24rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-md bg-white shadow-2xl ring-1 ring-ink-100 sm:right-6`}
         >
-          <header className="brand-surface brand-deep flex items-start justify-between gap-3 bg-navy-900 px-5 py-4 text-white">
+          <header className="brand-surface brand-deep flex items-start justify-between gap-3 bg-ink-900 px-5 py-4 text-white">
             <div>
               <p className="text-sm font-semibold">KI-Assistent · {companyName}</p>
-              <p className="text-xs text-navy-100">Rund um die Uhr erreichbar – auch wenn gerade niemand Zeit hat</p>
+              <p className="text-xs text-ink-100">Rund um die Uhr erreichbar – auch wenn gerade niemand Zeit hat</p>
             </div>
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="rounded p-1 text-navy-100 hover:bg-navy-800"
+              className="rounded p-1 text-ink-100 hover:bg-ink-800"
               aria-label={callActive ? "Fenster minimieren (Gespräch läuft weiter)" : "Fenster schließen"}
             >
               ✕
@@ -97,8 +97,8 @@ export function CallWidget({ companyName }: { companyName: string }) {
               </>
             ) : (
               <div className="pt-4">
-                <p className="font-display text-base font-bold text-navy-900">Bevor es losgeht</p>
-                <ul className="mt-3 space-y-2 text-sm leading-snug text-navy-800">
+                <p className="font-display text-base font-bold text-ink-900">Bevor es losgeht</p>
+                <ul className="mt-3 space-y-2 text-sm leading-snug text-ink-800">
                   <li>
                     • Sie sprechen mit einer <strong>künstlichen Intelligenz</strong>, nicht mit einem Menschen.
                   </li>
@@ -109,9 +109,9 @@ export function CallWidget({ companyName }: { companyName: string }) {
                   </li>
                   <li>• Bitte nennen Sie keine sensiblen Daten wie Bank- oder Gesundheitsdaten.</li>
                 </ul>
-                <p className="mt-3 text-xs text-navy-700">
+                <p className="mt-3 text-xs text-ink-700">
                   Details in der{" "}
-                  <Link href="/datenschutz" className="font-semibold text-bordeaux-700 underline">
+                  <Link href="/datenschutz" className="font-semibold text-rust-700 underline">
                     Datenschutzerklärung
                   </Link>
                   .
@@ -119,7 +119,7 @@ export function CallWidget({ companyName }: { companyName: string }) {
                 <button
                   type="button"
                   onClick={() => setConsent(true)}
-                  className="brand-surface mt-4 w-full rounded-xl bg-bordeaux-700 px-4 py-3 text-sm font-semibold text-white hover:bg-bordeaux-600"
+                  className="brand-surface mt-4 w-full rounded bg-rust-700 px-4 py-3 text-sm font-semibold text-white hover:bg-rust-600"
                 >
                   Verstanden – Gespräch vorbereiten
                 </button>
@@ -135,8 +135,8 @@ export function CallWidget({ companyName }: { companyName: string }) {
         aria-expanded={open}
         aria-controls={mounted ? panelId : undefined}
         aria-label={open ? "Anruffenster schließen" : "Mit unserem KI-Telefonassistenten sprechen"}
-        className={`brand-surface fixed bottom-5 right-4 z-50 flex items-center gap-2 rounded-full px-4 py-4 text-white shadow-xl transition-colors sm:right-6 ${
-          callActive ? "animate-pulse bg-emerald-600 hover:bg-emerald-700" : "bg-bordeaux-700 hover:bg-bordeaux-600"
+        className={`brand-surface fixed bottom-5 right-4 z-50 flex items-center gap-2 rounded-md px-4 py-4 text-white shadow-xl transition-colors sm:right-6 ${
+          callActive ? "animate-pulse bg-emerald-600 hover:bg-emerald-700" : "bg-rust-700 hover:bg-rust-600"
         }`}
       >
         <PhoneIcon />

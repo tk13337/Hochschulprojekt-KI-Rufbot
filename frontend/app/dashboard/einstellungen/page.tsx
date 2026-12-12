@@ -65,7 +65,7 @@ export default function SettingsPage() {
                     {integrations.data.voice_configured ? "eingerichtet" : "Zugangsdaten fehlen"}
                   </Badge>
                 </div>
-                <p className="mt-1 text-xs text-navy-700">
+                <p className="mt-1 text-xs text-ink-700">
                   API-Schlüssel werden ausschließlich serverseitig in der Datei <code>.env</code> gepflegt und hier nie
                   angezeigt (ELEVENLABS_API_KEY, ELEVENLABS_AGENT_ID). Anleitung: docs/SETUP_VOICE_AGENT.md
                 </p>
@@ -79,7 +79,7 @@ export default function SettingsPage() {
                       : integrations.data.calendar_provider}
                   </Badge>
                 </div>
-                <p className="mt-1 text-xs text-navy-700">
+                <p className="mt-1 text-xs text-ink-700">
                   Google Calendar ist vorbereitet, aber nicht angebunden (docs/SETUP_CALENDAR.md).
                 </p>
               </li>
@@ -90,7 +90,7 @@ export default function SettingsPage() {
                     {integrations.data.email_configured ? "aktiv (Brevo)" : "nur simuliert"}
                   </Badge>
                 </div>
-                <p className="mt-1 text-xs text-navy-700">
+                <p className="mt-1 text-xs text-ink-700">
                   Terminbestätigungen per E-Mail. Ohne Zugangsdaten (BREVO_API_KEY, NOTIFY_SENDER_EMAIL) wird der
                   Versand nur simuliert und protokolliert.
                 </p>
@@ -100,7 +100,7 @@ export default function SettingsPage() {
                   <span className="font-medium">Telefonnummer (Twilio über ElevenLabs)</span>
                   <Badge tone="neutral">nicht eingerichtet</Badge>
                 </div>
-                <p className="mt-1 text-xs text-navy-700">
+                <p className="mt-1 text-xs text-ink-700">
                   Einrichtung im ElevenLabs-Dashboard, siehe docs/SETUP_TELEPHONY.md.
                 </p>
               </li>
@@ -269,7 +269,7 @@ function CompanyForm({
               />
               <span>
                 Gesprächsverläufe (Text) speichern
-                <span className="block text-xs text-navy-700">
+                <span className="block text-xs text-ink-700">
                   Standard: aus (Datensparsamkeit). Audio wird nie gespeichert.
                 </span>
               </span>
@@ -277,7 +277,7 @@ function CompanyForm({
           </div>
         </Card>
         <Card title="Direktbuchung durch die KI">
-          <p className="mb-3 text-sm text-navy-700">
+          <p className="mb-3 text-sm text-ink-700">
             Bei diesen Routineleistungen bucht die KI einen Termin sofort verbindlich, wenn das gewählte Zeitfenster
             frei ist. Alle anderen Termine bleiben Anfragen, die ein Mitarbeiter bestätigt. Schildert der Anrufer ein
             Problem (z. B. Geräusch, Defekt, Unfall), entscheidet ebenfalls ein Mitarbeiter.

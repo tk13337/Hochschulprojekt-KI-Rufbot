@@ -92,10 +92,10 @@ export function NotifyDialog({
           ) : (
             <Alert tone="warning">{preview.data.reason}</Alert>
           )}
-          <div className={`rounded-lg border border-navy-100 p-4 ${notify ? "" : "opacity-60"}`}>
-            <p className="text-xs uppercase tracking-wide text-navy-700">Vorschau</p>
-            <p className="mt-1 font-semibold text-navy-900">{preview.data.subject}</p>
-            <pre className="mt-2 whitespace-pre-wrap font-sans text-navy-800">{preview.data.body}</pre>
+          <div className={`rounded-lg border border-ink-100 p-4 ${notify ? "" : "opacity-60"}`}>
+            <p className="text-xs uppercase tracking-wide text-ink-700">Vorschau</p>
+            <p className="mt-1 font-semibold text-ink-900">{preview.data.subject}</p>
+            <pre className="mt-2 whitespace-pre-wrap font-sans text-ink-800">{preview.data.body}</pre>
           </div>
         </div>
       )}

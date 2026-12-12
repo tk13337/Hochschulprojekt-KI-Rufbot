@@ -16,11 +16,11 @@ export default function ErrorPage({ error, retry }: { error: unknown; retry: () 
   }, [error]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-navy-900 px-4">
-      <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-xl">
+    <div className="flex min-h-screen items-center justify-center bg-ink-900 px-4">
+      <div className="w-full max-w-md rounded-lg bg-white p-8 shadow-xl">
         <Brand />
-        <h1 className="mt-6 text-xl font-semibold text-navy-900">Da ist etwas schiefgelaufen</h1>
-        <p className="mt-2 text-sm text-navy-700">
+        <h1 className="mt-6 text-xl font-semibold text-ink-900">Da ist etwas schiefgelaufen</h1>
+        <p className="mt-2 text-sm text-ink-700">
           Die Seite ist auf einen unerwarteten Fehler gestoßen. Ihre bereits gespeicherten Gespräche, Termine und
           Rückrufe sind davon nicht betroffen.
         </p>
@@ -29,7 +29,7 @@ export default function ErrorPage({ error, retry }: { error: unknown; retry: () 
           <Button variant="secondary" onClick={() => window.location.reload()}>
             Seite neu laden
           </Button>
-          <Link href="/" className="self-center text-sm text-navy-700 hover:underline">
+          <Link href="/" className="self-center text-sm text-ink-700 hover:underline">
             Zur Startseite
           </Link>
         </div>

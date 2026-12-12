@@ -110,7 +110,7 @@ lineare Folge einzelner Prüfungen und blieben in Teilfunktionen schlechter lesb
 | **Typen für alle API-Daten in `lib/types.ts`**, kein `any` | Passt das Backend nicht mehr zum Frontend, meldet `tsc` den Fehler. |
 | **Statusnamen und -farben aus `lib/labels.ts`** | Gleiche Begriffe auf allen Seiten. |
 | **Komponenten in `PascalCase`, Hooks mit `use…`, Dateien wie die Komponente** | Konvention von React; Voraussetzung für die Hooks-Regeln von ESLint. |
-| **Farben nur über Design-Tokens** (`navy-*`, `bordeaux-*`, `chart-*`, `status-*` in `globals.css`) | Einheitliche Gestaltung; Änderungen an einer Stelle. |
+| **Farben nur über Design-Tokens** (`ink-*` Anthrazit, `rust-*` Signalorange, `chart-*`, `status-*` in `globals.css`) | Einheitliche Gestaltung; Änderungen an einer Stelle. |
 | **Barrierefreiheit:** Beschriftungen für Eingaben (`<label>`/`aria-label`), Buttons mit Text oder `aria-label`, Status nie nur über Farbe | Bedienbar mit Tastatur und Screenreader; die Browser-Tests suchen Elemente über diese Namen. |
 | **Dateikommentar** `/** … */` am Anfang und **ein Kommentar an jeder exportierten Funktion, Komponente und Klasse** (Ausnahme: Symbole in `components/ui/icons.tsx`) | PR-13; erleichtert neuen Teammitgliedern den Einstieg. Geprüft durch ESLint (`jsdoc/require-jsdoc`). |
 

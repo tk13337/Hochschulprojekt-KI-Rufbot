@@ -45,15 +45,15 @@ export function OwnAccount({ user }: { user: User }) {
   return (
     <Card title="Mein Konto">
       <dl className="mb-5 grid gap-x-4 gap-y-1 text-sm sm:grid-cols-[auto_1fr]">
-        <dt className="text-navy-700">Name</dt>
-        <dd className="font-medium text-navy-900">{user.full_name}</dd>
-        <dt className="text-navy-700">Anmeldename</dt>
-        <dd className="text-navy-900">{user.email}</dd>
-        <dt className="text-navy-700">Rolle</dt>
-        <dd className="text-navy-900">{user.role === "admin" ? "Administrator" : "Mitarbeiter"}</dd>
+        <dt className="text-ink-700">Name</dt>
+        <dd className="font-medium text-ink-900">{user.full_name}</dd>
+        <dt className="text-ink-700">Anmeldename</dt>
+        <dd className="text-ink-900">{user.email}</dd>
+        <dt className="text-ink-700">Rolle</dt>
+        <dd className="text-ink-900">{user.role === "admin" ? "Administrator" : "Mitarbeiter"}</dd>
       </dl>
-      <form onSubmit={submit} autoComplete="off" className="space-y-4 border-t border-navy-100 pt-4">
-        <p className="text-sm font-medium text-navy-900">Passwort ändern</p>
+      <form onSubmit={submit} autoComplete="off" className="space-y-4 border-t border-ink-100 pt-4">
+        <p className="text-sm font-medium text-ink-900">Passwort ändern</p>
         <Field label="Aktuelles Passwort" htmlFor="own-current-password">
           <input
             id="own-current-password"

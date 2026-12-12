@@ -23,7 +23,7 @@ import {
   CallButton,
   Container,
   CtaBand,
-  HeroBackdrop,
+  Eyebrow,
   PageLoading,
   SectionTitle,
   ServiceCard,
@@ -72,51 +72,47 @@ export function HomePage() {
 
   return (
     <>
-      <section className="brand-surface brand-deep relative overflow-hidden bg-navy-900 text-white">
-        <HeroBackdrop />
-        <Container className="relative grid items-center gap-12 pb-28 pt-14 lg:grid-cols-2 lg:pb-36 lg:pt-20">
+      <section className="relative overflow-hidden border-b border-ink-100 bg-ink-50">
+        <Container className="relative grid items-center gap-12 pb-16 pt-12 lg:grid-cols-2 lg:pb-20 lg:pt-16">
           <div className="animate-rise">
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium text-navy-100">
-              <span className="h-2 w-2 rounded-full bg-emerald-400" aria-hidden="true" />
-              KI-Assistent rund um die Uhr erreichbar
-            </span>
-            <h1 className="mt-5 font-display text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
-              Ihr Auto in <span className="text-bordeaux-100">besten Händen</span>.
+            <Eyebrow>Freie Kfz-Meisterwerkstatt · Flensburg</Eyebrow>
+            <h1 className="mt-5 font-display text-6xl font-extrabold uppercase leading-[0.9] tracking-tight text-ink-900 sm:text-7xl lg:text-8xl">
+              Ihr Auto in <span className="text-rust-700">besten Händen.</span>
             </h1>
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-navy-100">
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-700">
               {site?.company.description ?? "Freie Kfz-Meisterwerkstatt für alle Marken in Flensburg."}
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <CallButton large>Jetzt anrufen</CallButton>
               <Link
                 href="/leistungen"
-                className="inline-flex items-center gap-2 rounded-full border border-white/20 px-7 py-3.5 font-semibold transition hover:bg-white/10"
+                className="inline-flex items-center gap-2 rounded-md border-2 border-ink-900 px-7 py-3 font-display text-lg font-bold uppercase tracking-wide text-ink-900 transition-colors hover:bg-ink-900 hover:text-ink-50"
               >
                 Leistungen ansehen <IconArrowRight className="h-4 w-4" />
               </Link>
             </div>
+            <p className="mt-6 flex items-center gap-2 text-sm font-medium text-ink-700">
+              <span className="h-2 w-2 bg-emerald-600" aria-hidden="true" />
+              Telefon-Assistent rund um die Uhr erreichbar
+            </p>
           </div>
           <HeroIllustration className="w-full max-w-xl animate-rise justify-self-center [animation-delay:150ms]" />
         </Container>
       </section>
 
-      <Container className="relative z-10 -mt-16">
-        <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          {STRENGTHS.map(({ icon: Icon, title, text }, i) => (
-            <li
-              key={title}
-              className="animate-rise rounded-2xl border border-navy-100 bg-white p-4 shadow-lg shadow-navy-900/5 sm:p-6"
-              style={{ animationDelay: `${200 + i * 80}ms` }}
-            >
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-bordeaux-50 text-bordeaux-700 sm:h-11 sm:w-11">
-                <Icon className="h-5 w-5 sm:h-6 sm:w-6" />
-              </span>
-              <p className="mt-3 font-display text-sm font-bold text-navy-900 sm:mt-4 sm:text-base">{title}</p>
-              <p className="mt-1 text-xs leading-relaxed text-navy-700 sm:text-sm">{text}</p>
-            </li>
-          ))}
-        </ul>
-      </Container>
+      <section className="border-b border-ink-100 bg-white">
+        <Container>
+          <ul className="grid grid-cols-2 divide-ink-100 lg:grid-cols-4 lg:divide-x">
+            {STRENGTHS.map(({ icon: Icon, title, text }) => (
+              <li key={title} className="py-6 sm:py-8 lg:px-6 lg:first:pl-0 lg:last:pr-0">
+                <Icon className="h-7 w-7 text-rust-700" />
+                <p className="mt-3 font-display text-xl font-bold uppercase leading-tight text-ink-900">{title}</p>
+                <p className="mt-1 text-sm leading-relaxed text-ink-700">{text}</p>
+              </li>
+            ))}
+          </ul>
+        </Container>
+      </section>
 
       {!site ? <PageLoading /> : <HomeContent site={site} />}
     </>
@@ -137,7 +133,7 @@ function HomeContent({ site }: { site: SiteData }) {
             />
             <Link
               href="/leistungen"
-              className="mb-10 inline-flex items-center gap-1.5 font-semibold text-bordeaux-700 hover:underline"
+              className="mb-10 inline-flex items-center gap-1.5 font-semibold text-rust-700 hover:underline"
             >
               Alle {services.length} Leistungen <IconArrowRight className="h-4 w-4" />
             </Link>
@@ -150,7 +146,7 @@ function HomeContent({ site }: { site: SiteData }) {
         </Container>
       </section>
 
-      <section className="bg-navy-50 py-20">
+      <section className="bg-ink-50 py-20">
         <Container>
           <SectionTitle
             eyebrow="So einfach geht's"
@@ -160,15 +156,13 @@ function HomeContent({ site }: { site: SiteData }) {
           />
           <ol className="grid gap-6 md:grid-cols-3">
             {STEPS.map(({ icon: Icon, title, text }, i) => (
-              <li key={title} className="relative rounded-2xl bg-white p-7 shadow-sm">
-                <span className="absolute right-6 top-5 font-display text-5xl font-extrabold text-navy-100">
-                  {i + 1}
+              <li key={title} className="relative border-t-4 border-ink-900 bg-white p-7">
+                <span className="font-display text-6xl font-extrabold leading-none text-rust-700">
+                  {String(i + 1).padStart(2, "0")}
                 </span>
-                <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-navy-900 text-white brand-surface">
-                  <Icon className="h-6 w-6" />
-                </span>
-                <p className="mt-5 font-display text-lg font-bold text-navy-900">{title}</p>
-                <p className="mt-2 leading-relaxed text-navy-700">{text}</p>
+                <Icon className="absolute right-7 top-8 h-7 w-7 text-ink-700" />
+                <p className="mt-4 font-display text-2xl font-bold uppercase text-ink-900">{title}</p>
+                <p className="mt-2 leading-relaxed text-ink-700">{text}</p>
               </li>
             ))}
           </ol>
@@ -176,7 +170,7 @@ function HomeContent({ site }: { site: SiteData }) {
             <CallButton large>Jetzt mit dem KI-Assistenten sprechen</CallButton>
             <Link
               href="/termin"
-              className="inline-flex items-center gap-1.5 font-semibold text-navy-900 hover:underline"
+              className="inline-flex items-center gap-1.5 font-semibold text-ink-900 hover:underline"
             >
               <IconCheck className="h-5 w-5" /> Terminstatus prüfen
             </Link>
@@ -188,31 +182,31 @@ function HomeContent({ site }: { site: SiteData }) {
         <Container>
           <SectionTitle eyebrow="Besuchen Sie uns" title="Öffnungszeiten & Kontakt" />
           <div className="grid gap-6 lg:grid-cols-3">
-            <div className="rounded-2xl border border-navy-100 p-7">
-              <p className="font-display text-lg font-bold text-navy-900">Öffnungszeiten</p>
+            <div className="rounded-md border border-ink-100 p-7">
+              <p className="font-display text-2xl font-bold uppercase text-ink-900">Öffnungszeiten</p>
               <div className="mt-4">
                 <OpeningHoursTable hours={company.opening_hours} />
               </div>
             </div>
-            <div className="rounded-2xl border border-navy-100 p-7">
-              <p className="font-display text-lg font-bold text-navy-900">Kontakt</p>
-              <ul className="mt-4 space-y-4 text-navy-800">
+            <div className="rounded-md border border-ink-100 p-7">
+              <p className="font-display text-2xl font-bold uppercase text-ink-900">Kontakt</p>
+              <ul className="mt-4 space-y-4 text-ink-800">
                 <li className="flex gap-3">
-                  <IconPin className="h-5 w-5 shrink-0 text-bordeaux-700" /> {company.address}
+                  <IconPin className="h-5 w-5 shrink-0 text-rust-700" /> {company.address}
                 </li>
                 <li className="flex gap-3">
-                  <PhoneIcon className="h-5 w-5 shrink-0 text-bordeaux-700" /> {company.phone}
+                  <PhoneIcon className="h-5 w-5 shrink-0 text-rust-700" /> {company.phone}
                 </li>
                 <li className="flex gap-3">
-                  <IconMail className="h-5 w-5 shrink-0 text-bordeaux-700" /> {company.email}
+                  <IconMail className="h-5 w-5 shrink-0 text-rust-700" /> {company.email}
                 </li>
               </ul>
             </div>
-            <Link href="/kontakt" className="group overflow-hidden rounded-2xl border border-navy-100">
+            <Link href="/kontakt" className="group overflow-hidden rounded-md border border-ink-100">
               <MapIllustration className="h-48 w-full" />
-              <span className="flex items-center justify-between px-7 py-4 font-semibold text-navy-900">
+              <span className="flex items-center justify-between px-7 py-4 font-semibold text-ink-900">
                 Anfahrt & Parken{" "}
-                <IconArrowRight className="h-4 w-4 text-bordeaux-700 transition group-hover:translate-x-1" />
+                <IconArrowRight className="h-4 w-4 text-rust-700 transition group-hover:translate-x-1" />
               </span>
             </Link>
           </div>

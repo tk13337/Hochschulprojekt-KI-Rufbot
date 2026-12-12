@@ -60,15 +60,15 @@ function Tile({
   children?: ReactNode;
 }) {
   return (
-    <div className="rounded-2xl border border-navy-100 bg-white p-5 shadow-sm">
+    <div className="rounded-lg border border-ink-100 bg-white p-5 shadow-sm">
       <div className="flex items-start justify-between gap-3">
-        <p className="text-sm font-medium text-navy-700">{label}</p>
-        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-navy-50 text-chart-700">
+        <p className="text-sm font-medium text-ink-700">{label}</p>
+        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-ink-50 text-chart-700">
           <Icon className="h-5 w-5" />
         </span>
       </div>
-      <p className="mt-1 font-display text-3xl font-extrabold tracking-tight text-navy-900">{value}</p>
-      <p className="mt-1 text-xs text-navy-700">{hint}</p>
+      <p className="mt-1 font-display text-3xl font-extrabold tracking-tight text-ink-900">{value}</p>
+      <p className="mt-1 text-xs text-ink-700">{hint}</p>
       {children}
     </div>
   );
@@ -81,7 +81,7 @@ function Delta({ current, previous, days }: { current: number; previous: number;
   const arrow = change > 0 ? "▲" : change < 0 ? "▼" : "■";
   return (
     <>
-      <span className="font-semibold text-navy-900">
+      <span className="font-semibold text-ink-900">
         <span aria-hidden="true" className="mr-0.5 text-[11px]">
           {arrow}
         </span>
@@ -106,7 +106,7 @@ export default function StatisticsPage() {
         title="Statistik"
         description="Auswertung der Gespräche, Terminanfragen und Rückrufwünsche – live aus der Datenbank berechnet."
         actions={
-          <div role="group" aria-label="Zeitraum" className="flex gap-1 rounded-xl border border-navy-100 bg-white p-1">
+          <div role="group" aria-label="Zeitraum" className="flex gap-1 rounded-xl border border-ink-100 bg-white p-1">
             {RANGES.map((r) => (
               <Button
                 key={r}

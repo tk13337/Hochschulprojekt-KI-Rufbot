@@ -92,18 +92,20 @@ export function Logo({ name, light = false }: { name: string; light?: boolean })
   return (
     <span className="flex items-center gap-2.5">
       <span
-        className={`flex h-10 w-10 items-center justify-center rounded-xl font-display text-sm font-extrabold tracking-tight ${
-          light ? "bg-white text-navy-900" : "brand-surface bg-navy-900 text-white"
+        className={`flex h-10 w-10 items-center justify-center rounded-sm border-b-4 border-rust-700 font-display text-lg font-extrabold tracking-tight ${
+          light ? "bg-white text-ink-900" : "brand-surface bg-ink-900 text-white"
         }`}
       >
         NW
       </span>
       <span className="leading-tight">
-        <span className={`block font-display text-base font-bold ${light ? "text-white" : "text-navy-900"}`}>
+        <span
+          className={`block font-display text-xl font-extrabold uppercase leading-none ${light ? "text-white" : "text-ink-900"}`}
+        >
           {name.replace(/ Kfz-Service$/, "")}
         </span>
         <span
-          className={`block whitespace-nowrap text-[11px] uppercase tracking-[0.14em] max-[359px]:tracking-[0.04em] ${light ? "text-navy-100" : "text-navy-700"}`}
+          className={`block whitespace-nowrap text-[11px] uppercase tracking-[0.14em] max-[359px]:tracking-[0.04em] ${light ? "text-ink-100" : "text-ink-700"}`}
         >
           Kfz-Service · Flensburg
         </span>
@@ -122,7 +124,7 @@ export function SiteHeader({ name }: { name: string }) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-navy-100/80 bg-white/90 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b-2 border-ink-900 bg-white">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-8">
         <Link href="/" aria-label={`${name} – Startseite`} onClick={() => setMenuOpen(false)}>
           <Logo name={name} />
@@ -135,8 +137,8 @@ export function SiteHeader({ name }: { name: string }) {
               aria-current={isActive(pathname, n.href) ? "page" : undefined}
               className={`whitespace-nowrap rounded-lg px-3 py-2 font-medium transition-colors ${
                 isActive(pathname, n.href)
-                  ? "bg-navy-50 text-bordeaux-700"
-                  : "text-navy-800 hover:bg-navy-50 hover:text-navy-900"
+                  ? "bg-ink-50 text-rust-700"
+                  : "text-ink-800 hover:bg-ink-50 hover:text-ink-900"
               }`}
             >
               {n.label}
@@ -144,12 +146,12 @@ export function SiteHeader({ name }: { name: string }) {
           ))}
         </nav>
         <div className="flex items-center gap-2">
-          <ThemeToggle className="rounded-full text-navy-800 hover:bg-navy-50" />
+          <ThemeToggle className="rounded-md text-ink-800 hover:bg-ink-50" />
           <Link
             href="/login"
             aria-label="Mitarbeiter-Login"
             title="Mitarbeiter-Login"
-            className="hidden items-center gap-2 whitespace-nowrap rounded-full border border-navy-100 px-3 py-2.5 text-sm font-semibold text-navy-900 transition-colors hover:bg-navy-50 sm:flex xl:px-4"
+            className="hidden items-center gap-2 whitespace-nowrap rounded-md border border-ink-100 px-3 py-2.5 text-sm font-semibold text-ink-900 transition-colors hover:bg-ink-50 sm:flex xl:px-4"
           >
             <IconUser className="h-4 w-4" />
             <span className="sm:inline lg:hidden xl:inline">Mitarbeiter-Login</span>
@@ -157,7 +159,7 @@ export function SiteHeader({ name }: { name: string }) {
           <button
             type="button"
             onClick={openCallWidget}
-            className="brand-surface hidden items-center gap-2 whitespace-nowrap rounded-full bg-bordeaux-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-bordeaux-600 sm:flex"
+            className="brand-surface hidden items-center gap-2 whitespace-nowrap rounded-md bg-rust-700 px-5 py-2 font-display text-base font-bold uppercase tracking-wide text-white transition-colors hover:bg-rust-600 sm:flex"
           >
             <PhoneIcon className="h-4 w-4" /> Termin anfragen
           </button>
@@ -167,7 +169,7 @@ export function SiteHeader({ name }: { name: string }) {
             aria-expanded={menuOpen}
             aria-controls="mobile-nav"
             aria-label={menuOpen ? "Menü schließen" : "Menü öffnen"}
-            className="rounded-lg p-2 text-navy-900 hover:bg-navy-50 lg:hidden"
+            className="rounded-lg p-2 text-ink-900 hover:bg-ink-50 lg:hidden"
           >
             {menuOpen ? <IconClose /> : <IconMenu />}
           </button>
@@ -177,7 +179,7 @@ export function SiteHeader({ name }: { name: string }) {
         <nav
           id="mobile-nav"
           aria-label="Mobile Navigation"
-          className="border-t border-navy-100 bg-white px-4 pb-4 lg:hidden"
+          className="border-t border-ink-100 bg-white px-4 pb-4 lg:hidden"
         >
           {NAV.map((n) => (
             <Link
@@ -185,7 +187,7 @@ export function SiteHeader({ name }: { name: string }) {
               href={n.href}
               onClick={() => setMenuOpen(false)}
               className={`block rounded-lg px-3 py-3 font-medium ${
-                isActive(pathname, n.href) ? "bg-navy-50 text-bordeaux-700" : "text-navy-900"
+                isActive(pathname, n.href) ? "bg-ink-50 text-rust-700" : "text-ink-900"
               }`}
             >
               {n.label}
@@ -197,14 +199,14 @@ export function SiteHeader({ name }: { name: string }) {
               setMenuOpen(false);
               openCallWidget();
             }}
-            className="brand-surface mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-bordeaux-700 px-5 py-3 font-semibold text-white"
+            className="brand-surface mt-2 flex w-full items-center justify-center gap-2 rounded-md bg-rust-700 px-5 py-3 font-semibold text-white"
           >
             <PhoneIcon className="h-4 w-4" /> Jetzt anrufen
           </button>
           <Link
             href="/login"
             onClick={() => setMenuOpen(false)}
-            className="mt-2 block rounded-full border border-navy-100 px-5 py-3 text-center font-semibold text-navy-900"
+            className="mt-2 block rounded-md border border-ink-100 px-5 py-3 text-center font-semibold text-ink-900"
           >
             Mitarbeiter-Login
           </Link>
@@ -222,10 +224,10 @@ export function OpeningHoursTable({ hours, dark = false }: { hours: PublicCompan
         {WEEKDAYS.map(({ key, label }) => {
           const ranges = hours[key] ?? [];
           return (
-            <tr key={key} className={dark ? "" : "border-b border-navy-100 last:border-0"}>
-              <td className={`py-1.5 ${dark ? "text-navy-100" : "text-navy-700"}`}>{label}</td>
+            <tr key={key} className={dark ? "" : "border-b border-ink-100 last:border-0"}>
+              <td className={`py-1.5 ${dark ? "text-ink-100" : "text-ink-700"}`}>{label}</td>
               <td
-                className={`py-1.5 text-right font-medium ${ranges.length ? "" : dark ? "text-navy-100/70" : "text-navy-700/70"}`}
+                className={`py-1.5 text-right font-medium ${ranges.length ? "" : dark ? "text-ink-100/70" : "text-ink-700/70"}`}
               >
                 {ranges.length ? ranges.map(([a, b]) => `${a}–${b} Uhr`).join(", ") : "geschlossen"}
               </td>
@@ -240,7 +242,8 @@ export function OpeningHoursTable({ hours, dark = false }: { hours: PublicCompan
 function SiteFooter({ site }: { site: SiteData }) {
   const { company, name } = site;
   return (
-    <footer className="brand-surface brand-deep bg-navy-950 text-sm text-navy-100">
+    <footer className="brand-surface brand-deep relative bg-ink-950 text-sm text-ink-100">
+      <div aria-hidden="true" className="hazard-stripe h-2" />
       {/* pb-28: Platz für den schwebenden Hörer-Button, damit er keine Links verdeckt */}
       <div className="mx-auto grid max-w-6xl gap-10 px-4 pb-10 pt-14 sm:px-8 md:grid-cols-2 lg:grid-cols-4">
         <div>
@@ -248,19 +251,19 @@ function SiteFooter({ site }: { site: SiteData }) {
           <p className="mt-4 leading-relaxed">{company.description}</p>
         </div>
         <div>
-          <p className="font-display font-semibold text-white">Kontakt</p>
+          <p className="font-display text-lg font-bold uppercase tracking-wide text-white">Kontakt</p>
           <p className="mt-3">{company.address}</p>
           <p className="mt-1">{company.phone}</p>
           <p className="mt-1">{company.email}</p>
         </div>
         <div>
-          <p className="font-display font-semibold text-white">Öffnungszeiten</p>
+          <p className="font-display text-lg font-bold uppercase tracking-wide text-white">Öffnungszeiten</p>
           <div className="mt-2">
             <OpeningHoursTable hours={company.opening_hours} dark />
           </div>
         </div>
         <div>
-          <p className="font-display font-semibold text-white">Seiten</p>
+          <p className="font-display text-lg font-bold uppercase tracking-wide text-white">Seiten</p>
           <ul className="mt-3 space-y-2">
             {NAV.map((n) => (
               <li key={n.href}>
@@ -272,7 +275,7 @@ function SiteFooter({ site }: { site: SiteData }) {
           </ul>
         </div>
       </div>
-      <div className="border-t border-navy-800">
+      <div className="border-t border-ink-800">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 pb-28 pt-6 text-xs sm:px-8">
           <p>© {company.name} · Freie Kfz-Meisterwerkstatt in Flensburg</p>
           <div className="flex flex-wrap items-center gap-4">
@@ -282,7 +285,7 @@ function SiteFooter({ site }: { site: SiteData }) {
             <Link href="/datenschutz" className="hover:text-white">
               Datenschutz
             </Link>
-            <Link href="/login" className="rounded-lg border border-navy-700 px-3 py-1.5 hover:bg-navy-800">
+            <Link href="/login" className="rounded-md border border-ink-700 px-3 py-1.5 hover:bg-ink-800">
               Mitarbeiter-Login
             </Link>
           </div>

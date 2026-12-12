@@ -48,15 +48,15 @@ function Tile({
   children?: ReactNode;
 }) {
   return (
-    <div className="rounded-2xl border border-navy-100 bg-white p-5 shadow-sm">
+    <div className="rounded-lg border border-ink-100 bg-white p-5 shadow-sm">
       <div className="flex items-start justify-between gap-3">
-        <p className="text-sm font-medium text-navy-700">{label}</p>
-        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-navy-50 text-chart-700">
+        <p className="text-sm font-medium text-ink-700">{label}</p>
+        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-ink-50 text-chart-700">
           <Icon className="h-5 w-5" />
         </span>
       </div>
-      <p className="mt-1 font-display text-3xl font-extrabold tracking-tight text-navy-900">{value}</p>
-      <p className="mt-1 text-xs text-navy-700">{hint}</p>
+      <p className="mt-1 font-display text-3xl font-extrabold tracking-tight text-ink-900">{value}</p>
+      <p className="mt-1 text-xs text-ink-700">{hint}</p>
       {children}
     </div>
   );
@@ -68,18 +68,18 @@ function CheckRow({ check }: { check: QualityOverview["checks"][number] }) {
   return (
     <li className="py-3">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-sm">
-        <span className="font-medium text-navy-900">{check.label}</span>
-        <span className="flex flex-wrap gap-x-3 text-xs tabular-nums text-navy-700">
+        <span className="font-medium text-ink-900">{check.label}</span>
+        <span className="flex flex-wrap gap-x-3 text-xs tabular-nums text-ink-700">
           {SEGMENTS.map((s) => (
             <span key={s.key} className="inline-flex items-center gap-1.5">
               <span aria-hidden="true" className={`h-2.5 w-2.5 rounded-[3px] ${s.className}`} />
-              <span className="font-semibold text-navy-900">{check[s.key]}</span> {RESULT_STYLE[s.key].label}
+              <span className="font-semibold text-ink-900">{check[s.key]}</span> {RESULT_STYLE[s.key].label}
             </span>
           ))}
         </span>
       </div>
       {total === 0 ? (
-        <p className="mt-1.5 text-xs text-navy-700">Kam im Zeitraum nicht vor.</p>
+        <p className="mt-1.5 text-xs text-ink-700">Kam im Zeitraum nicht vor.</p>
       ) : (
         <div
           role="img"
@@ -111,7 +111,7 @@ export default function QualityPage() {
         title="KI-Qualität"
         description="Nach jedem KI-Gespräch prüft das System automatisch: Anliegen erkannt? Passende Antwort? Termin korrekt aufgenommen? Musste ein Mitarbeiter übernehmen? Reichte die Wissensbasis?"
         actions={
-          <div role="group" aria-label="Zeitraum" className="flex gap-1 rounded-xl border border-navy-100 bg-white p-1">
+          <div role="group" aria-label="Zeitraum" className="flex gap-1 rounded-xl border border-ink-100 bg-white p-1">
             {RANGES.map((r) => (
               <Button
                 key={r}
@@ -176,12 +176,12 @@ export default function QualityPage() {
 
           <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-2">
             <Card title="Prüfpunkte">
-              <ul className="divide-y divide-navy-100">
+              <ul className="divide-y divide-ink-100">
                 {data.checks.map((c) => (
                   <CheckRow key={c.key} check={c} />
                 ))}
               </ul>
-              <p className="mt-3 text-xs text-navy-700">
+              <p className="mt-3 text-xs text-ink-700">
                 „Hinweis“ ist kein Fehler: z. B. muss eine Terminanfrage noch bestätigt werden oder die KI hat eine
                 Angabe erst im zweiten Versuch richtig aufgenommen.
               </p>
@@ -190,10 +190,7 @@ export default function QualityPage() {
             <Card
               title="Lücken in der Wissensbasis"
               actions={
-                <Link
-                  href="/dashboard/wissensbasis"
-                  className="text-sm font-semibold text-bordeaux-700 hover:underline"
-                >
+                <Link href="/dashboard/wissensbasis" className="text-sm font-semibold text-rust-700 hover:underline">
                   Zur Wissensbasis →
                 </Link>
               }
@@ -201,18 +198,18 @@ export default function QualityPage() {
               {data.knowledge_gaps.length === 0 ? (
                 <EmptyState>Alle Fragen der Anrufer konnten aus der Wissensbasis beantwortet werden.</EmptyState>
               ) : (
-                <ul className="divide-y divide-navy-100">
+                <ul className="divide-y divide-ink-100">
                   {data.knowledge_gaps.map((g) => (
                     <li key={g.query} className="flex items-start gap-3 py-3">
                       <span className="min-w-0 flex-1">
-                        <span className="block text-sm text-navy-900">„{g.query}“</span>
-                        <span className="block text-xs text-navy-700">
+                        <span className="block text-sm text-ink-900">„{g.query}“</span>
+                        <span className="block text-xs text-ink-700">
                           {g.count}× gefragt · zuletzt {formatDateTime(g.last_asked)}
                         </span>
                       </span>
                       <Link
                         href={hitHref("conversation", g.conversation_id)}
-                        className="shrink-0 text-sm font-medium text-bordeaux-700 hover:underline"
+                        className="shrink-0 text-sm font-medium text-rust-700 hover:underline"
                       >
                         Gespräch
                       </Link>
@@ -232,13 +229,13 @@ export default function QualityPage() {
                   <tr key={f.conversation_id} className="align-top">
                     <td className="whitespace-nowrap px-3 py-2">{formatDateTime(f.started_at)}</td>
                     <td className="px-3 py-2">
-                      <div className="text-navy-900">{f.caller_name ?? "Unbekannt"}</div>
-                      <div className="text-xs text-navy-700">{f.concern ?? "kein Anliegen dokumentiert"}</div>
+                      <div className="text-ink-900">{f.caller_name ?? "Unbekannt"}</div>
+                      <div className="text-xs text-ink-700">{f.concern ?? "kein Anliegen dokumentiert"}</div>
                     </td>
                     <td className="px-3 py-2">
                       <ul className="space-y-0.5">
                         {f.problems.map((p) => (
-                          <li key={p} className="text-bordeaux-700">
+                          <li key={p} className="text-rust-700">
                             <span aria-hidden="true">✕ </span>
                             {p}
                           </li>
@@ -248,7 +245,7 @@ export default function QualityPage() {
                     <td className="whitespace-nowrap px-3 py-2">
                       <Link
                         href={hitHref("conversation", f.conversation_id)}
-                        className="text-sm font-medium text-bordeaux-700 hover:underline"
+                        className="text-sm font-medium text-rust-700 hover:underline"
                       >
                         Öffnen
                       </Link>

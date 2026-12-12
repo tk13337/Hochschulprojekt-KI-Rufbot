@@ -44,27 +44,27 @@ export function ActivityTimeline({
   }, [refreshKey, reload]);
 
   return (
-    <div className="rounded-lg border border-navy-100 p-4">
-      <h3 className="mb-3 text-sm font-semibold text-navy-900">Verlauf</h3>
+    <div className="rounded-lg border border-ink-100 p-4">
+      <h3 className="mb-3 text-sm font-semibold text-ink-900">Verlauf</h3>
       {error && <p className="text-xs text-red-700">{error}</p>}
       {data && data.length === 0 && (
-        <p className="text-xs text-navy-700">Noch keine Einträge (Vorgänge vor Einführung des Verlaufs).</p>
+        <p className="text-xs text-ink-700">Noch keine Einträge (Vorgänge vor Einführung des Verlaufs).</p>
       )}
       {data && data.length > 0 && (
-        <ol className="relative space-y-3 before:absolute before:bottom-2 before:left-[0.9rem] before:top-2 before:w-px before:bg-navy-100">
+        <ol className="relative space-y-3 before:absolute before:bottom-2 before:left-[0.9rem] before:top-2 before:w-px before:bg-ink-100">
           {data.map((e) => (
             <li key={e.id} className="relative flex gap-3">
               <span
                 title={e.actor}
                 className={`relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ring-4 ring-white ${
-                  ACTOR_STYLE[e.actor] ?? "brand-surface bg-navy-700 text-white"
+                  ACTOR_STYLE[e.actor] ?? "brand-surface bg-ink-700 text-white"
                 }`}
               >
                 {initials(e.actor)}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-sm text-navy-950">{e.message}</span>
-                <span className="block text-xs text-navy-700">
+                <span className="block text-sm text-ink-950">{e.message}</span>
+                <span className="block text-xs text-ink-700">
                   {e.actor} · {formatDateTime(e.created_at)}
                 </span>
               </span>

@@ -103,20 +103,20 @@ export default function ConversationsPage() {
             head={["Datum", "Uhrzeit", "Anrufer / Telefon", "Anliegen", "Kategorie", "Zusammenfassung", "Status", ""]}
           >
             {list.data.map((c) => (
-              <tr key={c.id} className="cursor-pointer hover:bg-navy-50" onClick={() => setOpenId(c.id)}>
+              <tr key={c.id} className="cursor-pointer hover:bg-ink-50" onClick={() => setOpenId(c.id)}>
                 <td className="whitespace-nowrap px-3 py-2">{formatDate(c.started_at)}</td>
                 <td className="px-3 py-2">{formatTime(c.started_at)}</td>
                 <td className="px-3 py-2">
                   <div className="flex flex-wrap items-center gap-2">
                     {c.caller_name ?? "Unbekannt"} <CustomerNumber value={c.customer_number} />
                   </div>
-                  <div className="text-xs text-navy-700">{c.caller_phone ?? "keine Nummer"}</div>
+                  <div className="text-xs text-ink-700">{c.caller_phone ?? "keine Nummer"}</div>
                 </td>
                 <td className="px-3 py-2">{truncate(c.concern, 50)}</td>
                 <td className="px-3 py-2">
                   <Badge tone="info">{CATEGORY_LABELS[c.category]}</Badge>
                 </td>
-                <td className="max-w-xs px-3 py-2 text-navy-700">{truncate(c.summary, 70)}</td>
+                <td className="max-w-xs px-3 py-2 text-ink-700">{truncate(c.summary, 70)}</td>
                 <td className="px-3 py-2">
                   <StatusBadge kind="conversation" status={c.status} />
                 </td>
@@ -202,7 +202,7 @@ function ConversationDetail({ id, onClose, onChanged }: { id: number; onClose: (
       {detail.loading && <Loading />}
       {(detail.error || error) && <Alert>{detail.error ?? error}</Alert>}
       {c && (
-        <dl className="divide-y divide-navy-100">
+        <dl className="divide-y divide-ink-100">
           <DetailRow label="Beginn">{formatDateTime(c.started_at)}</DetailRow>
           <DetailRow label="Ende">{formatDateTime(c.ended_at)}</DetailRow>
           <DetailRow label="Kanal">{CHANNEL_LABELS[c.channel]}</DetailRow>
@@ -253,7 +253,7 @@ function ConversationDetail({ id, onClose, onChanged }: { id: number; onClose: (
             {c.transcript ? (
               <span className="whitespace-pre-line">{c.transcript}</span>
             ) : (
-              <span className="text-navy-700">Nicht gespeichert (Datensparsamkeit – siehe Einstellungen).</span>
+              <span className="text-ink-700">Nicht gespeichert (Datensparsamkeit – siehe Einstellungen).</span>
             )}
           </DetailRow>
         </dl>

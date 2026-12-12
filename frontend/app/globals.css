@@ -3,19 +3,23 @@
 /* dark:-Varianten richten sich nach dem gewählten Modus (data-theme), nicht nur nach dem System */
 @custom-variant dark (&:where([data-theme="dark"] .app-theme, [data-theme="dark"] .app-theme *));
 
-/* Farbwelt aus der Projektpräsentation: Dunkelblau, Weiß, dezentes Bordeauxrot */
+/*
+ * Farbwelt „Werkstatt“: warmes Anthrazit (ink) für Schrift und dunkle Flächen, Papierweiß als Grund,
+ * Signalorange (rust) als einzige Akzentfarbe – wie Werkzeugwand, Werkbank und Warnmarkierung.
+ * Alle Schrift-/Grund-Paare erfüllen WCAG AA (Akzent auf Weiß 5,5 : 1, Fließtext 7,5 : 1).
+ */
 @theme {
-  --color-navy-950: #06111f;
-  --color-navy-900: #0b1f3a;
-  --color-navy-800: #132b4f;
-  --color-navy-700: #1e3a66;
-  --color-navy-100: #e6ecf5;
-  --color-navy-50: #f3f6fb;
-  --color-bordeaux-800: #5e1520;
-  --color-bordeaux-700: #7a1f2b;
-  --color-bordeaux-600: #8e2a37;
-  --color-bordeaux-100: #f6e3e6;
-  --color-bordeaux-50: #fbf1f2;
+  --color-ink-950: #17191a;
+  --color-ink-900: #23272a;
+  --color-ink-800: #33383c;
+  --color-ink-700: #4f565b;
+  --color-ink-100: #e4e0d8;
+  --color-ink-50: #f5f2ec;
+  --color-rust-800: #8a2f0c;
+  --color-rust-700: #b5440f;
+  --color-rust-600: #a33c0c;
+  --color-rust-100: #f8dcc8;
+  --color-rust-50: #fcf1e8;
 
   /* Diagramme (Statistik): ein Blauton für Mengen, Statusfarben nur mit Beschriftung */
   --color-chart-100: #cce3fd;
@@ -25,8 +29,6 @@
   --color-status-warning: #fbb315;
   --color-status-critical: #dc3c3d;
   --color-status-neutral: #8a94a6;
-
-  --font-sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
 
   --animate-rise: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   @keyframes rise {
@@ -41,9 +43,10 @@
   }
 }
 
-/* Überschriften-Schrift der Firmen-Webseite (next/font setzt --font-jakarta am <html>) */
+/* Schriften: schmale Barlow Condensed für Überschriften (wie Werkstatt-Beschilderung), Barlow für Text */
 @theme inline {
-  --font-display: var(--font-jakarta), "Segoe UI", system-ui, sans-serif;
+  --font-display: var(--font-barlow-condensed), "Arial Narrow", "Segoe UI", system-ui, sans-serif;
+  --font-sans: var(--font-barlow), "Segoe UI", system-ui, sans-serif;
   /* Mitarbeiterbereich (Dashboard, Login) */
   --font-ui: var(--font-inter), "Segoe UI", system-ui, sans-serif;
 }
@@ -56,13 +59,13 @@
 
 html,
 body {
-  background: var(--color-navy-50);
-  color: var(--color-navy-950);
+  background: var(--color-ink-50);
+  color: var(--color-ink-950);
 }
 
 /* Sichtbarer Fokus für Tastaturbedienung */
 :focus-visible {
-  outline: 2px solid var(--color-bordeaux-600);
+  outline: 2px solid var(--color-rust-600);
   outline-offset: 2px;
 }
 
@@ -87,7 +90,7 @@ body {
 /*
  * Dunkelmodus für Webseite, Dashboard und Login (ADR-14).
  * Tailwind liest jede Farbe aus einer CSS-Variablen. Im Bereich `.app-theme` werden diese Variablen
- * bei data-theme="dark" umgedeutet: Flächen (white, navy-50/100) werden dunkel, Schrift (navy-700…950)
+ * bei data-theme="dark" umgedeutet: Flächen (white, ink-50/100) werden dunkel, Schrift (ink-700…950)
  * hell. So braucht keine Komponente eigene dark:-Klassen. Nur beim Bildschirm – gedruckt wird immer hell.
  * `.brand-surface` markiert Flächen, die schon im hellen Modus dunkel sind (Primär-Button, Begrüßungs-
  * kasten, Tooltip): dort bleibt Weiß weiß, und das Blau wird etwas heller, damit es sich vom Grund abhebt.
@@ -97,20 +100,20 @@ body {
   [data-theme="dark"] .app-theme {
     color-scheme: dark;
     /* Text ohne eigene Farbklasse erbt sonst die (dunkle) Schrift von <body> */
-    color: var(--color-navy-950);
-    --color-white: #131f31;
-    --color-navy-50: #0a1322;
-    --color-navy-100: #2a3b54;
-    --color-navy-700: #a6b5ca;
-    --color-navy-800: #cfd9e6;
-    --color-navy-900: #e4eaf3;
-    --color-navy-950: #f1f5fa;
+    color: var(--color-ink-950);
+    --color-white: #1f2124;
+    --color-ink-50: #151618;
+    --color-ink-100: #34373b;
+    --color-ink-700: #b3ada3;
+    --color-ink-800: #d6d0c6;
+    --color-ink-900: #ece7de;
+    --color-ink-950: #f6f2ea;
 
-    --color-bordeaux-50: #2b141b;
-    --color-bordeaux-100: #55222d;
-    --color-bordeaux-600: #d0596a;
-    --color-bordeaux-700: #ec8b97;
-    --color-bordeaux-800: #f4b3bc;
+    --color-rust-50: #2e1c12;
+    --color-rust-100: #5a3018;
+    --color-rust-600: #f08a4b;
+    --color-rust-700: #f59a62;
+    --color-rust-800: #f8bb91;
 
     --color-emerald-50: #0c2a1d;
     --color-emerald-200: #1f5b3f;
@@ -135,8 +138,8 @@ body {
   [data-theme="dark"] .app-theme .brand-surface {
     color-scheme: light;
     --color-white: #ffffff;
-    --color-navy-50: #f3f6fb;
-    --color-bordeaux-100: #f6e3e6;
+    --color-ink-50: #f5f2ec;
+    --color-rust-100: #f8dcc8;
     --color-emerald-50: oklch(97.9% 0.021 166.113);
     --color-emerald-200: oklch(90.5% 0.093 164.15);
     --color-emerald-700: oklch(50.8% 0.118 165.612);
@@ -153,33 +156,48 @@ body {
     --color-slate-700: oklch(37.2% 0.044 257.287);
     --color-chart-100: #cce3fd;
     --color-chart-700: #0f4a96;
-    /* … nur das Blau etwas heller, damit sich Buttons vom dunklen Grund abheben */
-    --color-navy-100: #d5deeb;
-    --color-navy-700: #3b5f95;
-    --color-navy-800: #335a92;
-    --color-navy-900: #284b80;
-    --color-navy-950: #1d3a66;
-    --color-bordeaux-50: #fbf1f2;
-    --color-bordeaux-600: #a3323f;
-    --color-bordeaux-700: #8e2a37;
-    --color-bordeaux-800: #5e1520;
+    /* … nur das Anthrazit etwas heller, damit sich Buttons vom dunklen Grund abheben */
+    --color-ink-100: #dcd7ce;
+    --color-ink-700: #5d656b;
+    --color-ink-800: #4a5157;
+    --color-ink-900: #3a4045;
+    --color-ink-950: #2e3337;
+    --color-rust-50: #fcf1e8;
+    --color-rust-600: #a33c0c;
+    --color-rust-700: #b5440f;
+    --color-rust-800: #8a2f0c;
   }
 
   [data-theme="dark"] .app-theme .brand-surface.brand-deep {
-    --color-navy-100: #e6ecf5;
-    --color-navy-700: #1e3a66;
-    --color-navy-800: #132b4f;
-    --color-navy-900: #0b1f3a;
-    --color-navy-950: #06111f;
+    --color-ink-100: #e4e0d8;
+    --color-ink-700: #4f565b;
+    --color-ink-800: #33383c;
+    --color-ink-900: #23272a;
+    --color-ink-950: #17191a;
   }
 
-  /* Schatten in Navy würden auf dunklem Grund hell leuchten – dort schlicht schwarz */
-  [data-theme="dark"] .app-theme [class*="shadow-navy-"] {
+  /* Schatten in Anthrazit würden auf dunklem Grund hell leuchten – dort schlicht schwarz */
+  [data-theme="dark"] .app-theme [class*="shadow-ink-"] {
     --tw-shadow-color: rgb(0 0 0 / 0.35);
   }
 
   /* Hintergrund beim Über-Scrollen passend zur Seite */
   html[data-theme="dark"]:has(.app-theme) {
-    background: #0a1322;
+    background: #151618;
   }
+}
+
+/*
+ * Werkstatt-Markierung: schräge Warnstreifen in Signalorange und Anthrazit, z. B. als Kante unter
+ * dunklen Kopfbereichen. Feste Farben, damit die Markierung im Dunkelmodus gleich bleibt; rein dekorativ (aria-hidden).
+ */
+.hazard-stripe {
+  background: repeating-linear-gradient(-45deg, #b5440f 0 14px, #17191a 14px 28px);
+}
+
+/* Feine Riffelblech-Struktur für dunkle Flächen der Webseite */
+.tread-plate {
+  background-image:
+    repeating-linear-gradient(45deg, rgb(255 255 255 / 0.035) 0 2px, transparent 2px 18px),
+    repeating-linear-gradient(-45deg, rgb(255 255 255 / 0.035) 0 2px, transparent 2px 18px);
 }

@@ -87,7 +87,7 @@ export function CalendarView() {
             return (
               <Card key={key} title={`${DAY_NAMES[day.getDay()]}, ${formatDate(key)}`}>
                 {dayEvents.length === 0 ? (
-                  <p className="text-sm text-navy-700">Keine Einträge.</p>
+                  <p className="text-sm text-ink-700">Keine Einträge.</p>
                 ) : (
                   <ul className="space-y-2">
                     {dayEvents.map((ev) => {
@@ -95,7 +95,7 @@ export function CalendarView() {
                       return (
                         <li
                           key={ev.id}
-                          className={`rounded-lg border border-navy-100 p-2 text-sm ${done ? "bg-navy-50 text-navy-700" : ""}`}
+                          className={`rounded-lg border border-ink-100 p-2 text-sm ${done ? "bg-ink-50 text-ink-700" : ""}`}
                         >
                           <div className="flex items-center justify-between gap-2">
                             <span className="font-medium">
@@ -119,7 +119,7 @@ export function CalendarView() {
                                     : "reserviert"}
                             </Badge>
                           </div>
-                          <p className={`mt-1 ${done ? "line-through" : "text-navy-800"}`}>{ev.title}</p>
+                          <p className={`mt-1 ${done ? "line-through" : "text-ink-800"}`}>{ev.title}</p>
                           {ev.event_type === "blocker" && (
                             <Button size="sm" variant="ghost" className="mt-1" onClick={() => removeBlocker(ev)}>
                               Entfernen
@@ -141,7 +141,7 @@ export function CalendarView() {
                     })}
                   </ul>
                 )}
-                <p className="mt-3 border-t border-navy-100 pt-2 text-xs text-navy-700">
+                <p className="mt-3 border-t border-ink-100 pt-2 text-xs text-ink-700">
                   {dayFree.length > 0
                     ? `${dayFree.length} freie Zeitfenster`
                     : "Keine freien Zeitfenster (geschlossen oder ausgebucht)"}
@@ -231,7 +231,7 @@ function BlockerForm({ onClose, onSaved }: { onClose: () => void; onSaved: () =>
             onChange={(e) => setForm({ ...form, notes: e.target.value })}
           />
         </Field>
-        <p className="text-xs text-navy-700">
+        <p className="text-xs text-ink-700">
           Öffnungszeiten ({WEEKDAYS.length} Wochentage) werden unter Einstellungen gepflegt. Überschneidet sich die
           Sperrzeit mit einem Termin, wird sie abgelehnt.
         </p>

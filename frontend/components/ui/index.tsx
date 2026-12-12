@@ -17,14 +17,12 @@ function cx(...classes: (string | false | null | undefined)[]): string {
 type ButtonVariant = "primary" | "secondary" | "accent" | "danger" | "ghost";
 
 const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
-  primary:
-    "brand-surface bg-navy-900 text-white shadow-sm shadow-navy-900/20 hover:bg-navy-800 disabled:bg-navy-700/50",
+  primary: "brand-surface bg-ink-900 text-white shadow-sm shadow-ink-900/20 hover:bg-ink-800 disabled:bg-ink-700/50",
   secondary:
-    "bg-white text-navy-900 border border-navy-100 shadow-sm hover:border-navy-700/30 hover:bg-navy-50 disabled:text-navy-700/40",
-  accent:
-    "brand-surface bg-bordeaux-700 text-white shadow-sm shadow-bordeaux-700/30 hover:bg-bordeaux-600 disabled:bg-bordeaux-700/50",
-  danger: "bg-white text-bordeaux-700 border border-bordeaux-100 hover:bg-bordeaux-50 disabled:opacity-50",
-  ghost: "text-navy-800 hover:bg-navy-100 disabled:opacity-50",
+    "bg-white text-ink-900 border border-ink-100 shadow-sm hover:border-ink-700/30 hover:bg-ink-50 disabled:text-ink-700/40",
+  accent: "brand-surface bg-rust-700 text-white shadow-sm shadow-rust-700/30 hover:bg-rust-600 disabled:bg-rust-700/50",
+  danger: "bg-white text-rust-700 border border-rust-100 hover:bg-rust-50 disabled:opacity-50",
+  ghost: "text-ink-800 hover:bg-ink-100 disabled:opacity-50",
 };
 
 /** Einheitlicher Knopf in den Varianten des Designs. */
@@ -65,12 +63,12 @@ export function Card({
   actions?: ReactNode;
 }) {
   return (
-    <section className={cx("rounded-2xl border border-navy-100 bg-white shadow-sm shadow-navy-900/[0.03]", className)}>
+    <section className={cx("rounded-lg border border-ink-100 bg-white shadow-sm shadow-ink-900/[0.03]", className)}>
       {(title || actions) && (
-        <header className="flex items-center justify-between gap-3 border-b border-navy-100 px-6 py-5">
+        <header className="flex items-center justify-between gap-3 border-b border-ink-100 px-6 py-5">
           {title && (
-            <h2 className="flex items-center gap-2.5 font-display text-xl font-bold tracking-tight text-navy-900">
-              <span aria-hidden="true" className="h-5 w-1 rounded-full bg-bordeaux-600/80" />
+            <h2 className="flex items-center gap-2.5 font-display text-xl font-bold tracking-tight text-ink-900">
+              <span aria-hidden="true" className="h-5 w-1 rounded-full bg-rust-600/80" />
               {title}
             </h2>
           )}
@@ -95,14 +93,11 @@ export function PageHeader({
   return (
     <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
       <div className="max-w-3xl motion-safe:animate-rise">
-        <h1 className="bg-gradient-to-r from-navy-950 via-navy-800 to-navy-700 bg-clip-text pb-1 font-display text-4xl font-extrabold tracking-tight text-transparent sm:text-[2.75rem] sm:leading-tight">
+        <h1 className="pb-1 font-display text-4xl font-extrabold tracking-tight text-ink-950 sm:text-[2.75rem] sm:leading-tight">
           {title}
         </h1>
-        <span
-          aria-hidden="true"
-          className="mt-3 block h-1 w-14 rounded-full bg-gradient-to-r from-bordeaux-600 to-bordeaux-800"
-        />
-        {description && <p className="mt-4 text-lg leading-relaxed text-navy-700">{description}</p>}
+        <span aria-hidden="true" className="mt-3 block h-1 w-14 bg-rust-700" />
+        {description && <p className="mt-4 text-lg leading-relaxed text-ink-700">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>
@@ -113,11 +108,11 @@ export function PageHeader({
 
 const BADGE_TONES: Record<Tone, string> = {
   neutral: "bg-slate-100 text-slate-700 ring-slate-200",
-  info: "bg-navy-100 text-navy-800 ring-navy-700/20",
+  info: "bg-ink-100 text-ink-800 ring-ink-700/20",
   warning: "bg-amber-50 text-amber-800 ring-amber-600/20",
   success: "bg-emerald-50 text-emerald-800 ring-emerald-600/20",
-  danger: "bg-bordeaux-50 text-bordeaux-700 ring-bordeaux-600/20",
-  accent: "brand-surface bg-bordeaux-700 text-white ring-bordeaux-800",
+  danger: "bg-rust-50 text-rust-700 ring-rust-600/20",
+  accent: "brand-surface bg-rust-700 text-white ring-rust-800",
 };
 
 /** Kleines farbiges Etikett, z. B. für einen Status. */
@@ -147,8 +142,8 @@ export function Alert({
   children: ReactNode;
 }) {
   const styles = {
-    danger: "border-bordeaux-100 bg-bordeaux-50 text-bordeaux-800",
-    info: "border-navy-100 bg-navy-50 text-navy-800",
+    danger: "border-rust-100 bg-rust-50 text-rust-800",
+    info: "border-ink-100 bg-ink-50 text-ink-800",
     success: "border-emerald-200 bg-emerald-50 text-emerald-800",
     warning: "border-amber-200 bg-amber-50 text-amber-900",
   };
@@ -166,10 +161,10 @@ export function Alert({
 /** Ladeanzeige mit Text. */
 export function Loading({ text = "Wird geladen …" }: { text?: string }) {
   return (
-    <p className="flex items-center justify-center gap-3 py-8 text-sm text-navy-700">
+    <p className="flex items-center justify-center gap-3 py-8 text-sm text-ink-700">
       <span
         aria-hidden="true"
-        className="h-5 w-5 animate-spin rounded-full border-2 border-navy-100 border-t-bordeaux-700"
+        className="h-5 w-5 animate-spin rounded-full border-2 border-ink-100 border-t-rust-700"
       />
       {text}
     </p>
@@ -179,10 +174,10 @@ export function Loading({ text = "Wird geladen …" }: { text?: string }) {
 /** Hinweis, wenn eine Liste leer ist. */
 export function EmptyState({ children }: { children: ReactNode }) {
   return (
-    <div className="flex flex-col items-center gap-3 py-10 text-center text-sm text-navy-700">
+    <div className="flex flex-col items-center gap-3 py-10 text-center text-sm text-ink-700">
       <span
         aria-hidden="true"
-        className="flex h-12 w-12 items-center justify-center rounded-2xl bg-navy-50 text-navy-700/60"
+        className="flex h-12 w-12 items-center justify-center rounded-lg bg-ink-50 text-ink-700/60"
       >
         <svg
           viewBox="0 0 24 24"
@@ -205,7 +200,7 @@ export function EmptyState({ children }: { children: ReactNode }) {
 // --- Formular-Bausteine -------------------------------------------------------
 
 export const inputClass =
-  "w-full rounded-xl border border-navy-100 bg-white px-3.5 py-2.5 text-sm text-navy-950 shadow-sm shadow-navy-900/[0.02] placeholder:text-slate-400 transition focus:border-navy-700 focus:outline-none focus:ring-4 focus:ring-navy-700/10 disabled:bg-navy-50";
+  "w-full rounded-xl border border-ink-100 bg-white px-3.5 py-2.5 text-sm text-ink-950 shadow-sm shadow-ink-900/[0.02] placeholder:text-slate-400 transition focus:border-ink-700 focus:outline-none focus:ring-4 focus:ring-ink-700/10 disabled:bg-ink-50";
 
 /** Formularfeld mit Beschriftung und optionalem Hinweistext. */
 export function Field({
@@ -221,7 +216,7 @@ export function Field({
 }) {
   return (
     <div className="space-y-1">
-      <label htmlFor={htmlFor} className="block text-xs font-semibold text-navy-800">
+      <label htmlFor={htmlFor} className="block text-xs font-semibold text-ink-800">
         {label}
       </label>
       {children}
@@ -254,24 +249,24 @@ export function Modal({
   }, [onClose]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[#06111f]/60 p-4 backdrop-blur-sm sm:p-8">
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[#17191a]/60 p-4 backdrop-blur-sm sm:p-8">
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         className={cx(
-          "w-full animate-rise rounded-2xl bg-white shadow-2xl shadow-navy-950/30",
+          "w-full animate-rise rounded-lg bg-white shadow-2xl shadow-ink-950/30",
           wide ? "max-w-3xl" : "max-w-lg",
         )}
       >
-        <header className="flex items-center justify-between border-b border-navy-100 px-6 py-4">
-          <h2 id={titleId} className="font-display text-lg font-bold text-navy-900">
+        <header className="flex items-center justify-between border-b border-ink-100 px-6 py-4">
+          <h2 id={titleId} className="font-display text-lg font-bold text-ink-900">
             {title}
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-navy-700 hover:bg-navy-50"
+            className="rounded-lg p-1.5 text-ink-700 hover:bg-ink-50"
             aria-label="Schließen"
           >
             ✕
@@ -279,7 +274,7 @@ export function Modal({
         </header>
         <div className="max-h-[70vh] overflow-y-auto px-6 py-5">{children}</div>
         {footer && (
-          <footer className="flex flex-wrap justify-end gap-2 rounded-b-2xl border-t border-navy-100 bg-navy-50/60 px-6 py-4">
+          <footer className="flex flex-wrap justify-end gap-2 rounded-b-2xl border-t border-ink-100 bg-ink-50/60 px-6 py-4">
             {footer}
           </footer>
         )}
@@ -296,19 +291,19 @@ export function Table({ head, children }: { head: string[]; children: ReactNode 
     <div className="-mx-6 overflow-x-auto">
       <table className="min-w-full text-sm">
         <thead>
-          <tr className="border-y border-navy-100 bg-navy-50/70">
+          <tr className="border-y border-ink-100 bg-ink-50/70">
             {head.map((h) => (
               <th
                 key={h}
                 scope="col"
-                className="whitespace-nowrap px-3 py-3 text-left text-xs font-bold uppercase tracking-[0.08em] text-navy-700 first:pl-6 last:pr-6"
+                className="whitespace-nowrap px-3 py-3 text-left text-xs font-bold uppercase tracking-[0.08em] text-ink-700 first:pl-6 last:pr-6"
               >
                 {h}
               </th>
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-navy-100 [&_td:first-child]:pl-6 [&_td:last-child]:pr-6 [&_tr]:transition-colors">
+        <tbody className="divide-y divide-ink-100 [&_td:first-child]:pl-6 [&_td:last-child]:pr-6 [&_tr]:transition-colors">
           {children}
         </tbody>
       </table>
@@ -320,8 +315,8 @@ export function Table({ head, children }: { head: string[]; children: ReactNode 
 export function DetailRow({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="grid grid-cols-3 gap-3 py-1.5 text-sm">
-      <dt className="text-navy-700">{label}</dt>
-      <dd className="col-span-2 text-navy-950">{children}</dd>
+      <dt className="text-ink-700">{label}</dt>
+      <dd className="col-span-2 text-ink-950">{children}</dd>
     </div>
   );
 }

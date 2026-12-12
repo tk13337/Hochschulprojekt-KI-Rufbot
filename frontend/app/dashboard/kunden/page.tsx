@@ -62,24 +62,24 @@ function FilterTile({
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`group h-full rounded-2xl border p-5 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${
-        active ? "border-bordeaux-600 bg-white ring-2 ring-bordeaux-600/30" : "border-navy-100 bg-white"
+      className={`group h-full rounded-lg border p-5 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${
+        active ? "border-rust-600 bg-white ring-2 ring-rust-600/30" : "border-ink-100 bg-white"
       }`}
     >
       <span className="flex items-start justify-between gap-3">
-        <span className="text-sm font-medium text-navy-700">{label}</span>
+        <span className="text-sm font-medium text-ink-700">{label}</span>
         <span
           className={`flex h-10 w-10 items-center justify-center rounded-xl ${
-            active ? "bg-bordeaux-50 text-bordeaux-700" : "bg-navy-50 text-navy-800"
+            active ? "bg-rust-50 text-rust-700" : "bg-ink-50 text-ink-800"
           }`}
         >
           <Icon className="h-5 w-5" />
         </span>
       </span>
-      <span className="mt-3 block font-display text-4xl font-extrabold tracking-tight text-navy-900">
+      <span className="mt-3 block font-display text-4xl font-extrabold tracking-tight text-ink-900">
         {value ?? "–"}
       </span>
-      <span className="mt-1 block text-xs text-navy-700">{hint}</span>
+      <span className="mt-1 block text-xs text-ink-700">{hint}</span>
     </button>
   );
 }
@@ -95,7 +95,7 @@ function Counts({ c }: { c: CustomerSummary }) {
       {items.map(({ icon: Icon, value, label }) => (
         <span
           key={label}
-          className={`inline-flex items-center gap-1 ${value ? "text-navy-900" : "text-navy-700/60"}`}
+          className={`inline-flex items-center gap-1 ${value ? "text-ink-900" : "text-ink-700/60"}`}
           title={label}
           aria-label={`${value} ${label}`}
         >
@@ -173,7 +173,7 @@ export default function CustomersPage() {
         <div className="mb-5 flex flex-wrap items-end gap-3">
           <label className="relative min-w-64 flex-1">
             <span className="sr-only">Kunden durchsuchen</span>
-            <IconSearch className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-navy-700" />
+            <IconSearch className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-700" />
             <input
               type="search"
               className={`${inputClass} pl-10`}
@@ -182,7 +182,7 @@ export default function CustomersPage() {
               onChange={(e) => setText(e.target.value)}
             />
           </label>
-          <label className="flex items-center gap-2 text-sm text-navy-800">
+          <label className="flex items-center gap-2 text-sm text-ink-800">
             Sortieren nach
             <select
               className={`${inputClass} w-auto`}
@@ -205,7 +205,7 @@ export default function CustomersPage() {
         )}
         {rows.length > 0 && (
           <>
-            <p className="mb-3 text-sm text-navy-700" role="status">
+            <p className="mb-3 text-sm text-ink-700" role="status">
               {rows.length} {rows.length === 1 ? "Kunde" : "Kunden"}
               {filter !== "alle" || q ? ` von ${data.data?.total}` : ""}
             </p>
@@ -215,7 +215,7 @@ export default function CustomersPage() {
               {rows.map((c) => (
                 <tr
                   key={c.number}
-                  className="cursor-pointer align-top hover:bg-navy-50"
+                  className="cursor-pointer align-top hover:bg-ink-50"
                   onClick={() => router.push(customerHref(c.phone))}
                 >
                   <td className="whitespace-nowrap px-3 py-3">
@@ -224,24 +224,24 @@ export default function CustomersPage() {
                   <td className="px-3 py-3">
                     <Link
                       href={customerHref(c.phone)}
-                      className="font-semibold text-navy-950 hover:underline"
+                      className="font-semibold text-ink-950 hover:underline"
                       onClick={(e) => e.stopPropagation()}
                     >
                       {c.name}
                     </Link>
-                    <div className="text-xs text-navy-700">{c.phone}</div>
-                    {c.email && <div className="break-all text-xs text-navy-700">{c.email}</div>}
+                    <div className="text-xs text-ink-700">{c.phone}</div>
+                    {c.email && <div className="break-all text-xs text-ink-700">{c.email}</div>}
                   </td>
                   <td className="px-3 py-3">
                     <Counts c={c} />
                   </td>
                   <td className="whitespace-nowrap px-3 py-3">
                     {c.open_items > 0 ? (
-                      <span className="inline-flex rounded-full bg-bordeaux-50 px-2.5 py-0.5 text-xs font-semibold text-bordeaux-700">
+                      <span className="inline-flex rounded-full bg-rust-50 px-2.5 py-0.5 text-xs font-semibold text-rust-700">
                         {c.open_items} offen
                       </span>
                     ) : (
-                      <span className="text-xs text-navy-700">–</span>
+                      <span className="text-xs text-ink-700">–</span>
                     )}
                   </td>
                   <td className="whitespace-nowrap px-3 py-3">

@@ -44,7 +44,7 @@ function longDate(day: string): string {
  */
 function Checkbox({ checked = false, onCheck, label }: { checked?: boolean; onCheck?: () => void; label?: string }) {
   const box = `inline-flex h-5 w-5 items-center justify-center rounded border-2 text-xs font-bold ${
-    checked ? "border-emerald-700 bg-emerald-50 text-emerald-700" : "border-navy-700/60"
+    checked ? "border-emerald-700 bg-emerald-50 text-emerald-700" : "border-ink-700/60"
   }`;
   if (!onCheck || checked) {
     return (
@@ -129,13 +129,13 @@ function DailyPlan() {
         <Button variant={day === tomorrow ? "primary" : "secondary"} onClick={() => setDay(tomorrow)}>
           Morgen
         </Button>
-        <label className="ml-2 flex items-center gap-2 text-sm text-navy-800">
+        <label className="ml-2 flex items-center gap-2 text-sm text-ink-800">
           Datum
           <input
             type="date"
             value={day}
             onChange={(e) => e.target.value && setDay(e.target.value)}
-            className="rounded-xl border border-navy-100 bg-white px-3 py-2 text-sm"
+            className="rounded-xl border border-ink-100 bg-white px-3 py-2 text-sm"
           />
         </label>
       </div>
@@ -144,26 +144,26 @@ function DailyPlan() {
       {loading && !error && <Loading text="Tagesplan wird geladen …" />}
 
       {!loading && (
-        <article className="rounded-2xl border border-navy-100 bg-white p-6 shadow-sm sm:p-8 print:rounded-none print:border-0 print:p-0 print:shadow-none">
-          <header className="flex flex-wrap items-end justify-between gap-4 border-b-2 border-navy-900 pb-4">
+        <article className="rounded-lg border border-ink-100 bg-white p-6 shadow-sm sm:p-8 print:rounded-none print:border-0 print:p-0 print:shadow-none">
+          <header className="flex flex-wrap items-end justify-between gap-4 border-b-2 border-ink-900 pb-4">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-widest text-bordeaux-700">Werkstattplan</p>
-              <h2 className="font-display text-3xl font-extrabold text-navy-950">{longDate(day)}</h2>
+              <p className="text-xs font-semibold uppercase tracking-widest text-rust-700">Werkstattplan</p>
+              <h2 className="font-display text-3xl font-extrabold text-ink-950">{longDate(day)}</h2>
             </div>
-            <p className="text-sm text-navy-700">
+            <p className="text-sm text-ink-700">
               {dayAppointments.length} {dayAppointments.length === 1 ? "Termin" : "Termine"} · {openCallbacks.length}{" "}
               offene {openCallbacks.length === 1 ? "Rückruf" : "Rückrufe"}
             </p>
           </header>
 
           <section className="mt-6 break-inside-avoid">
-            <h3 className="mb-3 text-lg font-bold text-navy-950">Termine</h3>
+            <h3 className="mb-3 text-lg font-bold text-ink-950">Termine</h3>
             {dayAppointments.length === 0 ? (
-              <p className="text-sm text-navy-700">Für diesen Tag sind keine Termine eingeplant.</p>
+              <p className="text-sm text-ink-700">Für diesen Tag sind keine Termine eingeplant.</p>
             ) : (
               <table className="w-full border-collapse text-sm">
                 <thead>
-                  <tr className="border-b border-navy-100 text-left text-xs uppercase tracking-wide text-navy-700">
+                  <tr className="border-b border-ink-100 text-left text-xs uppercase tracking-wide text-ink-700">
                     <th className="py-2 pr-3 font-semibold">Zeit</th>
                     <th className="py-2 pr-3 font-semibold">Kunde</th>
                     <th className="py-2 pr-3 font-semibold">Leistung / Hinweise</th>
@@ -173,20 +173,20 @@ function DailyPlan() {
                 </thead>
                 <tbody>
                   {dayAppointments.map((a) => (
-                    <tr key={a.id} className="break-inside-avoid border-b border-navy-50 align-top">
-                      <td className="whitespace-nowrap py-3 pr-3 font-semibold tabular-nums text-navy-950">
+                    <tr key={a.id} className="break-inside-avoid border-b border-ink-50 align-top">
+                      <td className="whitespace-nowrap py-3 pr-3 font-semibold tabular-nums text-ink-950">
                         {formatTime(a.requested_start)}
                         {a.requested_end && `–${formatTime(a.requested_end)}`}
                       </td>
                       <td className="py-3 pr-3">
-                        <div className="font-medium text-navy-950">{a.customer_name}</div>
-                        <div className="text-xs text-navy-700">{a.customer_phone}</div>
-                        {a.reference_code && <div className="text-xs text-navy-700">{a.reference_code}</div>}
+                        <div className="font-medium text-ink-950">{a.customer_name}</div>
+                        <div className="text-xs text-ink-700">{a.customer_phone}</div>
+                        {a.reference_code && <div className="text-xs text-ink-700">{a.reference_code}</div>}
                       </td>
                       <td className="py-3 pr-3">
-                        <div className="text-navy-950">{a.service_type}</div>
-                        {a.notes && <div className="mt-0.5 whitespace-pre-line text-xs text-navy-700">{a.notes}</div>}
-                        {a.staff_note && <div className="mt-0.5 text-xs text-bordeaux-700">Intern: {a.staff_note}</div>}
+                        <div className="text-ink-950">{a.service_type}</div>
+                        {a.notes && <div className="mt-0.5 whitespace-pre-line text-xs text-ink-700">{a.notes}</div>}
+                        {a.staff_note && <div className="mt-0.5 text-xs text-rust-700">Intern: {a.staff_note}</div>}
                       </td>
                       <td className="py-3 pr-3">
                         <Badge tone={APPOINTMENT_STATUS[a.status].tone}>{APPOINTMENT_STATUS[a.status].label}</Badge>
@@ -207,7 +207,7 @@ function DailyPlan() {
 
           {blockers.length > 0 && (
             <section className="mt-8 break-inside-avoid">
-              <h3 className="mb-3 text-lg font-bold text-navy-950">Sperrzeiten</h3>
+              <h3 className="mb-3 text-lg font-bold text-ink-950">Sperrzeiten</h3>
               <ul className="space-y-1 text-sm">
                 {blockers.map((b) => (
                   <li key={b.id}>
@@ -215,7 +215,7 @@ function DailyPlan() {
                       {formatTime(b.start)}–{formatTime(b.end)}
                     </span>{" "}
                     {b.title}
-                    {b.notes && <span className="text-navy-700"> – {b.notes}</span>}
+                    {b.notes && <span className="text-ink-700"> – {b.notes}</span>}
                   </li>
                 ))}
               </ul>
@@ -223,13 +223,13 @@ function DailyPlan() {
           )}
 
           <section className="mt-8 break-inside-avoid">
-            <h3 className="mb-3 text-lg font-bold text-navy-950">Offene Rückrufe</h3>
+            <h3 className="mb-3 text-lg font-bold text-ink-950">Offene Rückrufe</h3>
             {openCallbacks.length === 0 ? (
-              <p className="text-sm text-navy-700">Keine offenen Rückrufwünsche.</p>
+              <p className="text-sm text-ink-700">Keine offenen Rückrufwünsche.</p>
             ) : (
               <table className="w-full border-collapse text-sm">
                 <thead>
-                  <tr className="border-b border-navy-100 text-left text-xs uppercase tracking-wide text-navy-700">
+                  <tr className="border-b border-ink-100 text-left text-xs uppercase tracking-wide text-ink-700">
                     <th className="py-2 pr-3 font-semibold">Kunde</th>
                     <th className="py-2 pr-3 font-semibold">Anliegen</th>
                     <th className="py-2 pr-3 font-semibold">Wunschzeit</th>
@@ -238,18 +238,18 @@ function DailyPlan() {
                 </thead>
                 <tbody>
                   {openCallbacks.map((c) => (
-                    <tr key={c.id} className="break-inside-avoid border-b border-navy-50 align-top">
+                    <tr key={c.id} className="break-inside-avoid border-b border-ink-50 align-top">
                       <td className="py-3 pr-3">
-                        <div className="font-medium text-navy-950">{c.name}</div>
-                        <div className="text-xs text-navy-700">{c.phone}</div>
+                        <div className="font-medium text-ink-950">{c.name}</div>
+                        <div className="text-xs text-ink-700">{c.phone}</div>
                       </td>
                       <td className="py-3 pr-3">
-                        <div className="text-navy-950">{c.reason}</div>
-                        <div className="text-xs text-navy-700">
+                        <div className="text-ink-950">{c.reason}</div>
+                        <div className="text-xs text-ink-700">
                           seit {formatDateTime(c.created_at)} · {CALLBACK_STATUS[c.status].label}
                         </div>
                       </td>
-                      <td className="py-3 pr-3 text-navy-800">{c.preferred_time ?? "–"}</td>
+                      <td className="py-3 pr-3 text-ink-800">{c.preferred_time ?? "–"}</td>
                       <td className="py-3 text-center">
                         <Checkbox
                           onCheck={() => finishCallback(c)}
@@ -263,7 +263,7 @@ function DailyPlan() {
             )}
           </section>
 
-          <footer className="mt-8 flex flex-wrap justify-between gap-2 border-t border-navy-100 pt-3 text-xs text-navy-700">
+          <footer className="mt-8 flex flex-wrap justify-between gap-2 border-t border-ink-100 pt-3 text-xs text-ink-700">
             <span>
               {unplanned > 0
                 ? `Hinweis: ${unplanned} Terminanfrage${unplanned === 1 ? "" : "n"} noch ohne Zeitfenster.`

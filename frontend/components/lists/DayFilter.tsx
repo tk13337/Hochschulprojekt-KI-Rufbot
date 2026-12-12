@@ -30,13 +30,13 @@ function DayFilterInner({ value, onChange, label }: Props) {
   const today = isoDate(new Date());
   return (
     <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Nach Tag filtern">
-      <label className="flex items-center gap-2 text-sm text-navy-800">
+      <label className="flex items-center gap-2 text-sm text-ink-800">
         {label}
         <input
           type="date"
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className="rounded-xl border border-navy-100 bg-white px-3 py-1.5 text-sm"
+          className="rounded-xl border border-ink-100 bg-white px-3 py-1.5 text-sm"
         />
       </label>
       <Button size="sm" variant={value === today ? "primary" : "secondary"} onClick={() => onChange(today)}>
@@ -45,7 +45,7 @@ function DayFilterInner({ value, onChange, label }: Props) {
       <Button size="sm" variant={value === "" ? "primary" : "secondary"} onClick={() => onChange("")}>
         Alle Tage
       </Button>
-      {value && value !== today && <span className="text-xs text-navy-700">gefiltert: {formatDate(value)}</span>}
+      {value && value !== today && <span className="text-xs text-ink-700">gefiltert: {formatDate(value)}</span>}
     </div>
   );
 }

@@ -101,7 +101,7 @@ export function GlobalSearch() {
 
   const itemClass = (i: number) =>
     `flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors ${
-      i === active ? "bg-navy-50" : "hover:bg-navy-50"
+      i === active ? "bg-ink-50" : "hover:bg-ink-50"
     }`;
 
   return (
@@ -109,7 +109,7 @@ export function GlobalSearch() {
       <label htmlFor="global-search" className="sr-only">
         Suche nach Kunden, Telefonnummern oder Vorgangsnummern
       </label>
-      <IconSearch className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-navy-700/60" />
+      <IconSearch className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-700/60" />
       <input
         ref={inputRef}
         id="global-search"
@@ -119,7 +119,7 @@ export function GlobalSearch() {
         aria-expanded={showResults}
         aria-controls="global-search-results"
         placeholder="Kunde, Kundennr., Telefon, Vorgangsnr. …"
-        className="w-full rounded-xl border border-navy-100 bg-navy-50/60 py-2 pl-10 pr-14 text-sm text-navy-950 placeholder:text-navy-700/50 transition focus:border-navy-700 focus:bg-white focus:outline-none focus:ring-4 focus:ring-navy-700/10"
+        className="w-full rounded-xl border border-ink-100 bg-ink-50/60 py-2 pl-10 pr-14 text-sm text-ink-950 placeholder:text-ink-700/50 transition focus:border-ink-700 focus:bg-white focus:outline-none focus:ring-4 focus:ring-ink-700/10"
         value={q}
         onChange={(e) => {
           setQ(e.target.value);
@@ -130,7 +130,7 @@ export function GlobalSearch() {
         onKeyDown={onKeyDown}
       />
       <kbd
-        className={`pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 ${q ? "hidden" : "hidden md:block"} rounded-md border border-navy-100 bg-white px-1.5 py-0.5 text-[11px] font-medium text-navy-700`}
+        className={`pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 ${q ? "hidden" : "hidden md:block"} rounded-md border border-ink-100 bg-white px-1.5 py-0.5 text-[11px] font-medium text-ink-700`}
       >
         Strg K
       </kbd>
@@ -140,16 +140,16 @@ export function GlobalSearch() {
           id="global-search-results"
           role="listbox"
           aria-label="Suchergebnisse"
-          className="absolute left-0 right-0 top-full z-40 mt-2 max-h-[70vh] overflow-y-auto rounded-2xl border border-navy-100 bg-white p-2 shadow-2xl shadow-navy-900/15 sm:min-w-[28rem]"
+          className="absolute left-0 right-0 top-full z-40 mt-2 max-h-[70vh] overflow-y-auto rounded-lg border border-ink-100 bg-white p-2 shadow-2xl shadow-ink-900/15 sm:min-w-[28rem]"
         >
           {error && <p className="px-3 py-2 text-sm text-red-700">{error}</p>}
-          {!showResults && !error && <p className="px-3 py-2 text-sm text-navy-700">Suche läuft …</p>}
+          {!showResults && !error && <p className="px-3 py-2 text-sm text-ink-700">Suche läuft …</p>}
           {showResults && links.length === 0 && (
-            <p className="px-3 py-2 text-sm text-navy-700">Keine Treffer für „{result.query}“.</p>
+            <p className="px-3 py-2 text-sm text-ink-700">Keine Treffer für „{result.query}“.</p>
           )}
           {showResults && result.customers.length > 0 && (
             <>
-              <p className="px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-wider text-navy-700/70">Kunden</p>
+              <p className="px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-wider text-ink-700/70">Kunden</p>
               {result.customers.map((c, i) => {
                 return (
                   <button
@@ -162,17 +162,17 @@ export function GlobalSearch() {
                     onMouseEnter={() => setActive(i)}
                     onClick={() => go(customerHref(c.phone))}
                   >
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-bordeaux-50 text-bordeaux-700">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-rust-50 text-rust-700">
                       <IconUser className="h-4 w-4" />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-semibold text-navy-950">{c.name}</span>
-                      <span className="block text-xs text-navy-700">
+                      <span className="block truncate text-sm font-semibold text-ink-950">{c.name}</span>
+                      <span className="block text-xs text-ink-700">
                         {c.number ? `${c.number} · ` : ""}
                         {c.phone} · {c.contacts} {c.contacts === 1 ? "Kontakt" : "Kontakte"}
                       </span>
                     </span>
-                    <span className="text-xs font-medium text-bordeaux-700">Kundenhistorie →</span>
+                    <span className="text-xs font-medium text-rust-700">Kundenhistorie →</span>
                   </button>
                 );
               })}
@@ -180,7 +180,7 @@ export function GlobalSearch() {
           )}
           {showResults && result.hits.length > 0 && (
             <>
-              <p className="px-3 pb-1 pt-3 text-xs font-semibold uppercase tracking-wider text-navy-700/70">Vorgänge</p>
+              <p className="px-3 pb-1 pt-3 text-xs font-semibold uppercase tracking-wider text-ink-700/70">Vorgänge</p>
               {result.hits.map((h, hi) => {
                 const i = result.customers.length + hi;
                 const Icon = KIND_ICONS[h.kind];
@@ -195,15 +195,15 @@ export function GlobalSearch() {
                     onMouseEnter={() => setActive(i)}
                     onClick={() => go(hitHref(h.kind, h.id))}
                   >
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-navy-50 text-navy-800">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-ink-50 text-ink-800">
                       <Icon className="h-4 w-4" />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-medium text-navy-950">
+                      <span className="block truncate text-sm font-medium text-ink-950">
                         {h.title}
-                        {h.subtitle && <span className="font-normal text-navy-700"> · {h.subtitle}</span>}
+                        {h.subtitle && <span className="font-normal text-ink-700"> · {h.subtitle}</span>}
                       </span>
-                      <span className="block text-xs text-navy-700">
+                      <span className="block text-xs text-ink-700">
                         {KIND_LABELS[h.kind]} · {formatDateTime(h.timestamp)}
                       </span>
                     </span>

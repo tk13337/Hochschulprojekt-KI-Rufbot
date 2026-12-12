@@ -69,9 +69,8 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
 
 const ALL_ITEMS = NAV_GROUPS.flatMap((g) => g.items);
 
-// Dunkler Verlauf mit dezentem Bordeaux-Schein oben links
-const SIDEBAR_BG =
-  "bg-navy-950 bg-[radial-gradient(120%_60%_at_0%_0%,rgba(142,42,55,0.28),transparent_60%),linear-gradient(180deg,#06111f_0%,#0b1f3a_100%)]";
+// Seitenleiste in festem Anthrazit (unabhängig vom Hell-/Dunkelmodus), ohne Verlauf
+const SIDEBAR_BG = "bg-[#17191a]";
 
 // Heutiges Datum erst im Browser (beim Vorrendern gibt es keine „aktuelle“ Zeit – vgl. DEF-007)
 const noSubscribe = () => () => {};
@@ -168,7 +167,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         </Link>
         <button
           type="button"
-          className="rounded-lg p-2 text-navy-100 hover:bg-white/10 lg:hidden"
+          className="rounded-lg p-2 text-ink-100 hover:bg-white/10 lg:hidden"
           onClick={() => setMenuOpen(false)}
           aria-label="Menü schließen"
         >
@@ -180,10 +179,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
           // letzte Gruppe („Verwaltung“) rückt nach unten, wenn Platz ist
           <div key={group.title} className={gi === NAV_GROUPS.length - 1 ? "mt-auto" : ""}>
             <h2 className="mb-4 flex items-center gap-3 px-3 font-display text-2xl font-extrabold tracking-tight text-white">
-              <span
-                aria-hidden="true"
-                className="h-6 w-1 rounded-full bg-gradient-to-b from-bordeaux-600 to-bordeaux-800"
-              />
+              <span aria-hidden="true" className="h-6 w-1 bg-rust-700" />
               {group.title}
             </h2>
             <ul className="space-y-1.5">
@@ -197,24 +193,24 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                       href={item.href}
                       onClick={() => setMenuOpen(false)}
                       aria-current={active ? "page" : undefined}
-                      className={`group relative flex items-center gap-4 rounded-2xl px-3 py-2.5 text-base transition-all duration-200 ${
+                      className={`group relative flex items-center gap-4 rounded-lg px-3 py-2.5 text-base transition-all duration-200 ${
                         active
-                          ? "bg-white text-navy-900 shadow-lg shadow-black/30"
-                          : "text-navy-100/85 hover:bg-white/[0.08] hover:text-white motion-safe:hover:translate-x-1"
+                          ? "bg-white text-ink-900 shadow-lg shadow-black/30"
+                          : "text-ink-100/85 hover:bg-white/[0.08] hover:text-white motion-safe:hover:translate-x-1"
                       }`}
                     >
                       {/* Leuchtmarke links am aktiven Punkt */}
                       {active && (
                         <span
                           aria-hidden="true"
-                          className="absolute -left-4 top-1/2 h-8 w-1.5 -translate-y-1/2 rounded-r-full bg-bordeaux-600 shadow-[0_0_12px_2px] shadow-bordeaux-600/70"
+                          className="absolute -left-4 top-1/2 h-8 w-1.5 -translate-y-1/2 rounded-r-full bg-rust-600 shadow-[0_0_12px_2px] shadow-rust-600/70"
                         />
                       )}
                       <span
                         className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-all duration-200 ${
                           active
-                            ? "bg-bordeaux-50 text-bordeaux-700"
-                            : "bg-white/[0.06] text-navy-100/70 group-hover:bg-white/[0.12] group-hover:text-white motion-safe:group-hover:scale-110"
+                            ? "bg-rust-50 text-rust-700"
+                            : "bg-white/[0.06] text-ink-100/70 group-hover:bg-white/[0.12] group-hover:text-white motion-safe:group-hover:scale-110"
                         }`}
                       >
                         <Icon className="h-5 w-5" />
@@ -222,7 +218,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                       <span className={`flex-1 ${active ? "font-semibold" : "font-medium"}`}>{item.label}</span>
                       {count > 0 && (
                         <span
-                          className="min-w-6 rounded-full bg-bordeaux-600 px-2 py-0.5 text-center text-xs font-semibold text-white shadow-[0_0_10px] shadow-bordeaux-600/60"
+                          className="min-w-6 rounded-full bg-rust-600 px-2 py-0.5 text-center text-xs font-semibold text-white shadow-[0_0_10px] shadow-rust-600/60"
                           aria-label={`${count} offen`}
                         >
                           {count}
@@ -239,30 +235,30 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
       <div className="space-y-2 border-t border-white/10 px-4 py-4">
         <Link
           href="/"
-          className="flex items-center gap-3.5 rounded-xl px-3.5 py-2 text-[13px] text-navy-100/70 hover:bg-white/[0.07] hover:text-white"
+          className="flex items-center gap-3.5 rounded-xl px-3.5 py-2 text-[13px] text-ink-100/70 hover:bg-white/[0.07] hover:text-white"
         >
           <IconExternal className="h-4 w-4" /> Zur Webseite
         </Link>
         <div className="flex items-center gap-3 rounded-xl bg-white/[0.06] px-3 py-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-navy-700 text-sm font-semibold text-white">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ink-700 text-sm font-semibold text-white">
             {user ? initials(user.full_name) : "…"}
           </span>
           <div className="min-w-0 flex-1 leading-tight" title={user?.email}>
             {user ? (
               <>
                 <p className="truncate text-sm font-semibold text-white">{user.full_name}</p>
-                <p className="mt-1 truncate text-xs text-navy-100/60">
+                <p className="mt-1 truncate text-xs text-ink-100/60">
                   {user.role === "admin" ? "Administrator" : "Mitarbeiter"}
                 </p>
               </>
             ) : (
-              <p className="text-xs text-navy-100">Anmeldung wird geprüft …</p>
+              <p className="text-xs text-ink-100">Anmeldung wird geprüft …</p>
             )}
           </div>
           <button
             type="button"
             onClick={logout}
-            className="rounded-lg p-2 text-navy-100/70 hover:bg-white/10 hover:text-white"
+            className="rounded-lg p-2 text-ink-100/70 hover:bg-white/10 hover:text-white"
             aria-label="Abmelden"
             title="Abmelden"
           >
@@ -274,7 +270,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   );
 
   return (
-    <div className="app-theme flex min-h-screen bg-navy-50 font-ui print:block print:bg-white">
+    <div className="app-theme flex min-h-screen bg-ink-50 font-ui print:block print:bg-white">
       <aside
         className={`hidden print:hidden lg:sticky lg:top-0 lg:block lg:h-screen lg:w-80 lg:shrink-0 brand-surface ${SIDEBAR_BG}`}
       >
@@ -285,7 +281,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         <div className="fixed inset-0 z-50 lg:hidden">
           <button
             type="button"
-            className="absolute inset-0 bg-[#06111f]/60 backdrop-blur-sm"
+            className="absolute inset-0 bg-[#17191a]/60 backdrop-blur-sm"
             aria-label="Menü schließen"
             onClick={() => setMenuOpen(false)}
           />
@@ -296,19 +292,19 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex print:hidden items-center gap-3 border-b border-navy-100 bg-white/85 px-4 py-3 backdrop-blur-md sm:px-8">
+        <header className="sticky top-0 z-30 flex print:hidden items-center gap-3 border-b border-ink-100 bg-white/85 px-4 py-3 backdrop-blur-md sm:px-8">
           <button
             type="button"
-            className="rounded-lg p-2 text-navy-900 hover:bg-navy-50 lg:hidden"
+            className="rounded-lg p-2 text-ink-900 hover:bg-ink-50 lg:hidden"
             onClick={() => setMenuOpen(true)}
             aria-expanded={menuOpen}
             aria-label="Menü öffnen"
           >
             <IconMenu className="h-5 w-5" />
           </button>
-          <p className="hidden shrink-0 text-sm text-navy-700 lg:block">
+          <p className="hidden shrink-0 text-sm text-ink-700 lg:block">
             <span className="hidden xl:inline">Mitarbeiterbereich / </span>
-            <span className="font-semibold text-navy-900">
+            <span className="font-semibold text-ink-900">
               {current?.label ?? (pathname === "/dashboard/kunde" ? "Kundenhistorie" : "Dashboard")}
             </span>
           </p>
@@ -317,7 +313,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
           </div>
           <ThemeToggle />
           <AlertBell />
-          <p className="hidden shrink-0 text-sm text-navy-700 2xl:block">{today}</p>
+          <p className="hidden shrink-0 text-sm text-ink-700 2xl:block">{today}</p>
         </header>
         <main className="dash-type flex-1 px-4 py-6 sm:px-8 lg:py-10 print:p-0">
           <div className="mx-auto max-w-6xl">{children}</div>

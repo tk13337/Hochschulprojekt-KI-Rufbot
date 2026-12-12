@@ -8,9 +8,9 @@ import type { ConversationQuality, QualityResult } from "@/lib/types";
 export const RESULT_STYLE: Record<QualityResult, { label: string; symbol: string; className: string }> = {
   ok: { label: "Erfüllt", symbol: "✓", className: "bg-emerald-50 text-emerald-800 ring-emerald-200" },
   hinweis: { label: "Hinweis", symbol: "!", className: "bg-amber-50 text-amber-900 ring-amber-200" },
-  problem: { label: "Problem", symbol: "✕", className: "bg-bordeaux-50 text-bordeaux-700 ring-bordeaux-100" },
-  nicht_zutreffend: { label: "Entfällt", symbol: "–", className: "bg-navy-50 text-navy-700 ring-navy-100" },
-  unbekannt: { label: "Unbekannt", symbol: "?", className: "bg-navy-50 text-navy-700 ring-navy-100" },
+  problem: { label: "Problem", symbol: "✕", className: "bg-rust-50 text-rust-700 ring-rust-100" },
+  nicht_zutreffend: { label: "Entfällt", symbol: "–", className: "bg-ink-50 text-ink-700 ring-ink-100" },
+  unbekannt: { label: "Unbekannt", symbol: "?", className: "bg-ink-50 text-ink-700 ring-ink-100" },
 };
 
 export const RATING_TEXT: Record<ConversationQuality["rating"], string> = {
@@ -35,13 +35,11 @@ export function ResultBadge({ result }: { result: QualityResult }) {
 /** Bewertung eines Gesprächs mit den fünf Einzelprüfungen und ihrer Begründung. */
 export function QualityChecks({ quality }: { quality: ConversationQuality }) {
   if (quality.rating === "nicht_bewertet") {
-    return <p className="text-sm text-navy-700">{quality.reason ?? "Nicht bewertet."}</p>;
+    return <p className="text-sm text-ink-700">{quality.reason ?? "Nicht bewertet."}</p>;
   }
   return (
     <div>
-      <p
-        className={`mb-2 text-sm font-semibold ${quality.rating === "gut" ? "text-emerald-800" : "text-bordeaux-700"}`}
-      >
+      <p className={`mb-2 text-sm font-semibold ${quality.rating === "gut" ? "text-emerald-800" : "text-rust-700"}`}>
         {RATING_TEXT[quality.rating]}
       </p>
       <ul className="space-y-2" aria-label="Prüfpunkte">
@@ -51,8 +49,8 @@ export function QualityChecks({ quality }: { quality: ConversationQuality }) {
               <ResultBadge result={c.result} />
             </span>
             <span className="min-w-0 flex-1 text-sm">
-              <span className="font-medium text-navy-900">{c.label}</span>
-              <span className="block text-navy-700">{c.text}</span>
+              <span className="font-medium text-ink-900">{c.label}</span>
+              <span className="block text-ink-700">{c.text}</span>
             </span>
           </li>
         ))}

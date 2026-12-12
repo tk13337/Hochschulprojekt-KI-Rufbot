@@ -24,10 +24,10 @@ const EVENTS: Record<NotificationEvent, string> = {
 /** Liste der an den Kunden verschickten Benachrichtigungen mit Ergebnis. */
 export function NotificationLog({ items }: { items: AppointmentNotification[] }) {
   return (
-    <div className="rounded-lg border border-navy-100 p-4">
-      <h3 className="mb-2 text-sm font-semibold text-navy-900">Kundenbenachrichtigungen</h3>
+    <div className="rounded-lg border border-ink-100 p-4">
+      <h3 className="mb-2 text-sm font-semibold text-ink-900">Kundenbenachrichtigungen</h3>
       {items.length === 0 ? (
-        <p className="text-xs text-navy-700">Noch keine Benachrichtigung verschickt.</p>
+        <p className="text-xs text-ink-700">Noch keine Benachrichtigung verschickt.</p>
       ) : (
         <ul className="space-y-2">
           {items.map((n) => (
@@ -36,14 +36,14 @@ export function NotificationLog({ items }: { items: AppointmentNotification[] })
                 <summary className="flex cursor-pointer flex-wrap items-center gap-2">
                   <Badge tone={STATUS[n.status].tone}>{STATUS[n.status].label}</Badge>
                   <span className="font-medium">{EVENTS[n.event]}</span>
-                  <span className="text-navy-700">
+                  <span className="text-ink-700">
                     per E-Mail an {n.recipient} · {formatDateTime(n.created_at)}
                   </span>
                 </summary>
-                {n.error && <p className="mt-1 text-xs text-bordeaux-700">Fehler: {n.error}</p>}
-                <div className="mt-2 rounded bg-navy-50 p-3">
+                {n.error && <p className="mt-1 text-xs text-rust-700">Fehler: {n.error}</p>}
+                <div className="mt-2 rounded bg-ink-50 p-3">
                   <p className="font-medium">{n.subject}</p>
-                  <pre className="mt-1 whitespace-pre-wrap font-sans text-xs text-navy-800">{n.body}</pre>
+                  <pre className="mt-1 whitespace-pre-wrap font-sans text-xs text-ink-800">{n.body}</pre>
                 </div>
               </details>
             </li>

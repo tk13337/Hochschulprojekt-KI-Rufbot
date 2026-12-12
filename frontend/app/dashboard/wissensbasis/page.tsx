@@ -56,16 +56,16 @@ export default function KnowledgePage() {
         {list.loading && <Loading />}
         {list.data && list.data.length === 0 && <EmptyState>Keine Einträge gefunden.</EmptyState>}
         {list.data && list.data.length > 0 && (
-          <ul className="divide-y divide-navy-100">
+          <ul className="divide-y divide-ink-100">
             {list.data.map((entry) => (
               <li key={entry.id} className="flex flex-wrap items-start justify-between gap-3 py-3">
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-medium text-navy-900">{entry.title}</span>
+                    <span className="font-medium text-ink-900">{entry.title}</span>
                     <Badge tone="info">{KNOWLEDGE_CATEGORY_LABELS[entry.category]}</Badge>
                     {!entry.is_active && <Badge tone="danger">inaktiv – Bot nutzt ihn nicht</Badge>}
                   </div>
-                  <p className="mt-1 text-sm text-navy-800">{entry.content}</p>
+                  <p className="mt-1 text-sm text-ink-800">{entry.content}</p>
                   {entry.keywords && <p className="mt-1 text-xs text-slate-500">Suchbegriffe: {entry.keywords}</p>}
                 </div>
                 <Button size="sm" variant="secondary" onClick={() => setEditing(entry)}>
@@ -136,7 +136,7 @@ function BotSearchTester() {
               {hits.map((h) => (
                 <li key={h.entry.id}>
                   <span className="font-medium">{h.entry.title}</span>{" "}
-                  <span className="text-xs text-navy-700">(Relevanz {h.score})</span>
+                  <span className="text-xs text-ink-700">(Relevanz {h.score})</span>
                 </li>
               ))}
             </ol>

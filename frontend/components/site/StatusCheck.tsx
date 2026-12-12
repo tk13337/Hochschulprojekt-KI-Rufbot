@@ -95,7 +95,7 @@ export function StatusCheck() {
     <section id="terminstatus" aria-label="Terminstatus prüfen" className="scroll-mt-24">
       <form
         onSubmit={submit}
-        className="grid gap-4 rounded-2xl border border-navy-100 bg-white p-6 shadow-sm sm:grid-cols-2"
+        className="grid gap-4 rounded-md border border-ink-100 bg-white p-6 shadow-sm sm:grid-cols-2"
       >
         <Field label="Vorgangsnummer" htmlFor="status-ref">
           <input
@@ -129,31 +129,31 @@ export function StatusCheck() {
         {error && <Alert>{error}</Alert>}
         {notice && <Alert tone="success">{notice}</Alert>}
         {result && (
-          <div className="rounded-2xl border border-navy-100 bg-white p-6 shadow-sm">
+          <div className="rounded-md border border-ink-100 bg-white p-6 shadow-sm">
             <div className="flex flex-wrap items-center gap-3">
-              <span className="font-semibold text-navy-900">{result.reference_code}</span>
+              <span className="font-semibold text-ink-900">{result.reference_code}</span>
               <Badge tone={APPOINTMENT_STATUS[result.status].tone}>{APPOINTMENT_STATUS[result.status].label}</Badge>
             </div>
-            <p className="mt-2 text-sm text-navy-800">{result.status_text}</p>
+            <p className="mt-2 text-sm text-ink-800">{result.status_text}</p>
             <p className="mt-3 text-sm">
-              <span className="text-navy-700">Leistung: </span>
+              <span className="text-ink-700">Leistung: </span>
               {result.service_type}
             </p>
             {result.slot && (
               <p className="text-sm">
-                <span className="text-navy-700">Termin: </span>
+                <span className="text-ink-700">Termin: </span>
                 {result.slot}
               </p>
             )}
 
             {result.change_request && (
-              <p className="mt-3 rounded-lg bg-navy-50 p-3 text-sm text-navy-800">
+              <p className="mt-3 rounded-lg bg-ink-50 p-3 text-sm text-ink-800">
                 Ihr Änderungswunsch liegt uns vor: „{result.change_request}“. Wir schlagen Ihnen einen neuen Termin vor.
               </p>
             )}
 
             {result.can_change && action === null && (
-              <div className="mt-5 flex flex-wrap gap-3 border-t border-navy-100 pt-4">
+              <div className="mt-5 flex flex-wrap gap-3 border-t border-ink-100 pt-4">
                 <Button variant="secondary" onClick={() => choose("change")}>
                   {result.change_request ? "Änderungswunsch anpassen" : "Anderen Termin wünschen"}
                 </Button>
@@ -164,10 +164,10 @@ export function StatusCheck() {
             )}
 
             {result.can_change && action !== null && (
-              <form onSubmit={runAction} className="mt-5 space-y-3 border-t border-navy-100 pt-4">
+              <form onSubmit={runAction} className="mt-5 space-y-3 border-t border-ink-100 pt-4">
                 {action === "cancel" ? (
                   <>
-                    <p className="text-sm font-medium text-navy-900">Möchten Sie diesen Termin wirklich absagen?</p>
+                    <p className="text-sm font-medium text-ink-900">Möchten Sie diesen Termin wirklich absagen?</p>
                     <Field label="Grund (freiwillig)" htmlFor="status-text">
                       <input
                         id="status-text"
@@ -180,7 +180,7 @@ export function StatusCheck() {
                   </>
                 ) : (
                   <>
-                    <p className="text-sm text-navy-800">
+                    <p className="text-sm text-ink-800">
                       Nennen Sie uns Ihren Wunschzeitraum. Wir schlagen Ihnen daraufhin einen neuen Termin vor. Bis
                       dahin bleibt Ihr bisheriger Termin bestehen.
                     </p>

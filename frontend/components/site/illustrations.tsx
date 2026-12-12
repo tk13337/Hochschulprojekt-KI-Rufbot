@@ -9,17 +9,17 @@ import type { ReactNode } from "react";
 import type { IllustrationKind } from "@/lib/services";
 
 const C = {
-  n9: "#0b1f3a",
-  n7: "#1e3a66",
-  n5: "#4a6894",
-  n3: "#9fb3d1",
-  n2: "#c9d5e8",
-  n1: "#e6ecf5",
-  n0: "#f3f6fb",
-  b7: "#7a1f2b",
-  b5: "#a8404e",
-  b3: "#d98d98",
-  b1: "#f6e3e6",
+  n9: "#23272a",
+  n7: "#3d4348",
+  n5: "#6b7278",
+  n3: "#a9a59d",
+  n2: "#d3cec5",
+  n1: "#e4e0d8",
+  n0: "#f5f2ec",
+  b7: "#b5440f",
+  b5: "#d0601f",
+  b3: "#eca172",
+  b1: "#f8dcc8",
   w: "#ffffff",
 };
 

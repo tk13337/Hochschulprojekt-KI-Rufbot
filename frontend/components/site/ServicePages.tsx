@@ -25,7 +25,7 @@ function IllustrationPanel({
   label: string;
 }) {
   return (
-    <div className="mx-auto max-w-sm rounded-3xl bg-white p-6 shadow-2xl shadow-black/20">
+    <div className="mx-auto max-w-sm rounded-md bg-white p-6 shadow-2xl shadow-black/20">
       <ServiceIllustration kind={kind} label={label} className="h-auto w-full" />
     </div>
   );
@@ -58,12 +58,12 @@ export function ServicesOverview() {
                 if (others.length === 0) return null;
                 return (
                   <div className="mt-14">
-                    <h2 className="font-display text-2xl font-bold text-navy-900">Weitere Leistungen</h2>
+                    <h2 className="font-display text-2xl font-bold text-ink-900">Weitere Leistungen</h2>
                     <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                       {others.map((e) => (
-                        <article key={e.id} className="rounded-2xl border border-navy-100 p-6">
-                          <h3 className="font-display text-lg font-bold text-navy-900">{e.title}</h3>
-                          <p className="mt-2 text-sm leading-relaxed text-navy-700">{e.content}</p>
+                        <article key={e.id} className="rounded-md border border-ink-100 p-6">
+                          <h3 className="font-display text-lg font-bold text-ink-900">{e.title}</h3>
+                          <p className="mt-2 text-sm leading-relaxed text-ink-700">{e.content}</p>
                         </article>
                       ))}
                     </div>
@@ -104,28 +104,28 @@ function PriceOverview() {
   ];
   if (rows.length === 0) return null;
   return (
-    <section id="preise" className="scroll-mt-24 bg-navy-50 py-16">
+    <section id="preise" className="scroll-mt-24 bg-ink-50 py-16">
       <Container>
         <SectionTitle
           eyebrow="Preise"
           title="Transparente Preise"
           intro="Der genaue Preis hängt von Ihrem Fahrzeug ab. Einen Kostenvoranschlag erstellen wir kostenlos."
         />
-        <ul className="divide-y divide-navy-100 overflow-hidden rounded-2xl border border-navy-100 bg-white">
+        <ul className="divide-y divide-ink-100 overflow-hidden rounded-md border border-ink-100 bg-white">
           {rows.map((r) => (
             <li key={r.key} className="grid gap-1 px-6 py-5 sm:grid-cols-3 sm:gap-6">
               {r.href ? (
-                <Link href={r.href} className="font-display font-semibold text-navy-900 hover:text-bordeaux-700">
+                <Link href={r.href} className="font-display font-semibold text-ink-900 hover:text-rust-700">
                   {r.name}
                 </Link>
               ) : (
-                <span className="font-display font-semibold text-navy-900">{r.name}</span>
+                <span className="font-display font-semibold text-ink-900">{r.name}</span>
               )}
-              <span className="text-navy-800 sm:col-span-2">{r.text}</span>
+              <span className="text-ink-800 sm:col-span-2">{r.text}</span>
             </li>
           ))}
         </ul>
-        <p className="mt-3 text-xs text-navy-700">
+        <p className="mt-3 text-xs text-ink-700">
           Richtpreise – den genauen Preis erhalten Sie vorab im kostenlosen Kostenvoranschlag.
         </p>
       </Container>
@@ -163,8 +163,8 @@ export function ServiceDetail({ slug }: { slug: string }) {
         <PageLoading />
       ) : !service ? (
         <Container className="py-20">
-          <p className="text-lg text-navy-800">Diese Leistung bieten wir derzeit nicht an.</p>
-          <Link href="/leistungen" className="mt-4 inline-block font-semibold text-bordeaux-700 hover:underline">
+          <p className="text-lg text-ink-800">Diese Leistung bieten wir derzeit nicht an.</p>
+          <Link href="/leistungen" className="mt-4 inline-block font-semibold text-rust-700 hover:underline">
             Zur Leistungsübersicht
           </Link>
         </Container>
@@ -175,48 +175,48 @@ export function ServiceDetail({ slug }: { slug: string }) {
               <div className="space-y-6 lg:col-span-2">
                 {service.description && (
                   <article>
-                    <h2 className="font-display text-2xl font-bold text-navy-900">Leistungsumfang</h2>
-                    <p className="mt-3 text-lg leading-relaxed text-navy-800">{service.description.content}</p>
+                    <h2 className="font-display text-2xl font-bold text-ink-900">Leistungsumfang</h2>
+                    <p className="mt-3 text-lg leading-relaxed text-ink-800">{service.description.content}</p>
                   </article>
                 )}
                 {service.sections.map((sec) => {
                   const Icon = sectionIcon(sec.heading);
                   return (
-                    <article key={sec.id} className="flex gap-5 rounded-2xl border border-navy-100 p-6">
-                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-navy-50 text-navy-900">
+                    <article key={sec.id} className="flex gap-5 rounded-md border border-ink-100 p-6">
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded bg-ink-50 text-ink-900">
                         <Icon className="h-6 w-6" />
                       </span>
                       <div>
-                        <h2 className="font-display text-lg font-bold text-navy-900">{sec.heading}</h2>
-                        <p className="mt-2 leading-relaxed text-navy-800">{sec.content}</p>
+                        <h2 className="font-display text-lg font-bold text-ink-900">{sec.heading}</h2>
+                        <p className="mt-2 leading-relaxed text-ink-800">{sec.content}</p>
                       </div>
                     </article>
                   );
                 })}
               </div>
               <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start">
-                <div className="brand-surface brand-deep rounded-2xl bg-navy-900 p-7 text-white shadow-xl">
+                <div className="brand-surface brand-deep rounded-md bg-ink-900 p-7 text-white shadow-xl">
                   <p className="flex items-center gap-2 font-display text-lg font-bold">
-                    <IconEuro className="h-5 w-5 text-bordeaux-100" /> Preise
+                    <IconEuro className="h-5 w-5 text-rust-100" /> Preise
                   </p>
                   {service.prices.length ? (
                     service.prices.map((p) => (
-                      <p key={p.id} className="mt-3 leading-relaxed text-navy-100">
+                      <p key={p.id} className="mt-3 leading-relaxed text-ink-100">
                         {p.content}
                       </p>
                     ))
                   ) : (
-                    <p className="mt-3 text-navy-100">Preis nach Aufwand – Kostenvoranschlag kostenlos.</p>
+                    <p className="mt-3 text-ink-100">Preis nach Aufwand – Kostenvoranschlag kostenlos.</p>
                   )}
                   <div className="mt-6">
                     <CallButton>Termin anfragen</CallButton>
                   </div>
-                  <p className="mt-3 text-xs text-navy-100">
+                  <p className="mt-3 text-xs text-ink-100">
                     Unser KI-Assistent nimmt Ihren Terminwunsch rund um die Uhr auf.
                   </p>
                 </div>
-                <div className="rounded-2xl border border-navy-100 p-7">
-                  <p className="font-display font-bold text-navy-900">Öffnungszeiten</p>
+                <div className="rounded-md border border-ink-100 p-7">
+                  <p className="font-display font-bold text-ink-900">Öffnungszeiten</p>
                   <div className="mt-3">
                     <OpeningHoursTable hours={site.company.opening_hours} />
                   </div>
@@ -224,7 +224,7 @@ export function ServiceDetail({ slug }: { slug: string }) {
               </aside>
             </Container>
           </section>
-          <section className="bg-navy-50 py-16">
+          <section className="bg-ink-50 py-16">
             <Container>
               <SectionTitle eyebrow="Mehr entdecken" title="Weitere Leistungen" />
               <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

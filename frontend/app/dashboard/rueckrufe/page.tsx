@@ -93,16 +93,16 @@ export default function CallbacksPage() {
                   <div className="flex flex-wrap items-center gap-2">
                     {cb.name} <CustomerNumber value={cb.customer_number} />
                   </div>
-                  <a href={`tel:${cb.phone}`} className="text-xs text-bordeaux-700 hover:underline">
+                  <a href={`tel:${cb.phone}`} className="text-xs text-rust-700 hover:underline">
                     {cb.phone}
                   </a>
                   <CustomerLink phone={cb.phone} />
                 </td>
                 <td className="max-w-sm px-3 py-2">
                   {cb.reason}
-                  {cb.staff_note && <p className="mt-1 text-xs text-navy-700">Notiz: {cb.staff_note}</p>}
+                  {cb.staff_note && <p className="mt-1 text-xs text-ink-700">Notiz: {cb.staff_note}</p>}
                 </td>
-                <td className="px-3 py-2 text-navy-700">{cb.preferred_time ?? "–"}</td>
+                <td className="px-3 py-2 text-ink-700">{cb.preferred_time ?? "–"}</td>
                 <td className="px-3 py-2">
                   <div className="mb-1">
                     <StatusBadge kind="callback" status={cb.status} />

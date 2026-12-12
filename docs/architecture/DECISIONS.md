@@ -235,16 +235,16 @@ und sagt dem Anrufer nur, was im Ergebnis steht.
 ## ADR-14 – Dunkelmodus über umgedeutete Farbvariablen
 
 **Kontext:** Dashboard und Firmen-Webseite sollen einen dunklen Modus bekommen (US-31). Die Oberfläche
-nutzt rund 700 Tailwind-Farbklassen in 34 Dateien (`bg-white`, `text-navy-700`, `border-navy-100` …).
+nutzt rund 700 Tailwind-Farbklassen in 34 Dateien (`bg-white`, `text-ink-700`, `border-ink-100` …).
 Die Druckansicht (Tagesplan) soll hell bleiben.
 
-**Entscheidung:** Tailwind 4 liest jede Farbe aus einer CSS-Variablen (`--color-navy-700` usw.).
+**Entscheidung:** Tailwind 4 liest jede Farbe aus einer CSS-Variablen (`--color-ink-700` usw.).
 Im Bereich `.app-theme` (Webseite, Dashboard, Login-Karte) werden diese Variablen bei `data-theme="dark"`
 umgedeutet: Flächenfarben werden dunkel, Schriftfarben hell (`frontend/app/globals.css`). Flächen,
 die schon im hellen Modus dunkel sind (Primär-Button, Begrüßungskasten, Tooltip, Seitenleiste),
 tragen die Klasse `brand-surface`: Dort gilt die Palette des hellen Modus, nur das Blau wird etwas heller,
 damit Buttons sich vom dunklen Grund abheben. Große dunkle Flächen der Webseite (Kopfbereiche, Fußzeile,
-Anruf-Widget) tragen zusätzlich `brand-deep` und behalten ihr ursprüngliches Dunkelblau. Ein kleines Skript im `<head>` setzt
+Anruf-Widget) tragen zusätzlich `brand-deep` und behalten ihr ursprüngliches Anthrazit. Ein kleines Skript im `<head>` setzt
 `data-theme` vor dem ersten Zeichnen aus der gespeicherten Wahl oder der Systemeinstellung
 (Vorgehen nach der Next.js-Anleitung „Preventing flash before hydration“). Die Regeln gelten nur
 für `@media screen`. Alle Text-/Flächenpaare haben einen Kontrast von mindestens 4,5 : 1 (WCAG 2.1, 1.4.3).

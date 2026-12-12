@@ -8,7 +8,7 @@ export function CustomerLink({ phone }: { phone: string | null | undefined }) {
   return (
     <Link
       href={customerHref(phone)}
-      className="ml-2 inline-flex items-center rounded-full bg-bordeaux-50 px-2 py-0.5 text-xs font-medium text-bordeaux-700 hover:bg-bordeaux-100"
+      className="ml-2 inline-flex items-center rounded-full bg-rust-50 px-2 py-0.5 text-xs font-medium text-rust-700 hover:bg-rust-100"
       onClick={(e) => e.stopPropagation()}
     >
       Kundenhistorie →

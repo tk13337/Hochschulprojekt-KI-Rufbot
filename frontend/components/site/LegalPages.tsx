@@ -44,16 +44,16 @@ const PROCESSORS: { name: string; purpose: string; data: string }[] = [
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="border-t border-navy-100 py-8 first:border-t-0 first:pt-0">
-      <h2 className="font-display text-xl font-bold text-navy-900">{title}</h2>
-      <div className="mt-3 space-y-3 leading-relaxed text-navy-800">{children}</div>
+    <section className="border-t border-ink-100 py-8 first:border-t-0 first:pt-0">
+      <h2 className="font-display text-xl font-bold text-ink-900">{title}</h2>
+      <div className="mt-3 space-y-3 leading-relaxed text-ink-800">{children}</div>
     </section>
   );
 }
 
 function ProjectNotice() {
   return (
-    <div className="mb-10 rounded-2xl border border-bordeaux-100 bg-bordeaux-50 px-6 py-4 text-sm text-bordeaux-800">
+    <div className="mb-10 rounded-md border border-rust-100 bg-rust-50 px-6 py-4 text-sm text-rust-800">
       <strong>Hinweis:</strong> „NordWerk Kfz-Service“ ist ein fiktives Unternehmen. Diese Webseite demonstriert einen
       KI-Telefonassistenten im Rahmen eines Hochschulprojekts. Bitte geben Sie im Gespräch keine echten sensiblen Daten
       an.
@@ -154,13 +154,13 @@ export function PrivacyPage() {
             <p>Folgende Dienstleister verarbeiten Daten in unserem Auftrag:</p>
             <ul className="space-y-3">
               {PROCESSORS.map((p) => (
-                <li key={p.name} className="rounded-xl border border-navy-100 p-4">
-                  <p className="font-semibold text-navy-900">{p.name}</p>
+                <li key={p.name} className="rounded border border-ink-100 p-4">
+                  <p className="font-semibold text-ink-900">{p.name}</p>
                   <p className="text-sm">
-                    <span className="text-navy-700">Zweck:</span> {p.purpose}
+                    <span className="text-ink-700">Zweck:</span> {p.purpose}
                   </p>
                   <p className="text-sm">
-                    <span className="text-navy-700">Daten:</span> {p.data}
+                    <span className="text-ink-700">Daten:</span> {p.data}
                   </p>
                 </li>
               ))}
