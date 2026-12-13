@@ -135,6 +135,7 @@ Die Datenbank ist Neon PostgreSQL in Frankfurt (eu-central-1). Der Cron-Job läu
 **Konsequenzen:**
 - (+) Kostenlos, Deploy per CLI, HTTPS automatisch.
 - (−) Serverless bedeutet keinen dauerhaften Speicher und keine Verbindungspools (UT-DEPLOY-03). Daraus folgt ADR-09. Migrationen müssen vor dem Deploy laufen.
+- (−) Jede Anfrage baut eine neue Datenbankverbindung auf. Backend und Datenbank müssen deshalb in derselben Region laufen: In der Vercel-Standardregion Washington dauerte eine Anfrage mit Datenbank etwa 0,93 s, seit dem Wechsel nach Frankfurt (`fra1`, Datenbank ebenfalls Frankfurt) etwa 0,11 s (Rückmeldung Team 13.12.2026: Statuswechsel im Dashboard dauerten 3–4 s).
 
 ## ADR-08 – JWT-Anmeldung, getrennter Gesprächs-Token
 

@@ -10,6 +10,7 @@ Dieses Dokument beschreibt, wie sie eingerichtet wird.
 | **Frontend (Demo + Dashboard)** | https://ki-rufbot.vercel.app |
 | **Backend (API)** | https://ki-rufbot-backend.vercel.app – Doku: `/docs`, Test: `/api/health` |
 | Datenbank | Neon PostgreSQL, Region eu-central-1 (Frankfurt) |
+| Backend-Region | Vercel Functions in `fra1` (Frankfurt), festgelegt in `backend/vercel.json` – nah an der Datenbank. Vorher lief das Backend in der Vercel-Standardregion `iad1` (Washington): eine Anfrage mit Datenbankzugriff dauerte etwa 0,93 s, in `fra1` etwa 0,11 s (gemessen 13.12.2026). |
 | Vercel-Projekte | `ki-rufbot` (Root `frontend`), `ki-rufbot-backend` (Root `backend`), Account `tk13337` |
 
 Eingerichtet über die Vercel-CLI (`vercel link`, `vercel env add`, `vercel deploy --prod`).
