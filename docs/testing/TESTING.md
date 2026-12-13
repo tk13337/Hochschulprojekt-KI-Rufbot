@@ -32,12 +32,12 @@
 |---|---|---|---|---|
 | **Unit** (Backend) | Einzelne Regeln ohne Server: Statusautomat, Kalender-Überschneidung, Telefonnummern, Wissenssuche, Routineleistungen, Konfiguration | pytest | `backend/tests/unit/` | 97 |
 | **Unit** (Frontend) | Hilfsfunktionen: API-Fehlermeldungen, Formatierung, Status-Labels, Leistungskatalog, Sprach-Fehlertexte | Vitest | `frontend/tests/unit/` | 30 |
-| **Komponente** (Backend) | REST-API mit echter (Test-)Datenbank: Endpunkte, Rechte, Validierung, Datenbankzustand | pytest + FastAPI TestClient + SQLite im Speicher | `backend/tests/component/` | 132 |
+| **Komponente** (Backend) | REST-API mit echter (Test-)Datenbank: Endpunkte, Rechte, Validierung, Datenbankzustand | pytest + FastAPI TestClient + SQLite im Speicher | `backend/tests/component/` | 136 |
 | **Komponente** (Frontend) | React-Komponenten im simulierten Browser: Dialoge, Statusseite, Sprachwidget, Webseite, Dunkelmodus, Kundenübersicht, KI-Qualität, Markierungen | Vitest + Testing Library + jsdom | `frontend/tests/component/` | 40 |
-| **Akzeptanz** (Gesprächsszenarien) | Komplette Gesprächsabläufe mit den Bot-Tools, wie sie die Sprach-KI aufruft | pytest | `backend/tests/acceptance/` | 29 |
+| **Akzeptanz** (Gesprächsszenarien) | Komplette Gesprächsabläufe mit den Bot-Tools, wie sie die Sprach-KI aufruft | pytest | `backend/tests/acceptance/` | 31 |
 | **End-to-End / Akzeptanz** (Browser) | Ganze Abläufe aus Nutzersicht im echten Browser: Webseite, Dashboard, Statusseite | Playwright + Microsoft Edge | `frontend/e2e/` | 16 |
 | **Manuell** | Echte Sprachgespräche, echter E-Mail-Versand | Protokoll | `MANUAL_TEST_LOG.md` | 5 |
-| | | | **Automatisiert gesamt** | **344** |
+| | | | **Automatisiert gesamt** | **350** |
 
 Parametrisierte Tests (z. B. alle 30 Kombinationen des Statusautomaten in UT-APPT-02) zählen pytest einzeln.
 
@@ -96,6 +96,8 @@ Der Code jedes Tests steht in der genannten Datei; die ID steht im Testnamen ode
 | AT-24 | „Wann muss beim Golf 7 2.0 TDI der Zahnriemen gewechselt werden?“ | „Zahnriemen VW Golf“ zuerst mit „210.000 km“ und Verweis aufs Serviceheft, nur ein Modell-Eintrag |
 | AT-25 | „Ich habe einen 3er BMW, hat der eine Steuerkette?“ | „Zahnriemen BMW“ zuerst; sagt offen, wofür die Quelle es belegt und dass die Werkstatt den Rest prüft |
 | AT-26 | „Wann muss der Zahnriemen gewechselt werden?“ / „Was kostet ein Zahnriemenwechsel?“ | Allgemeiner Eintrag ohne Modell-Eintrag; kein Preis in Euro (keiner in der Wissensbasis) |
+| AT-27 | Ein Anruf: Reifenwechsel direkt gebucht, Inspektion angefragt; danach bestätigt ein Mitarbeiter die Inspektion | Gespräch erst „offen“, nach der Bestätigung von selbst „erledigt“ (US-38) |
+| AT-28 | Wie AT-27, danach wünscht der Kunde über die Statusseite einen anderen Termin | Gespräch wieder „offen“ |
 | PERF-01 | Komplettes Gespräch mit allen 6 Tools, Zeit je HTTP-Aufruf gemessen (`test_response_time.py`, NFR-10) | Jeder Aufruf unter 1 s (gemessen am 10.12.2026: höchstens 29 ms) |
 
 ### 2.2 End-to-End-Tests im Browser (`frontend/e2e/customer-journey.spec.ts`)
@@ -238,6 +240,10 @@ Der Code jedes Tests steht in der genannten Datei; die ID steht im Testnamen ode
 | CT-MARK-01 | Markierung an Termin, Rückruf und Gespräch setzen, danach filtern, wieder entfernen | Filter liefert genau den markierten Vorgang; `null` entfernt die Markierung |
 | CT-MARK-02 | Unbekannte Markierung „chef“ beim Setzen und im Filter | 422 |
 | CT-MARK-03 | Zwei offene Vorgänge „Dringend“, danach einer erledigt und einer abgelehnt | Seitenleiste zählt 2, danach 0 |
+| CT-CSYNC-01 | Zwei Rückrufe aus einem Gespräch nacheinander erledigen, einen wieder „in Bearbeitung“ | Gespräch erst nach dem zweiten erledigt, danach wieder offen (US-38) |
+| CT-CSYNC-02 | Gespräch von Hand erledigt, danach nur Notiz und Markierung am Rückruf geändert | Gespräch bleibt erledigt |
+| CT-CSYNC-03 | Terminanfrage aus einem Gespräch ablehnen | Gespräch erledigt |
+| CT-CSYNC-04 | Rückruf erledigt, während das Gespräch noch läuft | Gespräch bleibt „laufend“ |
 | CT-MARK-04 | Markierung setzen und entfernen | Verlauf „Markierung gesetzt: Wartet auf Teile“ und „Markierung entfernt“ mit Namen, kein „Angaben bearbeitet“ |
 
 ### 2.4 Unit-Tests Backend (`backend/tests/unit/`)
@@ -287,7 +293,7 @@ Letzter CI-Lauf auf GitHub Actions: Nr. 48610733218 (Commit `1680576`), alle dre
 
 | Ebene | Bestanden | Fehlgeschlagen | Wo ausgeführt |
 |---|---|---|---|
-| Backend: Unit + Komponente + Akzeptanz | 258 | 0 | lokal 12.12.2026 (Windows 11, Python 3.15), nach den Markierungen (CT-MARK-01..04); davor 254 nach Zahnriemen und Motorabfrage (AT-24..26); davor 251 nach den Ratgeberfragen (AT-18..23, UT-KB-25); davor 244 nach den Ölmengen (AT-17, UT-KB-22..24); davor 239 lokal 10.12.2026 nach Antwortzeittest und Überarbeitung der Code-Standards; GitHub Actions 10.12.2026, Lauf 48610733218 mit damals 238 Tests (Ubuntu, Python 3.13) |
+| Backend: Unit + Komponente + Akzeptanz | 264 | 0 | lokal 13.12.2026 (Windows 11, Python 3.15), nach dem automatischen Gesprächsstatus (AT-27, AT-28, CT-CSYNC-01..04); davor 258 nach den Markierungen (CT-MARK-01..04); davor 254 nach Zahnriemen und Motorabfrage (AT-24..26); davor 251 nach den Ratgeberfragen (AT-18..23, UT-KB-25); davor 244 nach den Ölmengen (AT-17, UT-KB-22..24); davor 239 lokal 10.12.2026 nach Antwortzeittest und Überarbeitung der Code-Standards; GitHub Actions 10.12.2026, Lauf 48610733218 mit damals 238 Tests (Ubuntu, Python 3.13) |
 | Frontend: Unit + Komponente | 70 | 0 | lokal 12.12.2026, nach den Markierungen (FE-CT-MARK-01..03, FE-UT-LBL-04); davor 66 nach Behebung von DEF-024; davor 62 in GitHub Actions 10.12.2026, Lauf 48610733218 (Node 22) |
 | End-to-End (Browser) | 16 | 0 | lokal 12.12.2026 (Edge), nach neuem Design und Auswahl per Haken (E2E-16); davor 15 in GitHub Actions 10.12.2026, Lauf 48610733218 (Edge) |
 | Lint/Format/Typen | ruff, ESLint, Prettier, TypeScript ohne Befund | – | lokal und GitHub Actions 10.12.2026 |
@@ -314,6 +320,7 @@ Einspielen der Testdaten), `app/database/session.py` (81 %, Pfade nur für den O
 | 12.12.2026 (Ratgeberfragen, US-35) | 251 | 66 | 16 | lokale Läufe oben |
 | 12.12.2026 (Zahnriemen, US-36) | 254 | 66 | 16 | lokale Läufe oben |
 | 12.12.2026 (Markierungen, US-37) | 258 | 70 | 16 | lokale Läufe oben |
+| 13.12.2026 (Gesprächsstatus, US-38) | 264 | 70 | 16 | lokale Läufe oben |
 
 ### Gefundene Fehler
 

@@ -26,5 +26,6 @@ __all__ = [
     "User",
 ]
 
-# Kundentabelle automatisch pflegen (Session-Ereignisse, ADR-15) – erst nach allen Modellen importieren
-from app.models import customer_sync  # noqa: E402, F401
+# Session-Ereignisse – erst nach allen Modellen importieren:
+# customer_sync pflegt die Kundentabelle (ADR-15), conversation_sync zieht den Gesprächsstatus nach (ADR-17)
+from app.models import conversation_sync, customer_sync  # noqa: E402, F401

@@ -46,6 +46,7 @@ Herkunft „Idee“/„Team“ = Produktidee des Teams; `DEF-…` = aus einem ge
 | US-32 Kundenübersicht, Kundennummer | Team 10.12. | Dashboard „Kunden“, Listen, Suche, Kundenhistorie | `GET /api/customers/overview`; `customer_number` in Termin/Rückruf/Gespräch | `be/app/models/customer.py`, `customer_sync.py`, `services/customer_service.py`, `fe/app/dashboard/kunden/page.tsx` | CT-CUST-01..05, FE-CT-CUST-01..02 |
 | US-33 Gesprächsauswertung, KI-Qualität | Team 10.12. | Dashboard „KI-Qualität“, Gesprächsansicht | `GET /api/quality`; `quality` in `GET /api/conversations/{id}` | `be/app/models/tool_call.py`, `voice/tools.py` (`_record_call`), `services/quality_service.py`, `fe/app/dashboard/qualitaet/page.tsx`, `components/quality/QualityChecks.tsx` | CT-QA-01..04, FE-CT-QA-01..03 |
 | US-37 Markierungen | Team 12.12. | Listen, Seitenleiste, Sammelseite „Markierungen“ | `marker` in `PATCH` und als Filter in `GET /api/conversations`, `/api/appointments`, `/api/callbacks`; `marker_counts` in `GET /api/dashboard/stats` | Migration `a9c4e2f7b1d3`, `dashboard_service.marker_counts`, `fe/components/lists/Markers.tsx`, `fe/app/dashboard/markierungen/page.tsx`, `layout.tsx` | CT-MARK-01..04, FE-CT-MARK-01..03, FE-UT-LBL-04 |
+| US-38 Gespräch automatisch erledigt | Team-Test 12.12. | Gespräche, Terminanfragen, Rückrufe, Statusseite | `status` in `GET /api/conversations` (keine neue Schnittstelle) | `be/app/models/conversation_sync.py` (ADR-17) | AT-27, AT-28, CT-CSYNC-01..04 |
 | NFR-01 Transparenz | SH-4 | Webseite, Prompt | Systemprompt „Transparenz“ | `components/site/CallWidget.tsx` | E2E-01, FE-CT-WEB-* |
 | NFR-02 Verlässlichkeit | Team | Tools, Zustandsautomat, Routineregeln | `be/voice/tools.py`, `appointment_service.py`, `routine_services.py` | – | AT-03, AT-06, AT-12, AT-13, UT-RTN-03/04, CT-APPT-02 |
 | NFR-03 Datenschutz | SH-4 | Löschfrist, Statusseite | `be/services/retention_service.py`, `be/api/routes/public.py` | `fe/lib/privacy.ts` | RET-01..03, CT-STATUS-01, CT-VOICE-06, EXP-03 |
@@ -56,14 +57,14 @@ Herkunft „Idee“/„Team“ = Produktidee des Teams; `DEF-…` = aus einem ge
 | NFR-08 Wartbarkeit | SH-5/6 | – | ruff-Konfiguration `backend/pyproject.toml` | ESLint, Prettier | CI-Workflow |
 | NFR-09 Austauschbarkeit | SH-6 | Provider | `get_voice_provider`, `get_email_provider` | – | CT-VOICE-01, CT-NOTIF-07 |
 
-**Abdeckung:** Alle 37 User Stories und alle 10 NFR sind durch mindestens einen automatisierten Test
+**Abdeckung:** Alle 38 User Stories und alle 10 NFR sind durch mindestens einen automatisierten Test
 abgesichert. NFR-10 (Antwortzeit) misst PERF-01.
 
 ## 2. Vorgaben des Professors → Nachweis
 
 | PR | Kurz | Nachweis im Repository | Stand |
 |---|---|---|---|
-| PR-01..04 | Anforderungen, Detail, Rationale, mehrere Formen | [PRODUCT_REQUIREMENTS.md](PRODUCT_REQUIREMENTS.md): 37 User Stories, 10 NFR, Use-Case-Diagramm, Use-Case-Beschreibungen, Gesprächsszenarien, Zustandsdiagramm | erfüllt |
+| PR-01..04 | Anforderungen, Detail, Rationale, mehrere Formen | [PRODUCT_REQUIREMENTS.md](PRODUCT_REQUIREMENTS.md): 38 User Stories, 10 NFR, Use-Case-Diagramm, Use-Case-Beschreibungen, Gesprächsszenarien, Zustandsdiagramm | erfüllt |
 | PR-05 | Kundenfeedback | `docs/feedback/FEEDBACK_LOG.md` (Vorlage) | **Team** |
 | PR-06, PR-11 | Traceability | dieses Dokument | erfüllt (Herkunft je Anforderung angegeben) |
 | PR-07..10 | Architektur, Entwurf, Begründung, Prinzipien | [ARCHITECTURE.md](../architecture/ARCHITECTURE.md), [DECISIONS.md](../architecture/DECISIONS.md) | erfüllt |

@@ -20,6 +20,9 @@ werden unten angehängt. Eine Entscheidung wird nicht gelöscht, sondern durch e
 | ADR-12 | Wissenssuche ohne Vektordatenbank | angenommen |
 | ADR-13 | Direktbuchung freigegebener Routineleistungen | angenommen |
 | ADR-14 | Dunkelmodus über umgedeutete Farbvariablen | angenommen |
+| ADR-15 | Kundentabelle mit fester Kundennummer, automatisch gepflegt | angenommen |
+| ADR-16 | Regelbasierte Qualitätsprüfung aus protokollierten Werkzeug-Aufrufen | angenommen |
+| ADR-17 | Gesprächsstatus folgt automatisch den daraus entstandenen Anfragen | angenommen |
 
 ---
 
@@ -326,6 +329,35 @@ Das Protokoll wird mit dem Gespräch gelöscht (auch durch die Löschfrist).
 - (−) Ob eine Antwort inhaltlich richtig formuliert war, prüft die Regel nicht – nur, ob sie aus der
   Wissensbasis belegt ist. Das bleibt Aufgabe der manuellen Gesprächstests.
 - (−) Gespräche vor Einführung der Prüfung haben kein Protokoll; diese Punkte stehen dort auf „Unbekannt“.
+
+## ADR-17 – Gesprächsstatus folgt automatisch den daraus entstandenen Anfragen
+
+**Kontext:** Ein Gespräch bleibt „offen“, solange daraus eine unbestätigte Terminanfrage oder ein offener
+Rückrufwunsch entstanden ist (DEF-011). Im Team-Test wurden in einem Anruf zwei Termine vereinbart: ein
+Reifenwechsel direkt gebucht, eine Inspektion nur angefragt. Nachdem ein Mitarbeiter die Inspektion
+bestätigt hatte, blieb das Gespräch trotzdem „offen“ und musste zusätzlich von Hand erledigt werden. Die
+Liste der offenen Gespräche zeigte damit Arbeit an, die es nicht mehr gab (US-38).
+
+**Entscheidung:** Ein SQLAlchemy-Ereignis `before_flush` (`app/models/conversation_sync.py`) prüft bei jeder
+neuen, gelöschten oder im Status geänderten Anfrage das zugehörige Gespräch. Sind alle Anfragen
+abgeschlossen (Termin bestätigt ohne offenen Änderungswunsch, erledigt, abgelehnt oder abgesagt; Rückruf
+erledigt), wird ein offenes Gespräch „erledigt“; ist wieder eine offen, wird ein erledigtes Gespräch „offen“.
+Laufende Gespräche bleiben unberührt, Gespräche ohne Anfragen ebenso. Notizen und Markierungen lösen nichts
+aus. Wie bei ADR-15 gilt die Regel so für Dashboard, Statusseite, Kalender, Tagesplan und Sprach-KI.
+
+**Alternativen:**
+- Aufruf in jedem Service, der den Status einer Anfrage ändert: mindestens acht Stellen, eine vergessene
+  Stelle fällt erst im Betrieb auf.
+- Status nur in der Anzeige berechnen: Filter, Zähler, Löschen erledigter Gespräche und Statistik arbeiten
+  mit dem gespeicherten Status und müssten alle mitgeändert werden.
+- Weiter von Hand erledigen: einfach, aber genau der Mehraufwand aus dem Kontext.
+
+**Konsequenzen:**
+- (+) „Offen“ zeigt nur noch Gespräche, bei denen wirklich etwas zu tun ist.
+- (+) Ein späterer Änderungswunsch des Kunden öffnet das Gespräch wieder, damit er nicht übersehen wird.
+- (−) Hat ein Mitarbeiter ein Gespräch bewusst von Hand erledigt, obwohl eine Anfrage noch offen war, öffnet
+  die nächste Statusänderung dieser Anfrage es wieder.
+- (−) Wie bei ADR-15 greift die Regel nur bei Änderungen über die ORM-Sitzung, nicht bei Massen-SQL.
 
 ## Literatur
 

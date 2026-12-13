@@ -3,7 +3,7 @@
 **Projekt:** KI-Rufbot · **Stand:** 10.12.2026
 **Autorinnen/Autoren:** _(Team trägt Namen und Anteile in % ein)_
 **Bezug:** PR-07 bis PR-10 (Aufgabenstellung), Bewertungskategorie „Architektur & Entwurf“
-**Entscheidungen mit Begründung:** [DECISIONS.md](DECISIONS.md) (ADR-01 … ADR-16)
+**Entscheidungen mit Begründung:** [DECISIONS.md](DECISIONS.md) (ADR-01 … ADR-17)
 
 Alle Diagramme sind aus dem tatsächlichen Code abgeleitet (Stand Commit `b8f502b`) und in Mermaid
 geschrieben, damit sie zusammen mit dem Code versioniert werden und auf GitHub direkt sichtbar sind.
