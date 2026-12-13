@@ -5,7 +5,7 @@
 **Bezug:** PR-07 bis PR-10 (Aufgabenstellung), Bewertungskategorie „Architektur & Entwurf“
 **Entscheidungen mit Begründung:** [DECISIONS.md](DECISIONS.md) (ADR-01 … ADR-17)
 
-Alle Diagramme sind aus dem tatsächlichen Code abgeleitet (Stand Commit `b8f502b`) und in Mermaid
+Alle Diagramme sind aus dem tatsächlichen Code abgeleitet (Stand Commit `4f8b0db`) und in Mermaid
 geschrieben, damit sie zusammen mit dem Code versioniert werden und auf GitHub direkt sichtbar sind.
 
 **Inhalt**

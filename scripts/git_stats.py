@@ -28,8 +28,9 @@ AREAS = [
 ]
 
 KINDS = [
-    ("Fehlerbehebung", ("fix", "defect", "crash")),
-    ("Dokumentation", ("doc", "readme", "guideline")),
+    # englische und (seit dem 13.12.2026) deutsche Commit-Nachrichten
+    ("Fehlerbehebung", ("fix", "defect", "crash", "behoben", "repariert", "def-")),
+    ("Dokumentation", ("doc", "readme", "guideline", "bericht", "abgabe")),
     ("Test", ("test",)),
     ("Deployment", ("deploy", "vercel", "neon", "init_remote")),
 ]

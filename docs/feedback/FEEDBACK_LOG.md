@@ -24,7 +24,7 @@ Rückmeldungen sind hier sinngemäß zusammengefasst.
 
 | ID | Datum | Von | Anlass | Feedback (sinngemäß) | Konsequenz | Umgesetzt in |
 |---|---|---|---|---|---|---|
-| FB-01 | 08.12.2026 | FG-01 | Test der Online-Version | „Gespräch beenden“ lässt die Seite abstürzen | Fehler behoben, Regressionstests | DEF-012, Commit `5948ab2`, FE-CT-07/08 |
+| FB-01 | 08.12.2026 | FG-01 | Test der Online-Version | „Gespräch beenden“ lässt die Seite abstürzen | Fehler behoben, Regressionstests | DEF-012, Commit `ef7cdf9`, FE-CT-07/08 |
 | FB-02 | 08.12.2026 | FG-01 | Test der Online-Version | Der Bot legt direkt nach dem Start auf, ohne Erklärung | Verständliche Meldung bei Verbindungsabbruch und fehlendem Guthaben | DEF-013, FE-UT-VOICE-01..04 |
 | FB-03 | 09.12.2026 | FG-01 | Test der Online-Version | Neue Mitarbeiter- und Admin-Konten lassen sich nicht zuverlässig anlegen | Benutzerverwaltung neu gebaut; neue Anforderung | DEF-016, US-20, E2E-06 |
 | FB-04 | Projektzeitraum | FG-02 | Interviews | Die Idee wurde durchweg positiv bewertet. Verpasste und störende Anrufe im Arbeitsalltag sind ein bekanntes Problem; ein Assistent, der Standardfragen abnimmt und Anliegen sauber aufnimmt, wäre eine Entlastung. | Bestätigt Problem und Nutzen (H-1, H-2); bestärkt den Fokus auf strukturierte Übergabe ins Dashboard | H-1, H-2; US-08, US-12, US-13 |

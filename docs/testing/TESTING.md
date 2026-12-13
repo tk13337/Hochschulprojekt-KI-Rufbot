@@ -308,7 +308,7 @@ Der Code jedes Tests steht in der genannten Datei; die ID steht im Testnamen ode
 
 ### Letzte Läufe
 
-Letzter CI-Lauf auf GitHub Actions: Nr. 48610733218 (Commit `1680576`), alle drei Jobs grün.
+Letzter CI-Lauf auf GitHub Actions: Nr. 48610733218 (Commit `1680576`, nach dem Umbenennen der Commit-Nachrichten `e7c0280`), alle drei Jobs grün.
 
 | Ebene | Bestanden | Fehlgeschlagen | Wo ausgeführt |
 |---|---|---|---|
@@ -324,7 +324,7 @@ Einspielen der Testdaten), `app/database/session.py` (81 %, Pfade nur für den O
 
 | Datum | Backend | Frontend | Browser | Beleg |
 |---|---|---|---|---|
-| 02.12.2026 | 98 (erster Lauf: 89 bestanden, 9 fehlgeschlagen → DEF-001..004) | – | – | DEFECT_LOG, Commit `8851f32` |
+| 02.12.2026 | 98 (erster Lauf: 89 bestanden, 9 fehlgeschlagen → DEF-001..004) | – | – | DEFECT_LOG, Commit `93396bb` |
 | 10.12.2026 (vormittags) | 204 | 54 | 12 | CI-Lauf 48424620596 |
 | 10.12.2026 (Direktbuchung, Reifengrößen) | 225 | 54 | 13 | CI-Lauf 48552419005 |
 | 10.12.2026 (Tagesfilter, Löschen, Abhaken) | 229 | 54 | 15 | CI-Lauf 48557359549 |

@@ -97,15 +97,15 @@ Auswertung (E3). Als Backlog diente die User-Story-Tabelle der Anforderungsspezi
 
 | Datum | Inkrement | Commits | Ergebnis |
 |---|---|---|---|
-| 02.12. | Backend, Datenmodell, API, Bot-Tools, Tests | `8851f32` | 98 Backend-Tests, erste Testrunde mit 9 Fehlschlägen → DEF-001..004 |
-| 02.12. | Sprach-KI und Dashboard | `b404ca0`, `b394181`, `be5d899`, `8700849` | Erstes echtes Gespräch (MT-VOICE-01) → DEF-008..011 |
-| 02.12. | Online-Betrieb | `8cbd7a6`, `6f24977`, `0d58162` | Vercel + Neon |
-| 08.12. | Stabilisierung Sprach-KI, Webseite, E-Mails | `5948ab2` … `5c220a1` | DEF-012..015 |
-| 09.12. | Selbstbedienung, Datenschutz, Statistik, Benutzer, Export, Suche, Verlauf | `c2fa055` … `0a2c313` | 204 + 54 + 12 Tests |
-| 09.12. | Doku, Coding-Standards, CI | `cb3a9b2`, `b8f502b` | CI grün |
-| 10.12. | Abgabedokumente | `5b6f0c0`, `7333441` | Anforderungen, Architektur, Tests, Management |
-| 10.12. | Direktbuchung, Reifengrößen, Tagesfilter, Löschen, Abhaken | `eeb8e81` … `295e300` | 229 + 54 + 15 Tests |
-| 10.12. | Dunkelmodus, Kundenübersicht, KI-Qualitätsprüfung | `4af3833` … `1680576` | 238 + 62 + 15 Tests, CI grün |
+| 02.12. | Backend, Datenmodell, API, Bot-Tools, Tests | `93396bb` | 98 Backend-Tests, erste Testrunde mit 9 Fehlschlägen → DEF-001..004 |
+| 02.12. | Sprach-KI und Dashboard | `2efcf97`, `e2396e2`, `bd5eb14`, `659b9f9` | Erstes echtes Gespräch (MT-VOICE-01) → DEF-008..011 |
+| 02.12. | Online-Betrieb | `25e27cc`, `d93d56b`, `6c74250` | Vercel + Neon |
+| 08.12. | Stabilisierung Sprach-KI, Webseite, E-Mails | `ef7cdf9` … `026af96` | DEF-012..015 |
+| 09.12. | Selbstbedienung, Datenschutz, Statistik, Benutzer, Export, Suche, Verlauf | `c8f44bd` … `6788a2f` | 204 + 54 + 12 Tests |
+| 09.12. | Doku, Coding-Standards, CI | `2f6e9d6`, `4f8b0db` | CI grün |
+| 10.12. | Abgabedokumente | `2e83c73`, `8d453c5` | Anforderungen, Architektur, Tests, Management |
+| 10.12. | Direktbuchung, Reifengrößen, Tagesfilter, Löschen, Abhaken | `badeba2` … `602cd8d` | 229 + 54 + 15 Tests |
+| 10.12. | Dunkelmodus, Kundenübersicht, KI-Qualitätsprüfung | `880ada6` … `e7c0280` | 238 + 62 + 15 Tests, CI grün |
 
 ### 3.3 Planabweichungen
 
@@ -119,7 +119,7 @@ Auswertung (E3). Als Backlog diente die User-Story-Tabelle der Anforderungsspezi
   Mitarbeitenden aus der Praxis, die Vorführung bei Kommilitonen und Tests weiterer Personen
   (FB-04 bis FB-06). Das ging schneller und passte besser zur knappen Zeit, liefert aber keine
   Messwerte. Der Leitfaden bleibt für eine spätere Runde.
-- **Konzentrierte Arbeitsphasen:** Die Commits verteilen sich auf vier Tage (siehe Statistik). Die
+- **Konzentrierte Arbeitsphasen:** Die Commits verteilen sich auf sechs Tage (siehe Statistik). Die
   Arbeit fand in wenigen langen Sitzungen statt statt in einem gleichmäßigen Takt.
 
 ### 3.4 Aufwand je Person und Tätigkeit (PR-23)
@@ -156,10 +156,10 @@ Automatisch erzeugt: [PROJECT_STATISTICS.md](PROJECT_STATISTICS.md) (`python scr
 Die Statistik zeigt Commits und Zeilen je Person, den Verlauf je Tag, die Bereiche, die Art der
 Commits und die Hauptbeitragenden je Datei.
 
-**Ehrliche Einordnung:** Laut Git stammen alle 35 Commits von einem Konto (tk13337) an 4 Tagen. Die
+**Ehrliche Einordnung:** Laut Git stammen alle 51 Commits (Stand 13.12.2026) von einem Konto (tk13337) an 6 Tagen. Die
 Kursbeschreibung verlangt kontinuierliche Commits, die auf das Team verteilt sind (PR-21). Der Grund: Das Team
 hat in gemeinsamen Treffen an einem Rechner gearbeitet, und die Ergebnisse wurden von dort über ein
-Konto eingespielt; 8 der 36 Commits nennen Mohammad und Akram ausdrücklich als Co-Autoren. Die
+Konto eingespielt; 23 der 51 Commits nennen Mohammad und Akram ausdrücklich als Co-Autoren. Die
 Git-Statistik bildet die gemeinsame Arbeit deshalb nicht ab. Die tatsächliche Verteilung zeigt
 Abschnitt 1. Für künftige Projekte gilt: Jedes
 Mitglied committet mit dem eigenen Konto (siehe Reflexion).

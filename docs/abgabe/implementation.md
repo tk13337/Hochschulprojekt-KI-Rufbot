@@ -194,7 +194,7 @@ bei jedem Push automatisch:
 | Formatierung (Frontend) | Prettier (`npm run format:check`) | CI rot |
 | Verhalten | pytest, Vitest, Playwright | CI rot |
 
-Der letzte vollständige CI-Lauf (Nr. 48610733218, Commit `1680576`) war in allen drei Jobs grün.
+Der letzte vollständige CI-Lauf (Nr. 48610733218, Commit `1680576`, nach dem Umbenennen der Commit-Nachrichten `e7c0280`) war in allen drei Jobs grün.
 
 # Versionsverwaltung und Beiträge
 
@@ -206,9 +206,9 @@ Der letzte vollständige CI-Lauf (Nr. 48610733218, Commit `1680576`) war in alle
 
 <!-- include: ../management/PROJECT_STATISTICS.md | from: Bereiche | level: 2 -->
 
-**Einordnung:** Laut Git stammen alle Commits von einem Konto und verteilen sich auf vier Tage. Das
+**Einordnung:** Laut Git stammen alle Commits von einem Konto und verteilen sich auf sechs Tage. Das
 erfüllt das Kriterium „kontinuierliche Commits, auf mehrere Teammitglieder verteilt“ nur teilweise:
-Das Team hat in gemeinsamen Treffen an einem Rechner gearbeitet; 8 der 36 Commits nennen Mohammad
+Das Team hat in gemeinsamen Treffen an einem Rechner gearbeitet; 23 der 51 Commits nennen Mohammad
 und Akram als Co-Autoren. Die gleichmäßige Verteilung der Arbeit zeigt das Management-Dokument. Dort stehen auch die vollständige Statistik und ihre Bewertung.
 
 # Fazit
