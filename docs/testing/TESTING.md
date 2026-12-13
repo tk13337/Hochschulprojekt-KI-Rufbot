@@ -32,12 +32,12 @@
 |---|---|---|---|---|
 | **Unit** (Backend) | Einzelne Regeln ohne Server: Statusautomat, Kalender-Überschneidung, Telefonnummern, Wissenssuche, Routineleistungen, Konfiguration | pytest | `backend/tests/unit/` | 110 |
 | **Unit** (Frontend) | Hilfsfunktionen: API-Fehlermeldungen, Formatierung, Status-Labels, Leistungskatalog, Sprach-Fehlertexte | Vitest | `frontend/tests/unit/` | 30 |
-| **Komponente** (Backend) | REST-API mit echter (Test-)Datenbank: Endpunkte, Rechte, Validierung, Datenbankzustand | pytest + FastAPI TestClient + SQLite im Speicher | `backend/tests/component/` | 138 |
-| **Komponente** (Frontend) | React-Komponenten im simulierten Browser: Dialoge, Statusseite, Sprachwidget, Webseite, Dunkelmodus, Kundenübersicht, KI-Qualität, Markierungen | Vitest + Testing Library + jsdom | `frontend/tests/component/` | 48 |
+| **Komponente** (Backend) | REST-API mit echter (Test-)Datenbank: Endpunkte, Rechte, Validierung, Datenbankzustand | pytest + FastAPI TestClient + SQLite im Speicher | `backend/tests/component/` | 141 |
+| **Komponente** (Frontend) | React-Komponenten im simulierten Browser: Dialoge, Statusseite, Sprachwidget, Webseite, Dunkelmodus, Kundenübersicht, KI-Qualität, Markierungen | Vitest + Testing Library + jsdom | `frontend/tests/component/` | 52 |
 | **Akzeptanz** (Gesprächsszenarien) | Komplette Gesprächsabläufe mit den Bot-Tools, wie sie die Sprach-KI aufruft | pytest | `backend/tests/acceptance/` | 32 |
 | **End-to-End / Akzeptanz** (Browser) | Ganze Abläufe aus Nutzersicht im echten Browser: Webseite, Dashboard, Statusseite | Playwright + Microsoft Edge | `frontend/e2e/` | 16 |
 | **Manuell** | Echte Sprachgespräche, echter E-Mail-Versand | Protokoll | `MANUAL_TEST_LOG.md` | 5 |
-| | | | **Automatisiert gesamt** | **374** |
+| | | | **Automatisiert gesamt** | **381** |
 
 Parametrisierte Tests (z. B. alle 30 Kombinationen des Statusautomaten in UT-APPT-02) zählen pytest einzeln.
 
@@ -240,10 +240,13 @@ Der Code jedes Tests steht in der genannten Datei; die ID steht im Testnamen ode
 | ACT-03 | Kunde sagt über die Statusseite ab | Eintrag von „Kunde“ mit Grund |
 | ACT-04 | Vorgang löschen; Eintrag älter als Frist | Verlauf gelöscht |
 | ACT-05 | Ohne Login; unbekannte Art | 401; 422 |
+| ACT-06 | Mitarbeiter setzt erledigten Rückruf auf „offen“ / „in Bearbeitung“; ändert Notiz und Markierung; Admin öffnet wieder | 403 mit Hinweis, Status bleibt „erledigt“; Notiz/Markierung gespeichert; Admin: „offen“, Verlauf „Wieder geöffnet: Offen“ mit Namen (US-41) |
+| ACT-07 | Admin-Übersicht nach Aktionen von Mitarbeiter und Admin; Filter Person und Art | Neueste zuerst mit Vorgang „Name – Anliegen“; Namen für den Filter; Filter liefern nur passende Einträge |
+| ACT-08 | Übersicht ohne Login, als Mitarbeiter, mit ungültigen Filtern | 401; 403; 422 |
 | CT-MARK-01 | Markierung an Termin, Rückruf und Gespräch setzen, danach filtern, wieder entfernen | Filter liefert genau den markierten Vorgang; `null` entfernt die Markierung |
 | CT-MARK-02 | Unbekannte Markierung „chef“ beim Setzen und im Filter | 422 |
 | CT-MARK-03 | Zwei offene Vorgänge „Dringend“, danach einer erledigt und einer abgelehnt | Seitenleiste zählt 2, danach 0 |
-| CT-CSYNC-01 | Zwei Rückrufe aus einem Gespräch nacheinander erledigen, einen wieder „in Bearbeitung“ | Gespräch erst nach dem zweiten erledigt, danach wieder offen (US-38) |
+| CT-CSYNC-01 | Zwei Rückrufe aus einem Gespräch nacheinander erledigen, Admin setzt einen wieder „in Bearbeitung“ (US-41) | Gespräch erst nach dem zweiten erledigt, danach wieder offen (US-38) |
 | CT-CSYNC-02 | Gespräch von Hand erledigt, danach nur Notiz und Markierung am Rückruf geändert | Gespräch bleibt erledigt |
 | CT-CSYNC-03 | Terminanfrage aus einem Gespräch ablehnen | Gespräch erledigt |
 | CT-CSYNC-04 | Rückruf erledigt, während das Gespräch noch läuft | Gespräch bleibt „laufend“ |
@@ -292,6 +295,8 @@ Der Code jedes Tests steht in der genannten Datei; die ID steht im Testnamen ode
 | FE-CT-MARK-01..03 | Markierungen (US-37): Etikett, Auswahl, Filter | Deutsche Bezeichnung, ohne Markierung kein Etikett; „Keine Markierung“ liefert `null`; Filter mit „Alle“ und vier Markierungen |
 | FE-CT-MARK-04 | Markierungsauswahl an offenem und abgeschlossenem Vorgang | Hinweis „zählt nicht in der Seitenleiste“ nur bei abgeschlossenem, markiertem Vorgang |
 | FE-CT-MARK-05 | Seite „Markierungen“ mit einem erledigten markierten Gespräch | Gespräch steht unter „Abgeschlossen (1)“, nicht bei den offenen Gesprächen |
+| FE-CT-ACT-01/02 | Rückrufliste mit erledigtem und offenem Rückruf als Mitarbeiter bzw. Admin | Mitarbeiter: Hinweis statt Statusauswahl nur beim erledigten; Admin: Auswahl, PATCH `status: offen` (US-41) |
+| FE-CT-ACT-03/04 | Seite „Aktivitäten“ als Admin bzw. Mitarbeiter | Admin: Zeile mit Person, Aktion, Link zum Vorgang, „gelöscht“ ohne Vorgang, Personenfilter in der Anfrage; Mitarbeiter: Hinweis, keine Anfrage an `/api/activity` |
 | FE-CT-DB-01 | Eigene Leistung mit Suchwörtern hinzufügen, dann abwählen | Erscheint angehakt mit Suchwörtern, Schlüssel `eigen_…`, Feld wieder leer; Abwählen entfernt den Haken (US-39) |
 | FE-CT-DB-02 | Bestehenden Namen hinzufügen; eigene Leistung entfernen | Meldung „gibt es schon“; Entfernen nimmt sie auch aus der Auswahl |
 | FE-CT-DB-03 | Suchwörter mit Leerzeichen, leeren Einträgen und Doppelten | Bereinigte Liste ohne Doppelte |
@@ -307,8 +312,8 @@ Letzter CI-Lauf auf GitHub Actions: Nr. 48610733218 (Commit `1680576`), alle dre
 
 | Ebene | Bestanden | Fehlgeschlagen | Wo ausgeführt |
 |---|---|---|---|
-| Backend: Unit + Komponente + Akzeptanz | 280 | 0 | lokal 13.12.2026 (Windows 11, Python 3.15), nach Synonymen und Wissenslücken (UT-KB-26..28, CT-QA-05); davor 272 nach den eigenen Leistungen für die Direktbuchung (AT-29, CT-SET-07, UT-RTN-05/06); davor 264 nach dem automatischen Gesprächsstatus (AT-27, AT-28, CT-CSYNC-01..04); davor 258 nach den Markierungen (CT-MARK-01..04); davor 254 nach Zahnriemen und Motorabfrage (AT-24..26); davor 251 nach den Ratgeberfragen (AT-18..23, UT-KB-25); davor 244 nach den Ölmengen (AT-17, UT-KB-22..24); davor 239 lokal 10.12.2026 nach Antwortzeittest und Überarbeitung der Code-Standards; GitHub Actions 10.12.2026, Lauf 48610733218 mit damals 238 Tests (Ubuntu, Python 3.13) |
-| Frontend: Unit + Komponente | 78 | 0 | lokal 13.12.2026, nach den Wissenslücken (FE-CT-QA-04/05, FE-CT-KB-01); davor 75 nach den eigenen Leistungen für die Direktbuchung (FE-CT-DB-01..03); davor 72 nach dem Bereich „Abgeschlossen“ der Markierungen (FE-CT-MARK-04, -05); davor 70 nach den Markierungen (FE-CT-MARK-01..03, FE-UT-LBL-04); davor 66 nach Behebung von DEF-024; davor 62 in GitHub Actions 10.12.2026, Lauf 48610733218 (Node 22) |
+| Backend: Unit + Komponente + Akzeptanz | 283 | 0 | lokal 13.12.2026 (Windows 11, Python 3.15), nach „Erledigt nur durch Admin“ und Aktivitäten (ACT-06..08); davor 280 nach Synonymen und Wissenslücken, 272 nach den eigenen Leistungen für die Direktbuchung (AT-29, CT-SET-07, UT-RTN-05/06); davor 264 nach dem automatischen Gesprächsstatus (AT-27, AT-28, CT-CSYNC-01..04); davor 258 nach den Markierungen (CT-MARK-01..04); davor 254 nach Zahnriemen und Motorabfrage (AT-24..26); davor 251 nach den Ratgeberfragen (AT-18..23, UT-KB-25); davor 244 nach den Ölmengen (AT-17, UT-KB-22..24); davor 239 lokal 10.12.2026 nach Antwortzeittest und Überarbeitung der Code-Standards; GitHub Actions 10.12.2026, Lauf 48610733218 mit damals 238 Tests (Ubuntu, Python 3.13) |
+| Frontend: Unit + Komponente | 82 | 0 | lokal 13.12.2026, nach Aktivitäten (FE-CT-ACT-01..04); davor 78 nach den Wissenslücken, 75 nach den eigenen Leistungen für die Direktbuchung (FE-CT-DB-01..03); davor 72 nach dem Bereich „Abgeschlossen“ der Markierungen (FE-CT-MARK-04, -05); davor 70 nach den Markierungen (FE-CT-MARK-01..03, FE-UT-LBL-04); davor 66 nach Behebung von DEF-024; davor 62 in GitHub Actions 10.12.2026, Lauf 48610733218 (Node 22) |
 | End-to-End (Browser) | 16 | 0 | lokal 12.12.2026 (Edge), nach neuem Design und Auswahl per Haken (E2E-16); davor 15 in GitHub Actions 10.12.2026, Lauf 48610733218 (Edge) |
 | Lint/Format/Typen | ruff, ESLint, Prettier, TypeScript ohne Befund | – | lokal und GitHub Actions 10.12.2026 |
 
@@ -338,6 +343,7 @@ Einspielen der Testdaten), `app/database/session.py` (81 %, Pfade nur für den O
 | 13.12.2026 (Markierungen: Bereich „Abgeschlossen“) | 264 | 72 | 16 | lokale Läufe oben |
 | 13.12.2026 (Eigene Leistungen Direktbuchung, US-39) | 272 | 75 | 16 | lokale Läufe oben |
 | 13.12.2026 (Wissenslücken und Synonyme, US-40) | 280 | 78 | 16 | lokale Läufe oben |
+| 13.12.2026 (Erledigt nur durch Admin, Aktivitäten, US-41) | 283 | 82 | 16 | lokale Läufe oben |
 
 ### Gefundene Fehler
 

@@ -23,6 +23,7 @@ werden unten angehängt. Eine Entscheidung wird nicht gelöscht, sondern durch e
 | ADR-15 | Kundentabelle mit fester Kundennummer, automatisch gepflegt | angenommen |
 | ADR-16 | Regelbasierte Qualitätsprüfung aus protokollierten Werkzeug-Aufrufen | angenommen |
 | ADR-17 | Gesprächsstatus folgt automatisch den daraus entstandenen Anfragen | angenommen |
+| ADR-18 | „Erledigt“ nur durch Admins zurücknehmbar; Aktivitäten-Übersicht ohne Kennzahlen je Person | angenommen |
 
 ---
 
@@ -362,6 +363,35 @@ aus. Wie bei ADR-15 gilt die Regel so für Dashboard, Statusseite, Kalender, Tag
 - (−) Hat ein Mitarbeiter ein Gespräch bewusst von Hand erledigt, obwohl eine Anfrage noch offen war, öffnet
   die nächste Statusänderung dieser Anfrage es wieder.
 - (−) Wie bei ADR-15 greift die Regel nur bei Änderungen über die ORM-Sitzung, nicht bei Massen-SQL.
+
+## ADR-18 – „Erledigt“ nur durch Admins zurücknehmbar; Aktivitäten-Übersicht ohne Kennzahlen je Person
+
+**Kontext:** Terminanfragen sind nach „erledigt“, „abgelehnt“ oder „storniert“ schon endgültig
+(`ALLOWED_TRANSITIONS`). Rückrufwünsche ließen sich dagegen von jedem zurück auf „offen“ setzen; ein
+Fehlklick machte erledigte Arbeit wieder sichtbar und öffnete über ADR-17 auch das Gespräch. Außerdem wollte
+das Team sehen, wer was bestätigt oder erledigt hat. Der Verlauf („wer hat was wann“) wurde bereits
+gespeichert, war aber nur einzeln im Vorgang sichtbar (US-41).
+
+**Entscheidung:** „Erledigt“ ist für Mitarbeitende endgültig; nur Admins können einen Rückruf wieder öffnen,
+der Verlauf vermerkt das als „Wieder geöffnet“. Die Prüfung sitzt im Service (`update_callback(may_reopen)`),
+das Dashboard blendet die Auswahl nur zusätzlich aus. Eine Seite „Aktivitäten“ zeigt den vorhandenen Verlauf
+über alle Vorgänge, nur für Admins (`AdminUser`), mit Filter nach Person, Art und Zeitraum, höchstens 300
+Einträge je Abruf. Sie zeigt bewusst keine Zählungen, Ranglisten oder Diagramme je Person.
+
+**Alternativen:**
+- Harte Sperre auch für Admins: ein Versehen ließe sich nie korrigieren, der Vorgang bliebe falsch.
+- Wiederöffnen für alle, nur mit Pflicht-Begründung: schützt nicht vor dem Fehlklick, nur vor dem Vergessen.
+- Kennzahlen je Mitarbeiter (erledigte Vorgänge, Reaktionszeit): wäre eine technische Leistungs- und
+  Verhaltenskontrolle; in einem Betrieb mit Betriebsrat ist dafür dessen Zustimmung nötig
+  (§ 87 Abs. 1 Nr. 6 BetrVG), und nach DSGVO braucht es einen klaren Zweck. Für das Nachvollziehen eines
+  Vorgangs ist das nicht nötig.
+
+**Konsequenzen:**
+- (+) Erledigte Rückrufe bleiben erledigt; ein Fehler ist trotzdem korrigierbar und nachvollziehbar.
+- (+) Kein neues Datenmodell: dieselben Verlaufseinträge, dieselbe Löschfrist (90 Tage).
+- (−) Der Verlauf speichert Namen als Text, keine Benutzer-ID: Nach einer Umbenennung stehen ältere Einträge
+  unter dem alten Namen.
+- (−) Gespräche haben keinen eigenen Verlauf; ihr Status folgt den Anfragen (ADR-17).
 
 ## Literatur
 

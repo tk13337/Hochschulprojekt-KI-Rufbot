@@ -5,7 +5,7 @@ from datetime import date
 from fastapi import APIRouter, status
 
 from app.api.deps import CurrentUser, DbSession
-from app.models.enums import CallbackStatus, Marker
+from app.models.enums import CallbackStatus, Marker, UserRole
 from app.schemas.callback import CallbackCreate, CallbackRead, CallbackUpdate
 from app.schemas.common import BulkDelete, BulkDeleteResult
 from app.services import activity_service, callback_service
@@ -58,13 +58,13 @@ def get_callback(callback_id: int, db: DbSession, _: CurrentUser):
 def update_callback(callback_id: int, data: CallbackUpdate, db: DbSession, user: CurrentUser):
     """Ändert Angaben oder Status; Statuswechsel und geänderte Felder landen im Verlauf."""
     before = callback_service.get_callback(db, callback_id).status
-    cb = callback_service.update_callback(db, callback_id, data)
+    cb = callback_service.update_callback(db, callback_id, data, may_reopen=user.role == UserRole.ADMIN)
     changed = data.model_dump(exclude_unset=True)
     actor = activity_service.actor_of(user)
     if "status" in changed and cb.status != before:
-        activity_service.log(
-            db, "callback", cb.id, f"Status geändert: {CALLBACK_STATUS.get(cb.status, cb.status)}", actor
-        )
+        label = CALLBACK_STATUS.get(cb.status, cb.status)
+        text = f"Wieder geöffnet: {label}" if before == CallbackStatus.ERLEDIGT else f"Status geändert: {label}"
+        activity_service.log(db, "callback", cb.id, text, actor)
     if "marker" in changed:
         activity_service.log(db, "callback", cb.id, activity_service.marker_message(changed["marker"]), actor)
     fields = [f for f in changed if f not in ("status", "marker")]

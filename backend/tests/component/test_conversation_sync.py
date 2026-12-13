@@ -18,15 +18,15 @@ def _status(client, headers, conv_id: int) -> str:
     return client.get(f"/api/conversations/{conv_id}", headers=headers).json()["status"]
 
 
-def test_closing_all_requests_closes_and_reopening_reopens(client, staff_headers) -> None:
-    """CT-CSYNC-01: Beide Rückrufe erledigt -> Gespräch erledigt; einer wieder in Bearbeitung -> offen."""
+def test_closing_all_requests_closes_and_reopening_reopens(client, staff_headers, admin_headers) -> None:
+    """CT-CSYNC-01: Beide Rückrufe erledigt -> Gespräch erledigt; Admin öffnet einen wieder (US-41) -> offen."""
     conv = _conversation(client, staff_headers)
     first, second = (_callback(client, staff_headers, conv["id"]) for _ in range(2))
     client.patch(f"/api/callbacks/{first['id']}", json={"status": "erledigt"}, headers=staff_headers)
     assert _status(client, staff_headers, conv["id"]) == "offen"  # zweiter Rückruf noch offen
     client.patch(f"/api/callbacks/{second['id']}", json={"status": "erledigt"}, headers=staff_headers)
     assert _status(client, staff_headers, conv["id"]) == "erledigt"
-    client.patch(f"/api/callbacks/{second['id']}", json={"status": "in_bearbeitung"}, headers=staff_headers)
+    client.patch(f"/api/callbacks/{second['id']}", json={"status": "in_bearbeitung"}, headers=admin_headers)
     assert _status(client, staff_headers, conv["id"]) == "offen"
 
 

@@ -24,6 +24,12 @@ class ConflictError(DomainError):
     status_code = 409
 
 
+class ForbiddenError(DomainError):
+    """Aktion ist nur Administratoren erlaubt, z. B. erledigten Rückruf wieder öffnen (HTTP 403)."""
+
+    status_code = 403
+
+
 class InvalidStatusTransitionError(DomainError):
     """Statuswechsel ist fachlich nicht erlaubt, z. B. „erledigt“ → „offen“ (HTTP 409)."""
 

@@ -5,7 +5,7 @@ from datetime import date
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core.errors import ConflictError, NotFoundError
+from app.core.errors import ConflictError, ForbiddenError, NotFoundError
 from app.core.time import day_bounds
 from app.models import CallbackRequest
 from app.models.enums import CallbackStatus, Marker
@@ -44,9 +44,19 @@ def create_callback(db: Session, data: CallbackCreate) -> CallbackRequest:
     return cb
 
 
-def update_callback(db: Session, callback_id: int, data: CallbackUpdate) -> CallbackRequest:
-    """Übernimmt geänderte Angaben und Status."""
+REOPEN_ONLY_ADMIN = "Einen erledigten Rückrufwunsch kann nur ein Administrator wieder öffnen."
+
+
+def update_callback(db: Session, callback_id: int, data: CallbackUpdate, *, may_reopen: bool = True) -> CallbackRequest:
+    """Übernimmt geänderte Angaben und Status.
+
+    „Erledigt“ ist für Mitarbeitende endgültig (US-41): zurück auf „offen“ oder „in Bearbeitung“
+    nur mit ``may_reopen`` (Administrator), damit ein Versehen korrigierbar bleibt.
+    """
     cb = get_callback(db, callback_id)
+    new_status = data.model_dump(exclude_unset=True).get("status")
+    if cb.status == CallbackStatus.ERLEDIGT and new_status not in (None, CallbackStatus.ERLEDIGT) and not may_reopen:
+        raise ForbiddenError(REOPEN_ONLY_ADMIN)
     for field, value in data.model_dump(exclude_unset=True).items():
         setattr(cb, field, value)
     db.commit()

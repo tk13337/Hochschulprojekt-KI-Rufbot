@@ -2,7 +2,7 @@
 
 /**
  * Rückrufwünsche: Liste nach Status, Eingangstag und Markierung (US-37), Bearbeiten im Dialog (mit Verlauf), manuelles
- * Erfassen, CSV-Export und Löschen erledigter Rückrufe (US-28, US-29). `?open=<id>` öffnet einen Rückrufwunsch direkt (z. B. aus Suche oder Live-Hinweis).
+ * Erfassen, CSV-Export und Löschen erledigter Rückrufe (US-28, US-29). „Erledigt“ kann nur ein Admin zurücknehmen (US-41). `?open=<id>` öffnet einen Rückrufwunsch direkt (z. B. aus Suche oder Live-Hinweis).
  */
 
 import { type FormEvent, useCallback, useState } from "react";
@@ -21,11 +21,13 @@ import { LIVE_REFRESH_MS, useApi } from "@/hooks/useApi";
 import { ApiError, api, query } from "@/lib/api";
 import { formatDateTime } from "@/lib/format";
 import { CALLBACK_STATUS } from "@/lib/labels";
-import type { Callback, CallbackStatus, Marker } from "@/lib/types";
+import type { Callback, CallbackStatus, Marker, User } from "@/lib/types";
 
 /** Seite „Rückrufwünsche“ (Aufbau siehe Kopfkommentar). */
 export default function CallbacksPage() {
   const [status, setStatus] = useState("");
+  const me = useApi<User>("/api/auth/me");
+  const isAdmin = me.data?.role === "admin";
   const [day, setDay] = useState("");
   const [marker, setMarker] = useState("");
   const list = useApi<Callback[]>(`/api/callbacks${query({ status, day, marker })}`, { refreshMs: LIVE_REFRESH_MS });
@@ -124,18 +126,23 @@ export default function CallbacksPage() {
                   <div className="mb-1">
                     <StatusBadge kind="callback" status={cb.status} />
                   </div>
-                  <select
-                    className={`${inputClass} py-1 text-xs`}
-                    value={cb.status}
-                    onChange={(e) => changeStatus(cb, e.target.value as CallbackStatus)}
-                    aria-label={`Status von Rückruf ${cb.id}`}
-                  >
-                    {Object.entries(CALLBACK_STATUS).map(([v, s]) => (
-                      <option key={v} value={v}>
-                        {s.label}
-                      </option>
-                    ))}
-                  </select>
+                  {cb.status === "erledigt" && !isAdmin ? (
+                    // Mitarbeitende können „erledigt“ nicht zurücknehmen; das Backend lehnt es ebenfalls ab
+                    <p className="text-xs text-ink-700">Wieder öffnen nur durch Administrator</p>
+                  ) : (
+                    <select
+                      className={`${inputClass} py-1 text-xs`}
+                      value={cb.status}
+                      onChange={(e) => changeStatus(cb, e.target.value as CallbackStatus)}
+                      aria-label={`Status von Rückruf ${cb.id}`}
+                    >
+                      {Object.entries(CALLBACK_STATUS).map(([v, s]) => (
+                        <option key={v} value={v}>
+                          {s.label}
+                        </option>
+                      ))}
+                    </select>
+                  )}
                   <div className="mt-1">
                     <MarkerSelect
                       value={cb.marker}

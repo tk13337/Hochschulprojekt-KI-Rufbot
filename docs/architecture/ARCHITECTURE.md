@@ -143,7 +143,7 @@ Externe Dienste sind nur über Adapter mit Schnittstelle (`Protocol`) erreichbar
 | `voice/tools.py` | 6 Tools für den Agenten: Definition (JSON-Schema) und Ausführung, Prüfung, dass sie zum Gespräch gehören | `execute_tool(db, conversation_id, name, args)` |
 | `notification_service` | Mailtext erzeugen, über Provider senden, jeden Versuch protokollieren | `notify(...)`, `send_reminders(...)` |
 | `retention_service` | Löschfrist (90 Tage) für abgeschlossene Vorgänge | `purge_expired` |
-| `activity_service` | Verlauf „wer hat was wann“ | `log`, `history`, `remove_for`, `marker_message` |
+| `activity_service` | Verlauf „wer hat was wann“; Admin-Übersicht über alle Vorgänge (US-41) | `log`, `history`, `overview`, `remove_for`, `marker_message` |
 
 ### 3.2 Frontend
 
@@ -524,7 +524,7 @@ Hinweistext zurück, nicht als Ausnahme. So kann der Agent im Gespräch reagiere
 ## 7. Zustände und Abläufe
 
 - **Terminanfrage:** Zustandsdiagramm in [PRODUCT_REQUIREMENTS.md §8](../requirements/PRODUCT_REQUIREMENTS.md#8-zustandsmodell-terminanfrage).
-- **Rückruf:** offen → in_bearbeitung → erledigt.
+- **Rückruf:** offen → in_bearbeitung → erledigt; von „erledigt“ zurück nur durch einen Admin (US-41, ADR-18).
 - **Gespräch:**
 
 ```mermaid

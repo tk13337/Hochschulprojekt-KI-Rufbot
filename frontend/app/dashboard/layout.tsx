@@ -27,6 +27,7 @@ import {
   IconCalendar,
   IconPrinter,
   IconChat,
+  IconClock,
   IconClose,
   IconCog,
   IconExternal,
@@ -51,6 +52,8 @@ type NavItem = {
   label: string;
   icon: ComponentType<SVGProps<SVGSVGElement>>;
   count?: (s: DashboardStats) => number;
+  /** nur für Administratoren sichtbar (US-41) */
+  adminOnly?: boolean;
 };
 
 const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
@@ -72,6 +75,7 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
     title: "Verwaltung",
     items: [
       { href: "/dashboard/wissensbasis", label: "Wissensbasis", icon: IconBook },
+      { href: "/dashboard/aktivitaeten", label: "Aktivitäten", icon: IconClock, adminOnly: true },
       { href: "/dashboard/einstellungen", label: "Einstellungen", icon: IconCog },
     ],
   },
@@ -204,17 +208,19 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
           <div key={group.title} className={gi === NAV_GROUPS.length - 1 ? "mt-auto" : ""}>
             <GroupTitle>{group.title}</GroupTitle>
             <ul className="space-y-1.5">
-              {group.items.map((item) => (
-                <NavLink
-                  key={item.href}
-                  href={item.href}
-                  label={item.label}
-                  icon={<item.icon className="h-5 w-5" />}
-                  active={isActive(pathname, item.href)}
-                  count={stats && item.count ? item.count(stats) : 0}
-                  onNavigate={() => setMenuOpen(false)}
-                />
-              ))}
+              {group.items
+                .filter((item) => !item.adminOnly || user?.role === "admin")
+                .map((item) => (
+                  <NavLink
+                    key={item.href}
+                    href={item.href}
+                    label={item.label}
+                    icon={<item.icon className="h-5 w-5" />}
+                    active={isActive(pathname, item.href)}
+                    count={stats && item.count ? item.count(stats) : 0}
+                    onNavigate={() => setMenuOpen(false)}
+                  />
+                ))}
             </ul>
             {gi === 0 && (
               // Markierungen direkt unter dem Tagesgeschäft; aktiver Eintrag hängt von ?m= ab (daher Suspense)

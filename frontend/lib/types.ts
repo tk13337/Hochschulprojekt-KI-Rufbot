@@ -396,6 +396,19 @@ export interface ActivityEntry {
   created_at: string;
 }
 
+/** Admin-Übersicht „Aktivitäten“ (US-41): Verlaufseinträge aller Vorgänge, neueste zuerst. */
+export interface ActivityOverview {
+  items: (ActivityEntry & {
+    entity_type: "appointment" | "callback";
+    entity_id: number;
+    /** Name und Anliegen; null, wenn der Vorgang gelöscht ist */
+    entity_label: string | null;
+  })[];
+  /** alle Namen im Zeitraum, für den Filter */
+  actors: string[];
+  truncated: boolean;
+}
+
 /** Eigene Leistung für die Direktbuchung durch die KI (US-39). */
 export interface CustomRoutineService {
   /** `eigen_…`, wird im Browser vergeben. */

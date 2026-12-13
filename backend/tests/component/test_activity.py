@@ -1,4 +1,4 @@
-"""Verlauf „wer hat was wann“ (ACT-01 bis ACT-05)."""
+"""Verlauf „wer hat was wann“ (ACT-01..05), Wiederöffnen und Admin-Übersicht „Aktivitäten“ (ACT-06..08, US-41)."""
 
 from datetime import timedelta
 
@@ -97,3 +97,60 @@ def test_act_04_deleted_and_expired_entries_disappear(db, client, staff_headers)
 def test_act_05_requires_login_and_valid_type(client, staff_headers) -> None:
     assert client.get("/api/activity/appointment/1").status_code == 401
     assert client.get("/api/activity/benutzer/1", headers=staff_headers).status_code == 422
+
+
+CB = {"name": "Rita Rückruf", "phone": "0461 556677", "reason": "Frage zur Rechnung"}
+
+
+def test_act_06_only_admin_reopens_finished_callback(client, staff_headers, admin_headers, admin_user) -> None:
+    """ACT-06: „erledigt“ nur durch Admin zurücknehmbar (sonst 403, Status bleibt); mit Verlaufseintrag."""
+    cb = client.post("/api/callbacks", json=CB, headers=staff_headers).json()
+    assert client.patch(f"/api/callbacks/{cb['id']}", json={"status": "erledigt"}, headers=staff_headers).is_success
+
+    for target in ("offen", "in_bearbeitung"):
+        res = client.patch(f"/api/callbacks/{cb['id']}", json={"status": target}, headers=staff_headers)
+        assert res.status_code == 403
+        assert res.json()["detail"] == "Einen erledigten Rückrufwunsch kann nur ein Administrator wieder öffnen."
+    assert client.get(f"/api/callbacks/{cb['id']}", headers=staff_headers).json()["status"] == "erledigt"
+
+    # Notiz und Markierung bleiben für alle änderbar; „erledigt“ erneut setzen ist kein Wiederöffnen
+    note = {"status": "erledigt", "staff_note": "Kunde zufrieden", "marker": "dringend"}
+    assert client.patch(f"/api/callbacks/{cb['id']}", json=note, headers=staff_headers).is_success
+
+    res = client.patch(f"/api/callbacks/{cb['id']}", json={"status": "offen"}, headers=admin_headers)
+    assert res.status_code == 200 and res.json()["status"] == "offen"
+    last = _history(client, staff_headers, "callback", cb["id"])[-1]
+    assert (last["message"], last["actor"]) == ("Wieder geöffnet: Offen", admin_user.full_name)
+
+
+def test_act_07_overview_lists_who_did_what(client, staff_headers, admin_headers, staff_user, admin_user) -> None:
+    """ACT-07: Admin-Übersicht: neueste zuerst, mit Vorgang; Filter nach Person und Art; Namen für den Filter."""
+    cb = client.post("/api/callbacks", json=CB, headers=staff_headers).json()
+    client.patch(f"/api/callbacks/{cb['id']}", json={"status": "erledigt"}, headers=staff_headers)
+    appt = client.post("/api/appointments", json=NEW, headers=admin_headers).json()
+
+    data = client.get("/api/activity", headers=admin_headers).json()
+    assert data["truncated"] is False
+    assert data["actors"] == sorted([staff_user.full_name, admin_user.full_name])
+    first = data["items"][0]
+    assert first["entity_type"] == "appointment" and first["entity_id"] == appt["id"]
+    assert first["entity_label"] == "Verlauf Test – Inspektion"
+    assert first["actor"] == admin_user.full_name
+
+    by_staff = client.get("/api/activity", params={"actor": staff_user.full_name}, headers=admin_headers).json()
+    assert [i["message"] for i in by_staff["items"]] == [
+        "Status geändert: Erledigt",
+        "Rückrufwunsch im Dashboard erfasst",
+    ]
+    assert all(i["entity_label"] == "Rita Rückruf – Frage zur Rechnung" for i in by_staff["items"])
+
+    only_appts = client.get("/api/activity", params={"entity_type": "appointment"}, headers=admin_headers).json()
+    assert {i["entity_type"] for i in only_appts["items"]} == {"appointment"}
+
+
+def test_act_08_overview_only_for_admins(client, staff_headers, admin_headers) -> None:
+    """ACT-08: Mitarbeitende und Unangemeldete sehen die Übersicht nicht; ungültige Filter werden abgelehnt."""
+    assert client.get("/api/activity").status_code == 401
+    assert client.get("/api/activity", headers=staff_headers).status_code == 403
+    assert client.get("/api/activity", params={"days": 0}, headers=admin_headers).status_code == 422
+    assert client.get("/api/activity", params={"entity_type": "user"}, headers=admin_headers).status_code == 422
