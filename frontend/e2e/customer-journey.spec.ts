@@ -63,7 +63,7 @@ test("E2E-01: Webseite – alle Seiten erreichbar, Gespräch erst nach KI-Hinwei
   expect(errors).toEqual([]);
 });
 
-test("E2E-02: Mitarbeiter schlägt Zeitfenster vor und bestätigt den Termin", async ({ page }) => {
+test("E2E-02: Mitarbeiter schlägt Zeitfenster vor, ändert es und bestätigt den Termin", async ({ page }) => {
   const api = await apiAsStaff();
   const created = await api.post("/api/appointments", {
     data: { customer_name: CUSTOMER.name, customer_phone: CUSTOMER.phone, service_type: "Inspektion" },
@@ -86,6 +86,15 @@ test("E2E-02: Mitarbeiter schlägt Zeitfenster vor und bestätigt den Termin", a
   // erstes freies Zeitfenster aus dem Kalender übernehmen
   await detail.locator("div.flex-wrap.gap-2 button").first().click();
   await expect(detail.getByText("Vorgeschlagen").first()).toBeVisible();
+
+  // Gegenvorschlag: Knopf unten springt zur Terminauswahl, ein anderes Zeitfenster wird reserviert
+  const slotLine = detail.locator("p").filter({ hasText: /^Zeitfenster: / });
+  const firstSlot = await slotLine.textContent();
+  await detail.getByRole("button", { name: "Anderen Termin vorschlagen" }).click();
+  await expect(detail.getByRole("heading", { name: "Zeitfenster ändern" })).toBeInViewport();
+  await detail.locator("div.flex-wrap.gap-2 button").nth(1).click();
+  await expect(detail.getByText(/Zeitfenster reserviert/)).toBeVisible();
+  await expect(slotLine).not.toHaveText(firstSlot ?? "");
 
   await detail.getByRole("button", { name: "Termin bestätigen" }).click();
   const confirm = page.getByRole("dialog").last();

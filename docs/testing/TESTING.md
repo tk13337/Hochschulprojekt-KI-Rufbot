@@ -105,7 +105,7 @@ Der Code jedes Tests steht in der genannten Datei; die ID steht im Testnamen ode
 | ID | Ablauf | Erwartetes Ergebnis |
 |---|---|---|
 | E2E-01 | Alle Seiten der Webseite aufrufen, Anruffenster öffnen | Seiten erreichbar; Gespräch startet erst nach dem Hinweis, dass eine KI antwortet |
-| E2E-02 | Mitarbeiter öffnet Terminanfrage, wählt freies Zeitfenster, bestätigt | Status wechselt „Vorgeschlagen“ → „Bestätigt“ |
+| E2E-02 | Mitarbeiter öffnet Terminanfrage, wählt freies Zeitfenster, schlägt über „Anderen Termin vorschlagen“ ein anderes vor, bestätigt | Terminauswahl wird sichtbar, Zeitfenster ändert sich; Status wechselt „Vorgeschlagen“ → „Bestätigt“ |
 | E2E-03 | Kunde ruft Statusseite mit Vorgangsnummer + Telefon auf, wünscht anderen Termin | Status sichtbar; Änderungswunsch erscheint im Dashboard |
 | E2E-04 | Kunde sagt Termin auf der Statusseite ab | Dashboard zeigt „Vom Kunden abgesagt“ mit Grund |
 | E2E-05 | Statistik öffnen | Kacheln, Spitze, Stoßzeit und Terminquote werden angezeigt |

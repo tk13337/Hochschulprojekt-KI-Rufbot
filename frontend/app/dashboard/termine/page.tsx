@@ -8,7 +8,7 @@
  * Erlaubte Statuswechsel prüft das Backend; `lib/labels.ts` spiegelt sie nur für die Anzeige.
  */
 
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useRef, useState } from "react";
 
 import {
   Alert,
@@ -228,7 +228,15 @@ function AppointmentDetail({ id, onClose, onChanged }: { id: number; onClose: ()
   const [notice, setNotice] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
   const [pendingStatus, setPendingStatus] = useState<AppointmentStatus | null>(null);
+  const slotPickerRef = useRef<HTMLDivElement>(null);
   const a = detail.data;
+
+  // Springt zur Terminauswahl unten im Fenster (Gegenvorschlag an den Kunden)
+  function showSlotPicker() {
+    const el = slotPickerRef.current;
+    el?.scrollIntoView({ behavior: "smooth", block: "start" });
+    el?.focus({ preventScroll: true });
+  }
 
   async function run(action: () => Promise<unknown>, success: string) {
     setError(null);
@@ -300,6 +308,11 @@ function AppointmentDetail({ id, onClose, onChanged }: { id: number; onClose: ()
             <Button variant="secondary" onClick={() => setEditing(true)}>
               Angaben bearbeiten
             </Button>
+            {canChangeSlot && (
+              <Button variant="secondary" onClick={showSlotPicker}>
+                {a.requested_start ? "Anderen Termin vorschlagen" : "Termin vorschlagen"}
+              </Button>
+            )}
             {APPOINTMENT_TRANSITIONS[a.status]
               .filter((s) => s !== "vorgeschlagen")
               .map((target) => (
@@ -419,19 +432,21 @@ function AppointmentDetail({ id, onClose, onChanged }: { id: number; onClose: ()
             </p>
           </div>
           {canChangeSlot ? (
-            <SlotPicker
-              key={a.requested_start ?? "ohne-zeitfenster"}
-              current={a.requested_start}
-              canNotify={Boolean(a.customer_email)}
-              onPick={(start, notify) =>
-                run(
-                  () => api.post(`/api/appointments/${id}/propose`, { start, notify }),
-                  `Zeitfenster reserviert (Status: Vorgeschlagen)${notify ? " – Kunde wurde informiert" : ""}${
-                    a.change_request ? ". Der Änderungswunsch ist damit erledigt" : ""
-                  }.`,
-                )
-              }
-            />
+            <div ref={slotPickerRef} tabIndex={-1} className="scroll-mt-4 rounded-lg">
+              <SlotPicker
+                key={a.requested_start ?? "ohne-zeitfenster"}
+                current={a.requested_start}
+                canNotify={Boolean(a.customer_email)}
+                onPick={(start, notify) =>
+                  run(
+                    () => api.post(`/api/appointments/${id}/propose`, { start, notify }),
+                    `Zeitfenster reserviert (Status: Vorgeschlagen)${notify ? " – Kunde wurde informiert" : ""}${
+                      a.change_request ? ". Der Änderungswunsch ist damit erledigt" : ""
+                    }.`,
+                  )
+                }
+              />
+            </div>
           ) : (
             <p className="rounded-lg bg-ink-50 p-3 text-xs text-ink-700">
               Das Zeitfenster kann im Status „{APPOINTMENT_STATUS[a.status].label}“ nicht mehr geändert werden.
