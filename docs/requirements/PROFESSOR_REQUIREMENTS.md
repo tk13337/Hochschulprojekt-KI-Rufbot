@@ -17,16 +17,20 @@ Statuswerte: `Offen` · `In Arbeit` · `Erfüllt` · `Nicht durch Software lösb
 
 ## 1. Zeitplan (aus [KB] Abschnitt 5.1)
 
-| Datum | Termin | Inhalt | Status am 02.12.2026 |
+| Datum | Termin | Inhalt | Status am 13.12.2026 |
 |---|---|---|---|
 | 30.09. | P1 | Idee & Team | vergangen – Ergebnis beim Team erfragen |
 | 14.10. | P2 | Anforderungen & erstes Feedback | vergangen – Ergebnis beim Team erfragen |
 | 28.10. | P3 | Architektur & Prototyp | vergangen – Ergebnis beim Team erfragen |
 | 11.11. | P4 | Implementierung & Feedback-Runde | vergangen – Ergebnis beim Team erfragen |
 | 25.11. | P5 | Qualität & Tests | vergangen – Ergebnis beim Team erfragen |
-| **02.12.** | Arbeit / **Nutzertests** | End-User-Tests mit realen Personen | **heute** |
-| **09.12.** | **P6** | Nutzertests & Reifegrad, lauffähige Software (online oder Desktop) | **in 7 Tagen** |
-| **16.12.** | **P7 + Abgabe** | Demo, Qualitätsdiskussion, Reflexion, Projektabgabe | **in 14 Tagen** |
+| 02.12. | Arbeit / Nutzertests | End-User-Tests mit realen Personen | vergangen |
+| 09.12. | P6 | Nutzertests & Reifegrad, lauffähige Software (online oder Desktop) | vergangen |
+| **16.12.** | **P7 + Abgabe** | Demo, Qualitätsdiskussion, Reflexion, Projektabgabe | **in 3 Tagen** |
+
+> **Ergänzung 13.12.2026 (Angabe des Teams, nicht aus [KB] oder [TIPS]):** Am 16.12. stellt das Team das Projekt
+> vor und erhält Feedback. Die Software wird erst am **10.01.2027** abgegeben; das Feedback vom 16.12. kann bis
+> dahin eingearbeitet werden.
 
 ---
 

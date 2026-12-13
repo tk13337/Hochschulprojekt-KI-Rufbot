@@ -91,7 +91,8 @@ Auswertung (E3). Als Backlog diente die User-Story-Tabelle der Anforderungsspezi
 | 11.11. | P4 Implementierung, Feedback-Runde | Backend, Sprach-KI, Dashboard (02.12.) |
 | 25.11. | P5 Qualität und Tests | 98 automatisierte Tests im ersten Lauf (02.12.), Fehlerprotokoll |
 | 09.12. | P6 Nutzertests, Reifegrad | Lauffähige Online-Version (https://ki-rufbot.vercel.app); Vorführung und Tests mit Kommilitonen und weiteren Personen (FB-05, FB-06) |
-| 16.12. | P7 Demo und Abgabe | geplant |
+| 16.12. | P7 Demo und Abgabe | geplant; laut Team (13.12.) Vorstellung mit Feedback |
+| 10.01.2027 | Abgabe der Software (Angabe des Teams, 13.12.) | geplant; Feedback vom 16.12. bis dahin eingearbeitet |
 
 ### 3.2 Inkremente laut Repository
 

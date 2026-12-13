@@ -530,12 +530,17 @@ Hinweistext zurück, nicht als Ausnahme. So kann der Agent im Gespräch reagiere
 ```mermaid
 stateDiagram-v2
     [*] --> laufend: POST /voice/session
-    laufend --> erledigt: Ende, keine offenen Anfragen
-    laufend --> offen: Ende mit offener Anfrage/Rückruf
+    [*] --> offen: Mitarbeiter erfasst Gespräch manuell
+    laufend --> erledigt: KI meldet Anliegen erledigt, keine offene Anfrage/Rückruf (save_conversation_summary)
+    laufend --> offen: KI meldet Folgearbeit, oder Ende ohne Zusammenfassung (zur Sichtung)
     laufend --> offen: über 15 min ohne Ende (Verbindung abgebrochen)
-    offen --> erledigt: Mitarbeiter
-    erledigt --> [*]
+    offen --> erledigt: Mitarbeiter, oder automatisch, wenn die letzte offene Anfrage abgeschlossen wird
+    erledigt --> offen: eine Anfrage ist wieder offen (Änderungswunsch, Admin öffnet Rückruf) oder Mitarbeiter
+    erledigt --> [*]: Löschen (von Hand oder nach Löschfrist)
 ```
+
+Die automatischen Übergänge setzt `app/models/conversation_sync.py` bei jeder Statusänderung einer Anfrage
+(ADR-17); ein laufendes Gespräch und ein Gespräch ohne Anfragen bleiben dabei unberührt.
 
 **Aktivitätsdiagramm – Löschfrist** (läuft bei jedem Abruf der Übersicht und täglich):
 
