@@ -35,7 +35,7 @@ import {
   DeleteSelectedButton,
   SelectBox,
 } from "@/components/lists/DeleteButtons";
-import { MarkerBadge, MarkerFilter, MarkerSelect } from "@/components/lists/Markers";
+import { APPOINTMENT_CLOSED, MarkerBadge, MarkerFilter, MarkerSelect } from "@/components/lists/Markers";
 import { OpenFromUrl } from "@/components/search/OpenFromUrl";
 import { CustomerLink } from "@/components/search/CustomerLink";
 import { CustomerNumber } from "@/components/search/CustomerNumber";
@@ -46,7 +46,7 @@ import { APPOINTMENT_STATUS, APPOINTMENT_TRANSITIONS } from "@/lib/labels";
 import type { Appointment, AppointmentStatus, TimeSlot } from "@/lib/types";
 
 // Abgeschlossen – nur diese lassen sich aus der Liste löschen (siehe appointment_service.FINISHED_STATUSES)
-const FINISHED = new Set<AppointmentStatus>(["erledigt", "abgelehnt", "storniert"]);
+const FINISHED = APPOINTMENT_CLOSED;
 
 const TRANSITION_LABELS: Partial<Record<AppointmentStatus, string>> = {
   bestaetigt: "Termin bestätigen",
@@ -378,6 +378,7 @@ function AppointmentDetail({ id, onClose, onChanged }: { id: number; onClose: ()
                 <MarkerSelect
                   value={a.marker}
                   label="Markierung der Terminanfrage"
+                  closed={APPOINTMENT_CLOSED.has(a.status)}
                   onChange={(m) =>
                     run(
                       () => api.patch(`/api/appointments/${id}`, { marker: m }),

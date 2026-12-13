@@ -230,7 +230,12 @@ function ConversationDetail({ id, onClose, onChanged }: { id: number; onClose: (
           <DetailRow label="Kategorie">{CATEGORY_LABELS[c.category]}</DetailRow>
           <DetailRow label="Markierung">
             <div className="w-56">
-              <MarkerSelect value={c.marker} onChange={(m) => patch({ marker: m })} label="Markierung des Gesprächs" />
+              <MarkerSelect
+                value={c.marker}
+                onChange={(m) => patch({ marker: m })}
+                label="Markierung des Gesprächs"
+                closed={c.status === "erledigt"}
+              />
             </div>
           </DetailRow>
           <DetailRow label="Anrufer">{c.caller_name ?? "–"}</DetailRow>

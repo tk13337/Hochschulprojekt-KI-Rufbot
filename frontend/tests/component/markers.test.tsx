@@ -1,9 +1,21 @@
-/** FE-CT-MARK: Markierungen (US-37) – Etikett, Auswahl und Filter */
-import { render, screen } from "@testing-library/react";
+/** FE-CT-MARK: Markierungen (US-37) – Etikett, Auswahl, Filter und Seite „Markierungen“ */
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { MarkerBadge, MarkerFilter, MarkerSelect } from "@/components/lists/Markers";
+import MarkersPage from "@/app/dashboard/markierungen/page";
+import { CLOSED_MARKER_HINT, MarkerBadge, MarkerFilter, MarkerSelect } from "@/components/lists/Markers";
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn() }),
+  useSearchParams: () => new URLSearchParams("m=rueckfrage_kunde"),
+}));
+
+function jsonResponse(body: unknown) {
+  return new Response(JSON.stringify(body), { status: 200, headers: { "Content-Type": "application/json" } });
+}
+
+afterEach(() => vi.unstubAllGlobals());
 
 describe("Markierungen", () => {
   it("FE-CT-MARK-01: Etikett zeigt die deutsche Bezeichnung, ohne Markierung nichts", () => {
@@ -32,5 +44,37 @@ describe("Markierungen", () => {
     expect(group.querySelectorAll("button")).toHaveLength(5);
     await userEvent.click(screen.getByRole("button", { name: /Unfall\/Versicherung/ }));
     expect(onChange).toHaveBeenCalledWith("unfall_versicherung");
+  });
+
+  it("FE-CT-MARK-04: Hinweis nur bei abgeschlossenem, markiertem Vorgang", () => {
+    const props = { onChange: vi.fn(), label: "Markierung des Gesprächs" };
+    const { rerender } = render(<MarkerSelect {...props} value="dringend" />);
+    expect(screen.queryByText(CLOSED_MARKER_HINT)).not.toBeInTheDocument();
+    rerender(<MarkerSelect {...props} value={null} closed />);
+    expect(screen.queryByText(CLOSED_MARKER_HINT)).not.toBeInTheDocument();
+    rerender(<MarkerSelect {...props} value="dringend" closed />);
+    expect(screen.getByText(CLOSED_MARKER_HINT)).toBeInTheDocument();
+  });
+
+  it("FE-CT-MARK-05: Seite zeigt erledigte markierte Vorgänge unter „Abgeschlossen“", async () => {
+    const conversation = {
+      id: 7,
+      started_at: "2026-12-12T10:00:00",
+      caller_name: "Erika Muster",
+      concern: "Reifenwechsel und Inspektion",
+      summary: null,
+      status: "erledigt",
+      marker: "rueckfrage_kunde",
+    };
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((url: string) => Promise.resolve(jsonResponse(url.includes("/api/conversations") ? [conversation] : []))),
+    );
+    render(<MarkersPage />);
+
+    const closed = (await screen.findByRole("heading", { name: "Abgeschlossen (1)" })).closest("section, div")!;
+    expect(within(closed as HTMLElement).getByText("Gespräch: Reifenwechsel und Inspektion")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Gespräche (0)" })).toBeInTheDocument();
+    expect(screen.getByText("Keine offenen Gespräche mit dieser Markierung.")).toBeInTheDocument();
   });
 });

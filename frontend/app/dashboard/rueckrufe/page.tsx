@@ -141,6 +141,7 @@ export default function CallbacksPage() {
                       value={cb.marker}
                       onChange={(m) => changeMarker(cb, m)}
                       label={`Markierung von Rückruf ${cb.id}`}
+                      closed={cb.status === "erledigt"}
                     />
                   </div>
                 </td>
