@@ -137,7 +137,7 @@ Externe Dienste sind nur über Adapter mit Schnittstelle (`Protocol`) erreichbar
 |---|---|---|
 | `routes/*` | HTTP-Endpunkte, Rechteprüfung, Ein-/Ausgabeschemas | REST unter `/api/...` |
 | `appointment_service` | Terminanfragen, erlaubte Statuswechsel, Reservieren und Freigeben von Zeitfenstern | `create_appointment`, `propose_slot`, `change_status`, `record_change_request`, `auto_confirm_routine`, `rebook_routine`, `delete_finished` |
-| `routine_services` | Regeln der Direktbuchung (ADR-13): Leistung aus Freitext erkennen, Problemhinweise erkennen, Freigabe der Werkstatt prüfen | `is_auto_confirmable`, `choices` |
+| `routine_services` | Regeln der Direktbuchung (ADR-13): Leistung aus Freitext erkennen, Problemhinweise erkennen, Freigabe der Werkstatt prüfen, eigene Leistungen der Werkstatt erkennen (US-39) | `is_auto_confirmable`, `recognized_services`, `choices` |
 | `calendar_service` | Freie Zeitfenster aus Öffnungszeiten, Terminen und Sperrzeiten, Konfliktprüfung | `free_slots`, `ensure_slot_free` |
 | `knowledge_service` | Suche für den Bot (Normalisierung, Gewichtung von Titel und Schlüsselwörtern; von Modell- und Marken-Einträgen wie „Ölmenge …“ oder „Zahnriemen …“ nur der beste, bei Gleichstand keiner) | `search` |
 | `voice/tools.py` | 6 Tools für den Agenten: Definition (JSON-Schema) und Ausführung, Prüfung, dass sie zum Gespräch gehören | `execute_tool(db, conversation_id, name, args)` |
@@ -412,6 +412,7 @@ erDiagram
         int appointment_slot_minutes
         bool store_transcripts
         json auto_confirm_services "direkt buchbare Leistungen"
+        json custom_routine_services "eigene Leistungen (US-39)"
     }
     USER {
         int id PK

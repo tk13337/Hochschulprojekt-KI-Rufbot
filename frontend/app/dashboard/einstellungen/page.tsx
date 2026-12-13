@@ -8,6 +8,7 @@
 import { type FormEvent, useState } from "react";
 
 import { Alert, Badge, Button, Card, Field, Loading, PageHeader, inputClass } from "@/components/ui";
+import { DirectBookingServices } from "@/components/settings/DirectBookingServices";
 import { OwnAccount } from "@/components/settings/OwnAccount";
 import { UserManagement } from "@/components/settings/UserManagement";
 import { useApi } from "@/hooks/useApi";
@@ -138,13 +139,6 @@ function CompanyForm({
 
   const setField = (key: keyof CompanySettings) => (e: { target: { value: string } }) =>
     setForm({ ...form, [key]: e.target.value });
-
-  function toggleService(key: string, on: boolean) {
-    const selected = new Set(form.auto_confirm_services);
-    if (on) selected.add(key);
-    else selected.delete(key);
-    setForm({ ...form, auto_confirm_services: [...selected] });
-  }
 
   function setDay(day: string, range: [string, string] | null) {
     const hours: OpeningHours = { ...form.opening_hours, [day]: range ? [range] : [] };
@@ -277,23 +271,11 @@ function CompanyForm({
           </div>
         </Card>
         <Card title="Direktbuchung durch die KI">
-          <p className="mb-3 text-sm text-ink-700">
-            Bei diesen Routineleistungen bucht die KI einen Termin sofort verbindlich, wenn das gewählte Zeitfenster
-            frei ist. Alle anderen Termine bleiben Anfragen, die ein Mitarbeiter bestätigt. Schildert der Anrufer ein
-            Problem (z. B. Geräusch, Defekt, Unfall), entscheidet ebenfalls ein Mitarbeiter.
-          </p>
-          <div className="grid gap-2 sm:grid-cols-2">
-            {form.routine_service_choices.map(({ key, label }) => (
-              <label key={key} className="flex items-center gap-2 text-sm">
-                <input
-                  type="checkbox"
-                  checked={form.auto_confirm_services.includes(key)}
-                  onChange={(e) => toggleService(key, e.target.checked)}
-                />
-                {label}
-              </label>
-            ))}
-          </div>
+          <DirectBookingServices
+            value={form}
+            choices={form.routine_service_choices}
+            onChange={(next) => setForm({ ...form, ...next })}
+          />
         </Card>
       </fieldset>
       {!readOnly && (

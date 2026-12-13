@@ -220,7 +220,9 @@ Sicherheit. Gleichzeitig darf die KI keine Zusage geben, die die Werkstatt nicht
 3. Weder die Leistung noch die Notiz deuten auf ein Problem hin (z. B. Geräusch, Defekt, Unfall).
 
 Die Prüfung liegt im Backend (`routine_services.is_auto_confirmable`, `appointment_service.auto_confirm_routine`),
-nicht im Prompt. Im Zweifel bleibt es eine Anfrage. Die KI erfährt das Ergebnis über das Feld `confirmed`
+nicht im Prompt. Seit US-39 kann die Werkstatt eigene Leistungen ergänzen (`custom_routine_services`). Damit
+dabei keine zu weite Erkennung entsteht, gilt eine eigene Leistung nur als genannt, wenn alle Wörter ihres Namens
+oder eines Suchworts vorkommen, und Namen mit Problem-Wörtern werden schon beim Speichern abgelehnt. Im Zweifel bleibt es eine Anfrage. Die KI erfährt das Ergebnis über das Feld `confirmed`
 und sagt dem Anrufer nur, was im Ergebnis steht.
 
 **Alternativen:**

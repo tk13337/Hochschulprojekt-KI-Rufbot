@@ -51,3 +51,28 @@ def test_rtn_04_problem_hints_block_direct_booking(service: str, notes: str | No
     """UT-RTN-04: Hinweise auf Defekt oder Reparatur -> immer ein Mitarbeiter."""
     assert has_problem_hint(service, notes)
     assert not is_auto_confirmable(service, notes, ENABLED)
+
+
+WIPER = {"key": "eigen_wischer", "label": "Scheibenwischer wechseln", "keywords": ["Wischblätter"]}
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("Scheibenwischer wechseln", True),
+        ("neue Wischblätter", True),
+        ("Wischblaetter tauschen", True),  # Umlaut-Schreibweise wie am Telefon erkannt
+        ("Kühlwasser wechseln", False),  # nur „wechseln“ reicht nicht
+        ("Scheibenwischer quietscht", False),  # Problem-Hinweis
+    ],
+)
+def test_rtn_05_custom_service_needs_whole_name_or_keyword(text: str, expected: bool) -> None:
+    """UT-RTN-05: Eigene Leistung (US-39) gilt nur bei ganzem Namen oder Suchwort und ohne Problem-Hinweis."""
+    assert is_auto_confirmable(text, None, ["eigen_wischer"], [WIPER]) is expected
+
+
+def test_rtn_06_custom_service_must_be_enabled() -> None:
+    """UT-RTN-06: Erkannt, aber nicht angehakt -> Anfrage; gemischt mit nicht freigegebener Leistung -> Anfrage."""
+    assert recognized_services("Scheibenwischer wechseln", [WIPER]) == {"eigen_wischer"}
+    assert not is_auto_confirmable("Scheibenwischer wechseln", None, ENABLED, [WIPER])
+    assert not is_auto_confirmable("Scheibenwischer wechseln und Inspektion", None, ["eigen_wischer"], [WIPER])

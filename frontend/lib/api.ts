@@ -50,6 +50,8 @@ const FIELD_LABELS: Record<string, string> = {
   phone: "Telefonnummer",
   caller_phone: "Telefonnummer",
   service_type: "Leistung",
+  label: "Leistung",
+  keywords: "Suchwörter",
   reason: "Grund",
   title: "Titel",
   content: "Inhalt",

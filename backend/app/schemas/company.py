@@ -3,15 +3,58 @@
 import re
 from datetime import datetime
 
-from pydantic import BaseModel, Field, computed_field, field_validator
+from pydantic import BaseModel, Field, computed_field, field_validator, model_validator
 
 from app.schemas.common import ORMModel
-from app.services.routine_services import DEFAULT_AUTO_CONFIRM, ROUTINE_SERVICES, choices
+from app.services.routine_services import (
+    CUSTOM_PREFIX,
+    DEFAULT_AUTO_CONFIRM,
+    ROUTINE_SERVICES,
+    choices,
+    problem_hint_in,
+)
 
 WEEKDAY_KEYS = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
 _TIME = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
 
 OpeningHours = dict[str, list[tuple[str, str]]]
+MAX_CUSTOM_SERVICES = 20
+
+
+class CustomRoutineService(BaseModel):
+    """Von der Werkstatt ergänzte Leistung für die Direktbuchung (US-39)."""
+
+    key: str = Field(pattern=rf"^{CUSTOM_PREFIX}[a-z0-9]{{1,20}}$")
+    label: str = Field(min_length=2, max_length=60)
+    keywords: list[str] = Field(default_factory=list, max_length=10)
+
+    @field_validator("label")
+    @classmethod
+    def _check_label(cls, v: str) -> str:
+        v = " ".join(v.split())
+        hint = problem_hint_in(v)
+        if hint:
+            raise ValueError(
+                f"„{v}“ klingt nach Reparatur oder Problem („{hint}“). "
+                "Solche Leistungen bestätigt immer ein Mitarbeiter."
+            )
+        return v
+
+    @field_validator("keywords")
+    @classmethod
+    def _check_keywords(cls, v: list[str]) -> list[str]:
+        cleaned: list[str] = []
+        for word in v:
+            word = " ".join(word.split())
+            if not word or word.lower() in (c.lower() for c in cleaned):
+                continue
+            if len(word) > 40:
+                raise ValueError(f"Suchwort zu lang (höchstens 40 Zeichen): „{word[:40]}…“")
+            hint = problem_hint_in(word)
+            if hint:
+                raise ValueError(f"Suchwort „{word}“ klingt nach Reparatur oder Problem („{hint}“).")
+            cleaned.append(word)
+        return cleaned
 
 
 def validate_opening_hours(value: OpeningHours) -> OpeningHours:
@@ -45,19 +88,37 @@ class CompanySettingsBase(BaseModel):
     is_demo_data: bool = True
     store_transcripts: bool = False
     auto_confirm_services: list[str] = Field(default_factory=lambda: list(DEFAULT_AUTO_CONFIRM))
+    custom_routine_services: list[CustomRoutineService] = Field(default_factory=list, max_length=MAX_CUSTOM_SERVICES)
 
     @field_validator("opening_hours")
     @classmethod
     def _check_hours(cls, v: OpeningHours) -> OpeningHours:
         return validate_opening_hours(v)
 
-    @field_validator("auto_confirm_services")
+    @field_validator("custom_routine_services", mode="before")
     @classmethod
-    def _check_services(cls, v: list[str]) -> list[str]:
-        unknown = sorted(set(v) - set(ROUTINE_SERVICES))
+    def _none_is_empty(cls, v: object) -> object:
+        return v or []  # ältere Datensätze ohne Spalte
+
+    @model_validator(mode="after")
+    def _check_services(self):
+        custom = self.custom_routine_services
+        builtin_labels = {label.lower() for label, _ in ROUTINE_SERVICES.values()}
+        seen: set[str] = set()
+        for service in custom:
+            name = service.label.lower()
+            if name in builtin_labels or name in seen:
+                raise ValueError(f"Die Leistung „{service.label}“ gibt es schon.")
+            seen.add(name)
+        if len({s.key for s in custom}) != len(custom):
+            raise ValueError("Doppelte Schlüssel bei eigenen Leistungen.")
+        known = [*ROUTINE_SERVICES, *(s.key for s in custom)]
+        unknown = sorted(set(self.auto_confirm_services) - set(known))
         if unknown:
             raise ValueError(f"Unbekannte Leistungen: {', '.join(unknown)}")
-        return [key for key in ROUTINE_SERVICES if key in v]  # feste Reihenfolge, keine Doppelten
+        # feste Reihenfolge (erst feste, dann eigene Leistungen), keine Doppelten
+        self.auto_confirm_services = [key for key in known if key in self.auto_confirm_services]
+        return self
 
 
 class CompanySettingsUpdate(CompanySettingsBase):

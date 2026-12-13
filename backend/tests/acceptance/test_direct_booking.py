@@ -106,3 +106,22 @@ def test_at16_conversation_with_only_direct_booking_can_be_resolved(client, voic
         resolved=True,
     )
     assert client.get(f"/api/conversations/{conv_id}", headers=staff_headers).json()["status"] == "offen"
+
+
+def test_at29_workshop_adds_own_direct_booking_service(client, voice_session, admin_headers) -> None:
+    """AT-29: Werkstatt ergänzt „Scheibenwischer wechseln“ -> Bot bucht es direkt; ohne Haken nur Anfrage (US-39)."""
+    _, h = voice_session
+    settings = client.get("/api/settings/company", headers=admin_headers).json()
+    settings["custom_routine_services"] = [
+        {"key": "eigen_wischer", "label": "Scheibenwischer wechseln", "keywords": ["Wischblätter"]}
+    ]
+    settings["auto_confirm_services"] = [*settings["auto_confirm_services"], "eigen_wischer"]
+    assert client.put("/api/settings/company", json=settings, headers=admin_headers).status_code == 200
+
+    booked = _book(client, h, "Wischblätter erneuern", future_slot(9, 30))
+    assert booked["confirmed"] is True and booked["status"] == "bestaetigt"
+
+    settings["auto_confirm_services"] = [k for k in settings["auto_confirm_services"] if k != "eigen_wischer"]
+    assert client.put("/api/settings/company", json=settings, headers=admin_headers).status_code == 200
+    asked = _book(client, h, "Scheibenwischer wechseln", future_slot(11, 30))
+    assert asked["confirmed"] is False and asked["status"] == "vorgeschlagen"

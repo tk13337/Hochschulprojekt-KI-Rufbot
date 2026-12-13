@@ -30,14 +30,14 @@
 
 | Ebene | Was wird geprüft | Werkzeug | Ort | Anzahl |
 |---|---|---|---|---|
-| **Unit** (Backend) | Einzelne Regeln ohne Server: Statusautomat, Kalender-Überschneidung, Telefonnummern, Wissenssuche, Routineleistungen, Konfiguration | pytest | `backend/tests/unit/` | 97 |
+| **Unit** (Backend) | Einzelne Regeln ohne Server: Statusautomat, Kalender-Überschneidung, Telefonnummern, Wissenssuche, Routineleistungen, Konfiguration | pytest | `backend/tests/unit/` | 103 |
 | **Unit** (Frontend) | Hilfsfunktionen: API-Fehlermeldungen, Formatierung, Status-Labels, Leistungskatalog, Sprach-Fehlertexte | Vitest | `frontend/tests/unit/` | 30 |
-| **Komponente** (Backend) | REST-API mit echter (Test-)Datenbank: Endpunkte, Rechte, Validierung, Datenbankzustand | pytest + FastAPI TestClient + SQLite im Speicher | `backend/tests/component/` | 136 |
-| **Komponente** (Frontend) | React-Komponenten im simulierten Browser: Dialoge, Statusseite, Sprachwidget, Webseite, Dunkelmodus, Kundenübersicht, KI-Qualität, Markierungen | Vitest + Testing Library + jsdom | `frontend/tests/component/` | 42 |
-| **Akzeptanz** (Gesprächsszenarien) | Komplette Gesprächsabläufe mit den Bot-Tools, wie sie die Sprach-KI aufruft | pytest | `backend/tests/acceptance/` | 31 |
+| **Komponente** (Backend) | REST-API mit echter (Test-)Datenbank: Endpunkte, Rechte, Validierung, Datenbankzustand | pytest + FastAPI TestClient + SQLite im Speicher | `backend/tests/component/` | 137 |
+| **Komponente** (Frontend) | React-Komponenten im simulierten Browser: Dialoge, Statusseite, Sprachwidget, Webseite, Dunkelmodus, Kundenübersicht, KI-Qualität, Markierungen | Vitest + Testing Library + jsdom | `frontend/tests/component/` | 45 |
+| **Akzeptanz** (Gesprächsszenarien) | Komplette Gesprächsabläufe mit den Bot-Tools, wie sie die Sprach-KI aufruft | pytest | `backend/tests/acceptance/` | 32 |
 | **End-to-End / Akzeptanz** (Browser) | Ganze Abläufe aus Nutzersicht im echten Browser: Webseite, Dashboard, Statusseite | Playwright + Microsoft Edge | `frontend/e2e/` | 16 |
 | **Manuell** | Echte Sprachgespräche, echter E-Mail-Versand | Protokoll | `MANUAL_TEST_LOG.md` | 5 |
-| | | | **Automatisiert gesamt** | **352** |
+| | | | **Automatisiert gesamt** | **363** |
 
 Parametrisierte Tests (z. B. alle 30 Kombinationen des Statusautomaten in UT-APPT-02) zählen pytest einzeln.
 
@@ -98,6 +98,7 @@ Der Code jedes Tests steht in der genannten Datei; die ID steht im Testnamen ode
 | AT-26 | „Wann muss der Zahnriemen gewechselt werden?“ / „Was kostet ein Zahnriemenwechsel?“ | Allgemeiner Eintrag ohne Modell-Eintrag; kein Preis in Euro (keiner in der Wissensbasis) |
 | AT-27 | Ein Anruf: Reifenwechsel direkt gebucht, Inspektion angefragt; danach bestätigt ein Mitarbeiter die Inspektion | Gespräch erst „offen“, nach der Bestätigung von selbst „erledigt“ (US-38) |
 | AT-28 | Wie AT-27, danach wünscht der Kunde über die Statusseite einen anderen Termin | Gespräch wieder „offen“ |
+| AT-29 | Werkstatt ergänzt „Scheibenwischer wechseln“ mit Suchwort „Wischblätter“; Anrufer bucht „Wischblätter erneuern“; danach Haken entfernt | Erst verbindlich gebucht, ohne Haken nur Anfrage (US-39) |
 | PERF-01 | Komplettes Gespräch mit allen 6 Tools, Zeit je HTTP-Aufruf gemessen (`test_response_time.py`, NFR-10) | Jeder Aufruf unter 1 s (gemessen am 10.12.2026: höchstens 29 ms) |
 
 ### 2.2 End-to-End-Tests im Browser (`frontend/e2e/customer-journey.spec.ts`)
@@ -152,6 +153,7 @@ Der Code jedes Tests steht in der genannten Datei; die ID steht im Testnamen ode
 | CT-SET-04 | Status der Integrationen | Kein API-Schlüssel in der Antwort |
 | CT-SET-05 | Öffentliche Firmendaten ohne Login | 200 |
 | CT-SET-06 | Direkt buchbare Leistungen: Standard, Auswahlliste, unbekannter Schlüssel | Reifen-/Ölwechsel; 6 Wahlmöglichkeiten; 422 |
+| CT-SET-07 | Eigene Leistung speichern und anhaken; doppelter Name, Problemwort, falscher Schlüssel; gelöscht aber noch angehakt | Gespeichert (bereinigt, feste Reihenfolge); sonst 422 (US-39) |
 | SEC-01 | 11 falsche Logins hintereinander | 10 × 401, dann 429 |
 | SEC-02 | Beliebige Antwort | Header `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer` |
 | USR-01 | Admin legt Mitarbeiter und Admin an | 201; beide können sich anmelden |
@@ -259,6 +261,7 @@ Der Code jedes Tests steht in der genannten Datei; die ID steht im Testnamen ode
 | UT-DEPLOY-01..07 | Datenbank-URL, SQLite auf Vercel, Pool, IP hinter Proxy | psycopg-Treiber; SQLite verweigert; kein eigener Pool; erste IP aus `X-Forwarded-For` |
 | UT-ISO-01 | Lokale `.env` mit echten Schlüsseln | Tests sehen keine Schlüssel (DEF-015) |
 | UT-RTN-01..04 | Freitext-Leistungen („Räderwechsel auf Winterreifen“, „Öl wechseln“, „TÜV / HU“), freigegeben/nicht freigegeben, Problemhinweise | Erkannt; nur freigegebene Leistung ohne Problemhinweis direkt buchbar |
+| UT-RTN-05/06 | Eigene Leistung „Scheibenwischer wechseln“ (Suchwort „Wischblätter“): ganzer Name, Suchwort, Umlaut-Schreibweise, nur „wechseln“, Problemwort; nicht angehakt; gemischt mit Inspektion | Nur ganzer Name oder Suchwort ohne Problemwort und mit Haken direkt buchbar (US-39) |
 | UT-SEED-01..03 | Leere / vorhandene / ungültige Admin-Adresse | Standardadresse; kein zweites Konto; Abbruch (DEF-014) |
 | UT-RL-01 | Bremse nach Ablauf des Zeitfensters (liegt in `tests/component/test_voice_session.py`) | Wieder freigegeben |
 
@@ -283,6 +286,9 @@ Der Code jedes Tests steht in der genannten Datei; die ID steht im Testnamen ode
 | FE-CT-MARK-01..03 | Markierungen (US-37): Etikett, Auswahl, Filter | Deutsche Bezeichnung, ohne Markierung kein Etikett; „Keine Markierung“ liefert `null`; Filter mit „Alle“ und vier Markierungen |
 | FE-CT-MARK-04 | Markierungsauswahl an offenem und abgeschlossenem Vorgang | Hinweis „zählt nicht in der Seitenleiste“ nur bei abgeschlossenem, markiertem Vorgang |
 | FE-CT-MARK-05 | Seite „Markierungen“ mit einem erledigten markierten Gespräch | Gespräch steht unter „Abgeschlossen (1)“, nicht bei den offenen Gesprächen |
+| FE-CT-DB-01 | Eigene Leistung mit Suchwörtern hinzufügen, dann abwählen | Erscheint angehakt mit Suchwörtern, Schlüssel `eigen_…`, Feld wieder leer; Abwählen entfernt den Haken (US-39) |
+| FE-CT-DB-02 | Bestehenden Namen hinzufügen; eigene Leistung entfernen | Meldung „gibt es schon“; Entfernen nimmt sie auch aus der Auswahl |
+| FE-CT-DB-03 | Suchwörter mit Leerzeichen, leeren Einträgen und Doppelten | Bereinigte Liste ohne Doppelte |
 | FE-CT-THEME-01..03 | Umschalter Hell/Dunkel; gespeicherte Wahl beim Laden; Umschalter in der Kopfzeile der Webseite | `data-theme` wechselt, Wahl im Browser gespeichert, `aria-pressed` stimmt; Start-Skript setzt die gespeicherte Wahl vor React; Webseite bietet den Umschalter an (US-31) |
 
 ---
@@ -295,8 +301,8 @@ Letzter CI-Lauf auf GitHub Actions: Nr. 48610733218 (Commit `1680576`), alle dre
 
 | Ebene | Bestanden | Fehlgeschlagen | Wo ausgeführt |
 |---|---|---|---|
-| Backend: Unit + Komponente + Akzeptanz | 264 | 0 | lokal 13.12.2026 (Windows 11, Python 3.15), nach dem automatischen Gesprächsstatus (AT-27, AT-28, CT-CSYNC-01..04); davor 258 nach den Markierungen (CT-MARK-01..04); davor 254 nach Zahnriemen und Motorabfrage (AT-24..26); davor 251 nach den Ratgeberfragen (AT-18..23, UT-KB-25); davor 244 nach den Ölmengen (AT-17, UT-KB-22..24); davor 239 lokal 10.12.2026 nach Antwortzeittest und Überarbeitung der Code-Standards; GitHub Actions 10.12.2026, Lauf 48610733218 mit damals 238 Tests (Ubuntu, Python 3.13) |
-| Frontend: Unit + Komponente | 72 | 0 | lokal 13.12.2026, nach dem Bereich „Abgeschlossen“ der Markierungen (FE-CT-MARK-04, -05); davor 70 nach den Markierungen (FE-CT-MARK-01..03, FE-UT-LBL-04); davor 66 nach Behebung von DEF-024; davor 62 in GitHub Actions 10.12.2026, Lauf 48610733218 (Node 22) |
+| Backend: Unit + Komponente + Akzeptanz | 272 | 0 | lokal 13.12.2026 (Windows 11, Python 3.15), nach den eigenen Leistungen für die Direktbuchung (AT-29, CT-SET-07, UT-RTN-05/06); davor 264 nach dem automatischen Gesprächsstatus (AT-27, AT-28, CT-CSYNC-01..04); davor 258 nach den Markierungen (CT-MARK-01..04); davor 254 nach Zahnriemen und Motorabfrage (AT-24..26); davor 251 nach den Ratgeberfragen (AT-18..23, UT-KB-25); davor 244 nach den Ölmengen (AT-17, UT-KB-22..24); davor 239 lokal 10.12.2026 nach Antwortzeittest und Überarbeitung der Code-Standards; GitHub Actions 10.12.2026, Lauf 48610733218 mit damals 238 Tests (Ubuntu, Python 3.13) |
+| Frontend: Unit + Komponente | 75 | 0 | lokal 13.12.2026, nach den eigenen Leistungen für die Direktbuchung (FE-CT-DB-01..03); davor 72 nach dem Bereich „Abgeschlossen“ der Markierungen (FE-CT-MARK-04, -05); davor 70 nach den Markierungen (FE-CT-MARK-01..03, FE-UT-LBL-04); davor 66 nach Behebung von DEF-024; davor 62 in GitHub Actions 10.12.2026, Lauf 48610733218 (Node 22) |
 | End-to-End (Browser) | 16 | 0 | lokal 12.12.2026 (Edge), nach neuem Design und Auswahl per Haken (E2E-16); davor 15 in GitHub Actions 10.12.2026, Lauf 48610733218 (Edge) |
 | Lint/Format/Typen | ruff, ESLint, Prettier, TypeScript ohne Befund | – | lokal und GitHub Actions 10.12.2026 |
 
@@ -324,6 +330,7 @@ Einspielen der Testdaten), `app/database/session.py` (81 %, Pfade nur für den O
 | 12.12.2026 (Markierungen, US-37) | 258 | 70 | 16 | lokale Läufe oben |
 | 13.12.2026 (Gesprächsstatus, US-38) | 264 | 70 | 16 | lokale Läufe oben |
 | 13.12.2026 (Markierungen: Bereich „Abgeschlossen“) | 264 | 72 | 16 | lokale Läufe oben |
+| 13.12.2026 (Eigene Leistungen Direktbuchung, US-39) | 272 | 75 | 16 | lokale Läufe oben |
 
 ### Gefundene Fehler
 

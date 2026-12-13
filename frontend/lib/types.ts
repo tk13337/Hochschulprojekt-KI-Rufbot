@@ -229,6 +229,8 @@ export interface CompanySettings {
   store_transcripts: boolean;
   /** Routineleistungen, die die KI bei freiem Zeitfenster direkt verbindlich bucht (Schlüssel). */
   auto_confirm_services: string[];
+  /** Von der Werkstatt ergänzte Leistungen für die Direktbuchung (US-39). */
+  custom_routine_services: CustomRoutineService[];
   /** Auswahl für die Einstellungen; vom Backend vorgegeben, wird nicht gespeichert. */
   routine_service_choices: { key: string; label: string }[];
   updated_at: string;
@@ -385,4 +387,12 @@ export interface ActivityEntry {
   message: string;
   actor: string;
   created_at: string;
+}
+
+/** Eigene Leistung für die Direktbuchung durch die KI (US-39). */
+export interface CustomRoutineService {
+  /** `eigen_…`, wird im Browser vergeben. */
+  key: string;
+  label: string;
+  keywords: string[];
 }

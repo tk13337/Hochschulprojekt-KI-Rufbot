@@ -34,3 +34,6 @@ class CompanySettings(TimestampMixin, Base):
     # Routineleistungen, die die KI bei freiem Zeitfenster direkt verbindlich buchen darf (Schlüssel aus
     # app.services.routine_services). Leere Liste = jede Buchung bestätigt ein Mitarbeiter.
     auto_confirm_services: Mapped[list] = mapped_column(JSON, default=lambda: list(DEFAULT_AUTO_CONFIRM))
+    # Von der Werkstatt ergänzte Leistungen für die Direktbuchung (US-39):
+    # [{"key": "eigen_…", "label": "Scheibenwischer wechseln", "keywords": ["Wischblätter"]}, …]
+    custom_routine_services: Mapped[list] = mapped_column(JSON, default=list)

@@ -109,3 +109,35 @@ def test_set_06_direct_booking_services_validated(client, admin_headers) -> None
 
     data["auto_confirm_services"] = ["motorinstandsetzung"]
     assert client.put("/api/settings/company", json=data, headers=admin_headers).status_code == 422
+
+
+def test_set_07_custom_direct_booking_service(client, admin_headers) -> None:
+    """CT-SET-07: Eigene Leistung anlegen und anhaken; Doppelte, Problem-Wörter und Fremdschlüssel abgelehnt (US-39)."""
+    data = client.get("/api/settings/company", headers=admin_headers).json()
+    assert data["custom_routine_services"] == []
+    wiper = {
+        "key": "eigen_wischer",
+        "label": "  Scheibenwischer   wechseln ",
+        "keywords": ["Wischblätter", " ", "wischblätter"],
+    }
+    data["custom_routine_services"] = [wiper]
+    data["auto_confirm_services"] = ["eigen_wischer", "reifenwechsel"]
+    res = client.put("/api/settings/company", json=data, headers=admin_headers)
+    assert res.status_code == 200, res.text
+    saved = res.json()
+    assert saved["custom_routine_services"] == [
+        {"key": "eigen_wischer", "label": "Scheibenwischer wechseln", "keywords": ["Wischblätter"]}
+    ]
+    assert saved["auto_confirm_services"] == ["reifenwechsel", "eigen_wischer"]
+
+    for bad in (
+        {"key": "eigen_x", "label": "Reifenwechsel"},  # gibt es schon
+        {"key": "eigen_y", "label": "Bremsen prüfen"},  # Problem-Wort
+        {"key": "reifenwechsel", "label": "Wäsche"},  # Schlüssel nicht im eigenen Bereich
+    ):
+        body = {**saved, "custom_routine_services": [*saved["custom_routine_services"], bad]}
+        assert client.put("/api/settings/company", json=body, headers=admin_headers).status_code == 422, bad
+
+    # Eigene Leistung gelöscht, aber noch angehakt -> abgelehnt
+    body = {**saved, "custom_routine_services": []}
+    assert client.put("/api/settings/company", json=body, headers=admin_headers).status_code == 422

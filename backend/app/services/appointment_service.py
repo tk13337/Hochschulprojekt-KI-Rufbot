@@ -140,8 +140,10 @@ def auto_confirm_routine(db: Session, appt: AppointmentRequest) -> bool:
     """
     if appt.status != S.VORGESCHLAGEN or appt.calendar_event is None:
         return False
-    enabled = get_company(db).auto_confirm_services
-    if not routine_services.is_auto_confirmable(appt.service_type, appt.notes, enabled):
+    company = get_company(db)
+    if not routine_services.is_auto_confirmable(
+        appt.service_type, appt.notes, company.auto_confirm_services, company.custom_routine_services
+    ):
         return False
     change_status(db, appt.id, S.BESTAETIGT)
     return True
