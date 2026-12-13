@@ -3,10 +3,12 @@
 /**
  * Wissensbasis (US-19): Einträge anlegen, ändern, deaktivieren und löschen. Mit dem Bot-Suchtest
  * lässt sich prüfen, was die Sprach-KI zu einer Frage finden würde (`GET /api/knowledge/search`,
- * dieselbe Suche wie im Gespräch).
+ * dieselbe Suche wie im Gespräch). Mit `?neu=<Frage>` (Link „Eintrag anlegen“ der Qualitätsseite, US-40)
+ * öffnet sich ein neuer Eintrag mit der Frage als Titel und Suchwort.
  */
 
-import { type FormEvent, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { type FormEvent, Suspense, useCallback, useEffect, useState } from "react";
 
 import { Alert, Badge, Button, Card, EmptyState, Field, Loading, Modal, PageHeader, inputClass } from "@/components/ui";
 import { useApi } from "@/hooks/useApi";
@@ -20,6 +22,20 @@ export default function KnowledgePage() {
   const [category, setCategory] = useState("");
   const list = useApi<KnowledgeEntry[]>(`/api/knowledge${query({ q, category })}`);
   const [editing, setEditing] = useState<KnowledgeEntry | "new" | null>(null);
+  const [draft, setDraft] = useState<string | null>(null);
+  const router = useRouter();
+  const openDraft = useCallback((question: string) => {
+    setDraft(question);
+    setEditing("new");
+  }, []);
+
+  function close() {
+    setEditing(null);
+    if (draft !== null) {
+      setDraft(null);
+      router.replace("/dashboard/wissensbasis");
+    }
+  }
 
   return (
     <>
@@ -79,13 +95,17 @@ export default function KnowledgePage() {
       {editing && (
         <EntryForm
           existing={editing === "new" ? undefined : editing}
-          onClose={() => setEditing(null)}
+          draft={editing === "new" ? (draft ?? undefined) : undefined}
+          onClose={close}
           onSaved={() => {
-            setEditing(null);
+            close();
             void list.reload();
           }}
         />
       )}
+      <Suspense fallback={null}>
+        <DraftFromUrl onDraft={openDraft} />
+      </Suspense>
     </>
   );
 }
@@ -147,20 +167,32 @@ function BotSearchTester() {
   );
 }
 
+/** Liest `?neu=<Frage>`; braucht in Next.js 16 eine Suspense-Grenze (siehe `OpenFromUrl`). */
+function DraftFromUrl({ onDraft }: { onDraft: (question: string) => void }) {
+  const question = useSearchParams().get("neu")?.trim();
+  useEffect(() => {
+    if (question) onDraft(question.slice(0, 200));
+  }, [question, onDraft]);
+  return null;
+}
+
 function EntryForm({
   existing,
+  draft,
   onClose,
   onSaved,
 }: {
   existing?: KnowledgeEntry;
+  /** Frage eines Anrufers, zu der der Bot nichts fand: Titel und Suchwort vorausgefüllt. */
+  draft?: string;
   onClose: () => void;
   onSaved: () => void;
 }) {
   const [form, setForm] = useState({
     category: existing?.category ?? ("faq" as KnowledgeCategory),
-    title: existing?.title ?? "",
+    title: existing?.title ?? draft ?? "",
     content: existing?.content ?? "",
-    keywords: existing?.keywords ?? "",
+    keywords: existing?.keywords ?? draft ?? "",
     is_active: existing?.is_active ?? true,
   });
   const [error, setError] = useState<string | null>(null);
@@ -207,6 +239,12 @@ function EntryForm({
       }
     >
       <form id="kb-form" onSubmit={submit} className="space-y-3">
+        {draft && !existing && (
+          <Alert tone="info">
+            Ein Anrufer hat gefragt: „{draft}“. Der Bot fand dazu nichts. Formulieren Sie einen kurzen Titel und tragen
+            Sie die Antwort ein – die Frage bleibt als Suchwort stehen.
+          </Alert>
+        )}
         <Field label="Kategorie">
           <select
             className={inputClass}

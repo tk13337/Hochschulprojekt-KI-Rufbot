@@ -139,3 +139,21 @@ def test_ct_qa_04_problems_overview_and_cleanup(client, staff_headers, db) -> No
 
     client.delete(f"/api/conversations/{aborted}", headers=staff_headers)
     assert db.query(ConversationToolCall).filter_by(conversation_id=aborted).count() == 0
+
+
+def test_ct_qa_05_gap_closed_by_adding_keyword(client, staff_headers, admin_headers, db) -> None:
+    """CT-QA-05: Wissenslücke als Suchwort an einen Eintrag gehängt -> beim nächsten Anruf gefunden (US-40)."""
+    _, h = _call(db)
+    tool(client, h, "search_knowledge", query=UNKNOWN)
+    _summary(client, h, "allgemeine_frage", "Landeplatz")
+    gap = client.get("/api/quality", headers=staff_headers).json()["knowledge_gaps"][0]
+    assert gap["answered_now"] is False
+
+    entry = client.get("/api/knowledge", params={"q": "Anfahrt"}, headers=admin_headers).json()[0]
+    keywords = f"{entry['keywords']}, {gap['query']}"
+    assert client.patch(f"/api/knowledge/{entry['id']}", json={"keywords": keywords}, headers=admin_headers).is_success
+
+    gap = client.get("/api/quality", headers=staff_headers).json()["knowledge_gaps"][0]
+    assert gap["answered_now"] is True
+    _, h2 = _call(db)
+    assert tool(client, h2, "search_knowledge", query=UNKNOWN)["found"] is True

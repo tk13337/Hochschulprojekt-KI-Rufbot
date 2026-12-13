@@ -5,14 +5,17 @@
  * geprüft (Anliegen erkannt, passende Antwort, Termin korrekt aufgenommen, ohne Mitarbeiter erledigt,
  * Wissensbasis ausreichend). Die Seite zeigt die Ergebnisse im Zeitraum, Fragen ohne Antwort in der
  * Wissensbasis und Gespräche, die geprüft werden sollten. Daten: `GET /api/quality`.
+ * Eine Wissenslücke lässt sich direkt schließen (US-40): neuen Eintrag mit der Frage anlegen oder die Frage
+ * als Suchwort an einen bestehenden Eintrag hängen; „Wird jetzt beantwortet“ zeigt, dass die Suche sie findet.
  */
 
 import Link from "next/link";
 import { type ComponentType, type ReactNode, type SVGProps, useState } from "react";
 
 import { Meter } from "@/components/charts/BarCharts";
+import { AddKeywordDialog } from "@/components/quality/AddKeywordDialog";
 import { RESULT_STYLE } from "@/components/quality/QualityChecks";
-import { Alert, Button, Card, EmptyState, Loading, PageHeader, Table } from "@/components/ui";
+import { Alert, Badge, Button, Card, EmptyState, Loading, PageHeader, Table } from "@/components/ui";
 import { IconBook, IconChat, IconCheck, IconUser } from "@/components/ui/icons";
 import { useApi } from "@/hooks/useApi";
 import { formatDateTime } from "@/lib/format";
@@ -103,7 +106,9 @@ function CheckRow({ check }: { check: QualityOverview["checks"][number] }) {
 /** Seite „KI-Qualität“ (Aufbau siehe Kopfkommentar). */
 export default function QualityPage() {
   const [days, setDays] = useState<(typeof RANGES)[number]>(30);
-  const { data, loading, error } = useApi<QualityOverview>(`/api/quality?days=${days}`);
+  const { data, loading, error, reload } = useApi<QualityOverview>(`/api/quality?days=${days}`);
+  // Frage, die gerade als Suchwort an einen Eintrag gehängt wird
+  const [keywordFor, setKeywordFor] = useState<string | null>(null);
 
   return (
     <>
@@ -207,12 +212,33 @@ export default function QualityPage() {
                           {g.count}× gefragt · zuletzt {formatDateTime(g.last_asked)}
                         </span>
                       </span>
-                      <Link
-                        href={hitHref("conversation", g.conversation_id)}
-                        className="shrink-0 text-sm font-medium text-rust-700 hover:underline"
-                      >
-                        Gespräch
-                      </Link>
+                      <span className="flex shrink-0 flex-wrap items-center justify-end gap-x-3 gap-y-1 text-sm">
+                        {g.answered_now ? (
+                          <Badge tone="success">Wird jetzt beantwortet</Badge>
+                        ) : (
+                          <>
+                            <Link
+                              href={`/dashboard/wissensbasis?neu=${encodeURIComponent(g.query)}`}
+                              className="font-medium text-rust-700 hover:underline"
+                            >
+                              Eintrag anlegen
+                            </Link>
+                            <button
+                              type="button"
+                              className="font-medium text-rust-700 hover:underline"
+                              onClick={() => setKeywordFor(g.query)}
+                            >
+                              Als Suchwort ergänzen
+                            </button>
+                          </>
+                        )}
+                        <Link
+                          href={hitHref("conversation", g.conversation_id)}
+                          className="font-medium text-rust-700 hover:underline"
+                        >
+                          Gespräch
+                        </Link>
+                      </span>
                     </li>
                   ))}
                 </ul>
@@ -256,6 +282,16 @@ export default function QualityPage() {
             )}
           </Card>
         </div>
+      )}
+      {keywordFor !== null && (
+        <AddKeywordDialog
+          question={keywordFor}
+          onClose={() => setKeywordFor(null)}
+          onDone={() => {
+            setKeywordFor(null);
+            void reload();
+          }}
+        />
       )}
     </>
   );

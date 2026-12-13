@@ -44,6 +44,8 @@ class KnowledgeGap(BaseModel):
     count: int
     last_asked: datetime
     conversation_id: int
+    # Findet die Suche inzwischen etwas (Eintrag angelegt oder Suchwort ergänzt, US-40)?
+    answered_now: bool = False
 
 
 class FlaggedConversation(BaseModel):

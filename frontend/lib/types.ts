@@ -166,7 +166,14 @@ export interface QualityOverview {
   to_check: number;
   handover: number;
   checks: { key: QualityCheckKey; label: string; ok: number; hinweis: number; problem: number }[];
-  knowledge_gaps: { query: string; count: number; last_asked: string; conversation_id: number }[];
+  knowledge_gaps: {
+    query: string;
+    count: number;
+    last_asked: string;
+    conversation_id: number;
+    /** Findet die Suche inzwischen etwas (US-40)? */
+    answered_now: boolean;
+  }[];
   flagged: {
     conversation_id: number;
     started_at: string;

@@ -9,6 +9,9 @@ entfernt) und über Wortübereinstimmungen gewichtet bewertet:
 * Inhalt:       1 Punkt je Treffer
 
 Teilwort-Treffer (z. B. "reifen" in "reifenwechsel") zählen zu 70 %.
+Synonyme aus ``knowledge_synonyms`` („TÜV“ = „Hauptuntersuchung“) zählen zu 50 %, also weniger als ein
+Teilwort-Treffer: Sie helfen, wenn ein Eintrag das genannte Wort gar nicht enthält, verschieben aber nicht
+die Reihenfolge zwischen Einträgen, die es enthalten. Je Suchwort und Feld zählt nur der beste Treffer.
 Modell- und markenbezogene Einträge („Ölmenge …“, „Reifengrößen …“, „Wartungsintervall …“, „Zahnriemen …“) gibt es
 viele. Von ihnen kommt nur der beste in das Ergebnis, damit bei „3er BMW Ölwechsel“ weder der 1er noch
 die Reifengrößen des 3er den Preis des Ölwechsels verdrängen. Teilen sich mehrere Einträge einer Gruppe den
@@ -27,6 +30,7 @@ from app.core.errors import NotFoundError
 from app.models import KnowledgeBaseEntry
 from app.models.enums import KnowledgeCategory
 from app.schemas.knowledge import KnowledgeEntryCreate, KnowledgeEntryUpdate
+from app.services.knowledge_synonyms import synonyms_of
 
 _UMLAUTS = str.maketrans({"ä": "ae", "ö": "oe", "ü": "ue", "ß": "ss"})
 
@@ -47,6 +51,7 @@ STOPWORDS = frozenset(
 
 TITLE_WEIGHT, KEYWORD_WEIGHT, CONTENT_WEIGHT = 3.0, 2.0, 1.0
 PARTIAL_FACTOR = 0.7
+SYNONYM_FACTOR = 0.5
 MIN_PARTIAL_LEN = 4
 MODEL_GROUPS = ("Ölmenge ", "Reifengrößen ", "Wartungsintervall ", "Zahnriemen ")
 
@@ -83,9 +88,11 @@ def score_entry(query_tokens: list[str], entry: KnowledgeBaseEntry) -> float:
     content = set(tokenize(entry.content))
     score = 0.0
     for q in set(query_tokens):
-        score += TITLE_WEIGHT * _match_strength(q, title)
-        score += KEYWORD_WEIGHT * _match_strength(q, keywords)
-        score += CONTENT_WEIGHT * _match_strength(q, content)
+        others = synonyms_of(q)
+        for weight, field in ((TITLE_WEIGHT, title), (KEYWORD_WEIGHT, keywords), (CONTENT_WEIGHT, content)):
+            direct = _match_strength(q, field)
+            via_synonym = max((_match_strength(s, field) for s in others), default=0.0) * SYNONYM_FACTOR
+            score += weight * max(direct, via_synonym)
     return score
 
 

@@ -203,8 +203,9 @@ Antwort aus den Treffern.
 Kosten wären höher und die Ergebnisse schwerer zu testen.
 
 **Konsequenzen:**
-- (+) Deterministisch und mit 21 Unit-Tests abgesichert (UT-KB-*). Mitarbeitende steuern Treffer über die Schlüsselwörter.
-- (−) Synonyme müssen als Schlüsselwörter gepflegt werden.
+- (+) Deterministisch und mit Unit-Tests abgesichert (UT-KB-*). Mitarbeitende steuern Treffer über die Schlüsselwörter.
+- (−) Synonyme müssen als Schlüsselwörter gepflegt werden. Abgemildert durch US-40: eine feste Synonymliste (`knowledge_synonyms`) gilt für alle Einträge, zählt aber nur halb, damit sie die Reihenfolge zwischen passenden Einträgen nicht verschiebt; allgemeine Wörter wie „Preis“ fehlen absichtlich (sie holten im Test bei „Was kostet ein Zahnriemenwechsel?“ den Reifenpreis nach vorn). Fragen ohne Treffer lassen sich auf der Seite „KI-Qualität“ direkt als Eintrag oder Suchwort übernehmen.
+- (−) Wortformen („Bremse“/„Bremsen“) und Hörfehler der Spracherkennung („Zahnrimen“) werden nicht ausgeglichen. Beides wäre möglich (Wortstamm-Regeln, Ähnlichkeitssuche), erhöht aber das Risiko falscher Treffer; eine falsche Antwort wiegt bei Preisen und Ölmengen schwerer als „weiß ich nicht“.
 
 ---
 

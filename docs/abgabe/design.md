@@ -203,6 +203,7 @@ Bekannte Grenzen sind:
 - das Rate-Limit je Serverless-Instanz (ADR-09)
 - die Abhängigkeit vom Gesprächsguthaben der Sprach-KI (ADR-03)
 - eine einzige Zeitzone (ADR-10)
+- die Wissenssuche gleicht Wortformen und Hörfehler der Spracherkennung nicht aus (ADR-12)
 
 Sie sind für den Einsatz in einer einzelnen Werkstatt vertretbar. Für einen größeren Betrieb sind
 die Erweiterungen bereits benannt.

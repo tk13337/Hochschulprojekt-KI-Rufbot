@@ -25,6 +25,7 @@ from app.schemas.quality import (
     QualityCheck,
     QualityOverview,
 )
+from app.services import knowledge_service
 from app.services.conversation_service import STALE_SUMMARY
 
 LABELS = {
@@ -245,6 +246,8 @@ def overview(db: Session, days: int = 30, now: datetime | None = None) -> Qualit
         key=lambda g: (g.count, g.last_asked),
         reverse=True,
     )[:MAX_GAPS]
+    for gap in knowledge_gaps:  # dieselbe Suche wie im Gespräch: zeigt, ob die Lücke inzwischen geschlossen ist
+        gap.answered_now = bool(knowledge_service.search(db, gap.query))
     return QualityOverview(
         days=days,
         evaluated=evaluated,

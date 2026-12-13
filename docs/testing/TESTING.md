@@ -30,14 +30,14 @@
 
 | Ebene | Was wird geprüft | Werkzeug | Ort | Anzahl |
 |---|---|---|---|---|
-| **Unit** (Backend) | Einzelne Regeln ohne Server: Statusautomat, Kalender-Überschneidung, Telefonnummern, Wissenssuche, Routineleistungen, Konfiguration | pytest | `backend/tests/unit/` | 103 |
+| **Unit** (Backend) | Einzelne Regeln ohne Server: Statusautomat, Kalender-Überschneidung, Telefonnummern, Wissenssuche, Routineleistungen, Konfiguration | pytest | `backend/tests/unit/` | 110 |
 | **Unit** (Frontend) | Hilfsfunktionen: API-Fehlermeldungen, Formatierung, Status-Labels, Leistungskatalog, Sprach-Fehlertexte | Vitest | `frontend/tests/unit/` | 30 |
-| **Komponente** (Backend) | REST-API mit echter (Test-)Datenbank: Endpunkte, Rechte, Validierung, Datenbankzustand | pytest + FastAPI TestClient + SQLite im Speicher | `backend/tests/component/` | 137 |
-| **Komponente** (Frontend) | React-Komponenten im simulierten Browser: Dialoge, Statusseite, Sprachwidget, Webseite, Dunkelmodus, Kundenübersicht, KI-Qualität, Markierungen | Vitest + Testing Library + jsdom | `frontend/tests/component/` | 45 |
+| **Komponente** (Backend) | REST-API mit echter (Test-)Datenbank: Endpunkte, Rechte, Validierung, Datenbankzustand | pytest + FastAPI TestClient + SQLite im Speicher | `backend/tests/component/` | 138 |
+| **Komponente** (Frontend) | React-Komponenten im simulierten Browser: Dialoge, Statusseite, Sprachwidget, Webseite, Dunkelmodus, Kundenübersicht, KI-Qualität, Markierungen | Vitest + Testing Library + jsdom | `frontend/tests/component/` | 48 |
 | **Akzeptanz** (Gesprächsszenarien) | Komplette Gesprächsabläufe mit den Bot-Tools, wie sie die Sprach-KI aufruft | pytest | `backend/tests/acceptance/` | 32 |
 | **End-to-End / Akzeptanz** (Browser) | Ganze Abläufe aus Nutzersicht im echten Browser: Webseite, Dashboard, Statusseite | Playwright + Microsoft Edge | `frontend/e2e/` | 16 |
 | **Manuell** | Echte Sprachgespräche, echter E-Mail-Versand | Protokoll | `MANUAL_TEST_LOG.md` | 5 |
-| | | | **Automatisiert gesamt** | **363** |
+| | | | **Automatisiert gesamt** | **374** |
 
 Parametrisierte Tests (z. B. alle 30 Kombinationen des Statusautomaten in UT-APPT-02) zählen pytest einzeln.
 
@@ -184,6 +184,7 @@ Der Code jedes Tests steht in der genannten Datei; die ID steht im Testnamen ode
 | CT-QA-02 | Frage ohne Treffer, Rückruf; gleiche Frage in zweitem Gespräch anders geschrieben | Urteil „prüfen“; Wissen „Problem“ mit der Frage; Antwort „Hinweis“; Übernahme „Hinweis“; Wissenslücke einmal mit Anzahl 2 |
 | CT-QA-03 | Termin erst nach ungültiger Telefonnummer aufgenommen | Termin „Hinweis“ mit „ungültige Telefonnummer“ und „mit Zeitfenster“; Übernahme „bestätigt werden“ |
 | CT-QA-04 | Terminwunsch ohne Anfrage, abgebrochenes Gespräch, manuelles Gespräch; Übersicht; Löschen | Termin bzw. Anliegen „Problem“; manuell „nicht bewertet“; Übersicht 2/0/2 mit beiden Gesprächen; 422; 401; Protokoll mit dem Gespräch gelöscht |
+| CT-QA-05 | Wissenslücke als Suchwort an einen Eintrag gehängt | `answered_now` erst false, dann true; neuer Anruf mit derselben Frage findet den Eintrag (US-40) |
 | CT-DEL-01 | Erledigten und offenen Rückruf gemeinsam löschen; danach nur den erledigten; erledigtes/offenes Gespräch | 409 und nichts gelöscht; dann `deleted: 1`, offener bleibt; offenes Gespräch 409 |
 | CT-DEL-02 | Abgelehnte und vorgeschlagene Terminanfrage gemeinsam löschen; leere Liste; ohne Login | 409 „noch nicht abgeschlossen“; danach nur abgelehnte gelöscht, zweiter Versuch 404; 422; 401 |
 
@@ -257,6 +258,9 @@ Der Code jedes Tests steht in der genannten Datei; die ID steht im Testnamen ode
 | UT-PHONE | Gültige und ungültige Nummern (parametrisiert) | Einheitlich `+49…`; zu kurze/ungültige abgelehnt |
 | UT-KB-25 | „Welche Reifengröße hat mein Auto?“ (kein Modell genannt) | Allgemeiner Eintrag vorn, kein beliebiger Modell-Eintrag |
 | UT-KB-22..24 | „Golf 7 2.0 TDI, wie viel Öl?“; „C-Klasse“ / „C Klasse“ | Nur der passende Ölmengen-Eintrag, kein zweites Modell; C-Klasse von A- und E-Klasse unterschieden |
+| UT-KB-26 | Fragen mit Synonym, das im Eintrag fehlt: „Bremsklötze vorne“, „Ölservice“, „KVA“, „Leihauto“, „Akku“ | Preis Bremsenservice, Preis Ölwechsel, Kostenvoranschlag, Ersatzwagen, Batterie-Check (US-40) |
+| UT-KB-27 | Neuer Eintrag nur mit „Hauptuntersuchung“; Fragen „TÜV am Samstag“ und „Macht ihr auch TÜV?“ | Neuer Eintrag gefunden und vorn; bei „TÜV“ allein bleibt „Hauptuntersuchung (HU/TÜV)“ vorn |
+| UT-KB-28 | Synonymliste selbst | Jedes Wort normalisiert, ein Wort, in genau einer Gruppe |
 | UT-KB-01..20 | Umlaute, Füllwörter, Detail- und Preisfragen, inaktive Einträge | Bester Eintrag vorn; unbekanntes Thema ohne Treffer; inaktive ignoriert |
 | UT-DEPLOY-01..07 | Datenbank-URL, SQLite auf Vercel, Pool, IP hinter Proxy | psycopg-Treiber; SQLite verweigert; kein eigener Pool; erste IP aus `X-Forwarded-For` |
 | UT-ISO-01 | Lokale `.env` mit echten Schlüsseln | Tests sehen keine Schlüssel (DEF-015) |
@@ -283,6 +287,8 @@ Der Code jedes Tests steht in der genannten Datei; die ID steht im Testnamen ode
 | FE-CT-WEB-01..11 | Webseite, Navigation, Leistungsseiten, Anruf-Widget | Inhalte aus Firmendaten und Wissensbasis; Widget öffnet/schließt; ohne KI kundengerechter Hinweis |
 | FE-CT-CUST-01..02 | Kundenübersicht (US-32) | Kennzahlen, Kundennummer, „1 offen“, Link zur Kundenhistorie; Filterkachel und Suche gehen als `filter`/`q` an die API, Kachel ist `aria-pressed` |
 | FE-CT-QA-01..03 | Qualitätsprüfung und Seite „KI-Qualität“ (US-33) | Urteil und jedes Ergebnis als Text; manuell „nicht bewertet“; Quote, beschrifteter Balken je Prüfpunkt, Wissenslücke, Links zu den Gesprächen |
+| FE-CT-QA-04/05 | Wissenslücke über „Als Suchwort ergänzen“ an „Ersatzwagen“ hängen; Suchwort anhängen ohne Doppelte | PATCH mit angehängter Frage, danach „Wird jetzt beantwortet“ statt der Aktionen (US-40) |
+| FE-CT-KB-01 | Wissensbasis mit `?neu=<Frage>` öffnen | Neuer Eintrag mit Hinweis, Frage als Titel und Suchwort |
 | FE-CT-MARK-01..03 | Markierungen (US-37): Etikett, Auswahl, Filter | Deutsche Bezeichnung, ohne Markierung kein Etikett; „Keine Markierung“ liefert `null`; Filter mit „Alle“ und vier Markierungen |
 | FE-CT-MARK-04 | Markierungsauswahl an offenem und abgeschlossenem Vorgang | Hinweis „zählt nicht in der Seitenleiste“ nur bei abgeschlossenem, markiertem Vorgang |
 | FE-CT-MARK-05 | Seite „Markierungen“ mit einem erledigten markierten Gespräch | Gespräch steht unter „Abgeschlossen (1)“, nicht bei den offenen Gesprächen |
@@ -301,8 +307,8 @@ Letzter CI-Lauf auf GitHub Actions: Nr. 48610733218 (Commit `1680576`), alle dre
 
 | Ebene | Bestanden | Fehlgeschlagen | Wo ausgeführt |
 |---|---|---|---|
-| Backend: Unit + Komponente + Akzeptanz | 272 | 0 | lokal 13.12.2026 (Windows 11, Python 3.15), nach den eigenen Leistungen für die Direktbuchung (AT-29, CT-SET-07, UT-RTN-05/06); davor 264 nach dem automatischen Gesprächsstatus (AT-27, AT-28, CT-CSYNC-01..04); davor 258 nach den Markierungen (CT-MARK-01..04); davor 254 nach Zahnriemen und Motorabfrage (AT-24..26); davor 251 nach den Ratgeberfragen (AT-18..23, UT-KB-25); davor 244 nach den Ölmengen (AT-17, UT-KB-22..24); davor 239 lokal 10.12.2026 nach Antwortzeittest und Überarbeitung der Code-Standards; GitHub Actions 10.12.2026, Lauf 48610733218 mit damals 238 Tests (Ubuntu, Python 3.13) |
-| Frontend: Unit + Komponente | 75 | 0 | lokal 13.12.2026, nach den eigenen Leistungen für die Direktbuchung (FE-CT-DB-01..03); davor 72 nach dem Bereich „Abgeschlossen“ der Markierungen (FE-CT-MARK-04, -05); davor 70 nach den Markierungen (FE-CT-MARK-01..03, FE-UT-LBL-04); davor 66 nach Behebung von DEF-024; davor 62 in GitHub Actions 10.12.2026, Lauf 48610733218 (Node 22) |
+| Backend: Unit + Komponente + Akzeptanz | 280 | 0 | lokal 13.12.2026 (Windows 11, Python 3.15), nach Synonymen und Wissenslücken (UT-KB-26..28, CT-QA-05); davor 272 nach den eigenen Leistungen für die Direktbuchung (AT-29, CT-SET-07, UT-RTN-05/06); davor 264 nach dem automatischen Gesprächsstatus (AT-27, AT-28, CT-CSYNC-01..04); davor 258 nach den Markierungen (CT-MARK-01..04); davor 254 nach Zahnriemen und Motorabfrage (AT-24..26); davor 251 nach den Ratgeberfragen (AT-18..23, UT-KB-25); davor 244 nach den Ölmengen (AT-17, UT-KB-22..24); davor 239 lokal 10.12.2026 nach Antwortzeittest und Überarbeitung der Code-Standards; GitHub Actions 10.12.2026, Lauf 48610733218 mit damals 238 Tests (Ubuntu, Python 3.13) |
+| Frontend: Unit + Komponente | 78 | 0 | lokal 13.12.2026, nach den Wissenslücken (FE-CT-QA-04/05, FE-CT-KB-01); davor 75 nach den eigenen Leistungen für die Direktbuchung (FE-CT-DB-01..03); davor 72 nach dem Bereich „Abgeschlossen“ der Markierungen (FE-CT-MARK-04, -05); davor 70 nach den Markierungen (FE-CT-MARK-01..03, FE-UT-LBL-04); davor 66 nach Behebung von DEF-024; davor 62 in GitHub Actions 10.12.2026, Lauf 48610733218 (Node 22) |
 | End-to-End (Browser) | 16 | 0 | lokal 12.12.2026 (Edge), nach neuem Design und Auswahl per Haken (E2E-16); davor 15 in GitHub Actions 10.12.2026, Lauf 48610733218 (Edge) |
 | Lint/Format/Typen | ruff, ESLint, Prettier, TypeScript ohne Befund | – | lokal und GitHub Actions 10.12.2026 |
 
@@ -331,6 +337,7 @@ Einspielen der Testdaten), `app/database/session.py` (81 %, Pfade nur für den O
 | 13.12.2026 (Gesprächsstatus, US-38) | 264 | 70 | 16 | lokale Läufe oben |
 | 13.12.2026 (Markierungen: Bereich „Abgeschlossen“) | 264 | 72 | 16 | lokale Läufe oben |
 | 13.12.2026 (Eigene Leistungen Direktbuchung, US-39) | 272 | 75 | 16 | lokale Läufe oben |
+| 13.12.2026 (Wissenslücken und Synonyme, US-40) | 280 | 78 | 16 | lokale Läufe oben |
 
 ### Gefundene Fehler
 

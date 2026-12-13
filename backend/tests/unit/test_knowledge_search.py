@@ -128,3 +128,48 @@ def test_model_group_without_clear_winner_is_left_out(db) -> None:
     titles = [e.title for e, _ in search(db, "Welche Reifengröße hat mein Auto?")]
     assert titles[0] == "Welche Reifengröße hat mein Auto?"
     assert not any(t.startswith("Reifengrößen ") for t in titles)
+
+
+@pytest.mark.parametrize(
+    ("question", "expected_title"),
+    [
+        ("Was kosten neue Bremsklötze vorne?", "Preis Bremsenservice"),
+        ("Macht ihr Ölservice?", "Preis Ölwechsel"),
+        ("Kann ich einen KVA bekommen?", "Kostenvoranschlag"),
+        ("Habt ihr ein Leihauto?", "Ersatzwagen"),
+        ("Mein Akku ist leer", "Batterie-Check und Batteriewechsel"),
+    ],
+)
+def test_synonyms_find_entries_without_the_word(db, question: str, expected_title: str) -> None:
+    """UT-KB-26: Synonyme (US-40) – Frage nutzt ein Wort, das im Eintrag nicht vorkommt."""
+    assert search(db, question)[0][0].title == expected_title
+
+
+def test_synonym_counts_less_than_the_word_itself(db) -> None:
+    """UT-KB-27: Eintrag nur mit „Hauptuntersuchung“ wird bei „TÜV“ gefunden; der Eintrag mit „TÜV“ bleibt vorn."""
+    from app.models import KnowledgeBaseEntry
+    from app.models.enums import KnowledgeCategory
+
+    db.add(
+        KnowledgeBaseEntry(
+            category=KnowledgeCategory.FAQ,
+            title="Hauptuntersuchung am Samstag",
+            content="Samstags nehmen wir keine Hauptuntersuchung ab.",
+            keywords="",
+            is_active=True,
+        )
+    )
+    db.commit()
+    titles = [e.title for e, _ in search(db, "TÜV am Samstag")]
+    assert "Hauptuntersuchung am Samstag" in titles
+    assert titles[0] == "Hauptuntersuchung am Samstag"  # Samstag + Synonym schlägt Einträge ohne Samstag
+    assert search(db, "Macht ihr auch TÜV?")[0][0].title == "Hauptuntersuchung (HU/TÜV)"
+
+
+def test_synonym_groups_are_normalized_and_disjoint() -> None:
+    """UT-KB-28: Jedes Wort der Synonymliste ist normalisiert, ein Wort und steht in genau einer Gruppe."""
+    from app.services.knowledge_synonyms import SYNONYM_GROUPS
+
+    words = [w for group in SYNONYM_GROUPS for w in group]
+    assert len(words) == len(set(words))
+    assert all(tokenize(w) == [w] for w in words)
