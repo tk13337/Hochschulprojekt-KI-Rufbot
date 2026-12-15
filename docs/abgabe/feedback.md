@@ -32,6 +32,7 @@ Tests der Online-Version.
 | Idee und Prototyp | Interviews mit Mitarbeitenden aus der Praxis (FG-02) | Problem und Hypothesen H-1, H-2 prüfen | Durchgeführt, durchweg positiv (FB-04) |
 | Prototyp und Online-Version | Vorführung bei Kommilitonen mit Gespräch (FG-03) | Gesprächsablauf, Dashboard, Akzeptanz der KI | Durchgeführt, positiv (FB-05) |
 | Lauffähige Software (P6) | Selbstständige Tests der Online-Version durch weitere Personen (FG-04) | Bedienbarkeit ohne Erklärung | Durchgeführt, positiv (FB-06) |
+| Lauffähige Software | Test der Online-Version in einer Fachabteilung aus der Praxis: Link an 20 Mitarbeitende und Teamleitung (FG-02) | Nutzen und Bedienbarkeit außerhalb des Teams, Übertragbarkeit | Durchgeführt, weitgehend positiv (FB-07); Frage nach Übertragbarkeit (FB-08) |
 | Laufend | Tests der Online-Version durch das Team | Fehler im echten Betrieb finden | durchgeführt, siehe unten |
 
 Für spätere, strukturierte Nutzertests mit festen Aufgaben und Fragebogen liegt ein Leitfaden in der
@@ -43,6 +44,12 @@ Termine nur anfragt. Die eigenen Tests der Online-Version haben dagegen die konk
 gefunden (DEF-012, DEF-013, DEF-016) und eine neue Anforderung ausgelöst (US-20). Die Gespräche
 waren offen geführt und sind sinngemäß festgehalten; für eine belastbare Messung wären strukturierte
 Tests mit Fragebogen der nächste Schritt.
+
+**Ausblick aus dem Feedback (FB-08):** Die Teamleitung der Abteilung fragte, ob sich der Ansatz auf ein
+FAQ der Firma als Text-Agent oder auf andere Fachbereiche übertragen lässt. Das liegt außerhalb dieses
+Projekts. Technisch hängt der Kfz-Bezug vor allem an Inhalten (Systemprompt, Wissensbasis, Leistungskatalog,
+Dringlichkeitsmuster, Fachbegriffe für die Spracherkennung); Wissenssuche, Werkzeuge und Dashboard sind
+branchenneutral. Für einen Text-Chat käme eine eigene Oberfläche als weiterer Kanal hinzu.
 
 # Feedbackgeber
 

@@ -5,7 +5,8 @@
 
 > Dieses Dokument ist ein **Leitfaden mit Protokollvorlage** für strukturierte Nutzertests. Im
 > Projektzeitraum wurde die Online-Version in offenen Tests und Gesprächen mit Kommilitonen und weiteren
-> Personen geprüft (Feedback-Protokoll FB-05, FB-06); der Leitfaden dient der nächsten, messbaren Runde.
+> Personen geprüft, zuletzt von den 20 Mitarbeitenden einer Fachabteilung aus der Praxis (Feedback-Protokoll
+> FB-05 bis FB-07); der Leitfaden dient der nächsten, messbaren Runde.
 
 ---
 

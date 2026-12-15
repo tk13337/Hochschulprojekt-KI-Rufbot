@@ -42,7 +42,7 @@ Erfüllung ist im Anhang nachgewiesen.
 
 | Kriterium (Kursbeschreibung §7.1 und §8) | Wo in diesem Dokument |
 |---|---|
-| Anforderungen so detailliert, dass Außenstehende sie verstehen und umsetzen könnten; mehr als 10–12 abstrakte User Stories | Funktionale Anforderungen: 41 User Stories mit messbaren Akzeptanzkriterien; Use-Case-Beschreibungen; Glossar |
+| Anforderungen so detailliert, dass Außenstehende sie verstehen und umsetzen könnten; mehr als 10–12 abstrakte User Stories | Funktionale Anforderungen: 43 User Stories mit messbaren Akzeptanzkriterien; Use-Case-Beschreibungen; Glossar |
 | Rationale (Warum gibt es die Anforderung?) | Feld „Rationale“ jeder User Story und jeder nichtfunktionalen Anforderung |
 | Geeignete Notation; Anforderungen testbar | Vorgehen → Notation und Dokumentationsformen; Spalte „Tests“ je Anforderung |
 | Stakeholder klar; Pre-Traceability inkl. Feedback-Herkunft | Stakeholder; Felder „SH“ und „Herkunft“ je Anforderung; Rückverfolgbarkeit |
@@ -80,7 +80,7 @@ auf das Feedback-Protokoll.
 
 | ID | Hypothese | Wie prüfbar | Stand der Prüfung |
 |---|---|---|---|
-| H-1 | Werkstätten verpassen regelmäßig Anrufe und verlieren dadurch Aufträge. | Interviews mit Mitarbeitenden aus der Praxis | Gestützt: Problem in den Interviews durchweg bestätigt (FB-04) |
+| H-1 | Werkstätten verpassen regelmäßig Anrufe und verlieren dadurch Aufträge. | Interviews mit Mitarbeitenden aus der Praxis | Gestützt: Problem in den Interviews durchweg bestätigt (FB-04), Nutzen beim Test in der Fachabteilung bestätigt (FB-07) |
 | H-2 | Ein großer Teil der Anrufe sind Standardfragen (Öffnungszeiten, Preise, Termine). | Interviews, Auswertung der Gesprächskategorien in der Statistik | Gestützt durch die Interviews (FB-04); die Statistik (US-23) kann es im Betrieb messen |
 | H-3 | Anrufende akzeptieren eine KI, wenn sie sich als solche zu erkennen gibt. | Vorführung und Tests mit Kommilitonen und weiteren Personen | Gestützt: KI wurde akzeptiert, Transparenz positiv bewertet (FB-05, FB-06) |
 | H-4 | Eine Sprach-KI kann Termin- und Rückrufwünsche vollständig und korrekt aufnehmen, wenn die Regeln im Backend statt im Prompt liegen. | Echte Gesprächstests, Akzeptanztests | Teilweise bestätigt: MT-VOICE-01 „bestanden mit Mängeln“, Mängel behoben (DEF-010, DEF-011); Nachtest MT-VOICE-02 offen |
@@ -126,7 +126,7 @@ Feedback-ID. Die Traceability-Matrix nennt die realisierenden Dateien und Tests.
 |---|---|
 | Idee (P1/P2) | Problem und Hypothesen H-1, H-2 – Interviews mit Mitarbeitenden aus der Praxis (FB-04) |
 | Prototyp (P3/P4) | Gesprächsablauf und Dashboard – Vorführung bei Kommilitonen (FB-05) und echte Gesprächstests im Team |
-| Lauffähige Software (P6) | Bedienbarkeit – Tests der Online-Version durch weitere Personen (FB-06) |
+| Lauffähige Software (P6) | Bedienbarkeit – Tests der Online-Version durch weitere Personen (FB-06) und durch eine Fachabteilung mit 20 Mitarbeitenden (FB-07) |
 
 ## Notation und Dokumentationsformen
 
@@ -185,7 +185,7 @@ Termin anfragen, Terminanfrage bearbeiten und Selbstbedienung über die Statusse
 
 # Funktionale Anforderungen (User Stories)
 
-Die 41 User Stories sind in drei Epics gegliedert:
+Die 43 User Stories sind in drei Epics gegliedert:
 - E1: Kundensicht im Gespräch mit der KI
 - E2: Bearbeitung im Dashboard
 - E3: Verwaltung und Auswertung
@@ -241,7 +241,7 @@ für `frontend/`.
 
 Die Anforderungen an den KI-Rufbot sind in sechs Formen dokumentiert, die sich ergänzen:
 - Use-Case-Diagramm und Use-Case-Beschreibungen
-- 41 User Stories
+- 43 User Stories
 - 10 nichtfunktionale Anforderungen
 - 11 Gesprächsszenarien
 - ein Zustandsmodell

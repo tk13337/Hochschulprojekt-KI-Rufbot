@@ -47,7 +47,7 @@ Die Software ist dauerhaft online erreichbar. Es muss nichts installiert werden:
 |---|---|---|
 | Webseite mit Sprach-KI | https://ki-rufbot.vercel.app | Knopf „Jetzt mit unserem Rufbot sprechen“; braucht Mikrofonfreigabe im Browser |
 | Termin-Statusseite | https://ki-rufbot.vercel.app/termin | Vorgangsnummer und Telefonnummer einer Terminanfrage |
-| Dashboard | https://ki-rufbot.vercel.app/login | Zugangsdaten für die Prüfung gibt das Team auf Anfrage heraus (nicht im Repository, aus Sicherheitsgründen) |
+| Dashboard | https://ki-rufbot.vercel.app/login | Zugangsdaten für beide Rollen (Admin und Mitarbeiter) schickt das Team dem Prüfer direkt (nicht im Repository, aus Sicherheitsgründen) |
 
 Ohne Guthaben bei der Sprach-KI zeigt die Webseite eine verständliche Meldung (DEF-013). Dashboard,
 Termine und Rückrufe funktionieren unabhängig davon.

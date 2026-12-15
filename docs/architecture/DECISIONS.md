@@ -24,6 +24,7 @@ werden unten angehängt. Eine Entscheidung wird nicht gelöscht, sondern durch e
 | ADR-16 | Regelbasierte Qualitätsprüfung aus protokollierten Werkzeug-Aufrufen | angenommen |
 | ADR-17 | Gesprächsstatus folgt automatisch den daraus entstandenen Anfragen | angenommen |
 | ADR-18 | „Erledigt“ nur durch Admins zurücknehmbar; Aktivitäten-Übersicht ohne Kennzahlen je Person | angenommen |
+| ADR-19 | Bot markiert dringende Anrufe, abgesichert durch feste Wortmuster | angenommen |
 
 ---
 
@@ -206,7 +207,7 @@ Kosten wären höher und die Ergebnisse schwerer zu testen.
 **Konsequenzen:**
 - (+) Deterministisch und mit Unit-Tests abgesichert (UT-KB-*). Mitarbeitende steuern Treffer über die Schlüsselwörter.
 - (−) Synonyme müssen als Schlüsselwörter gepflegt werden. Abgemildert durch US-40: eine feste Synonymliste (`knowledge_synonyms`) gilt für alle Einträge, zählt aber nur halb, damit sie die Reihenfolge zwischen passenden Einträgen nicht verschiebt; allgemeine Wörter wie „Preis“ fehlen absichtlich (sie holten im Test bei „Was kostet ein Zahnriemenwechsel?“ den Reifenpreis nach vorn). Fragen ohne Treffer lassen sich auf der Seite „KI-Qualität“ direkt als Eintrag oder Suchwort übernehmen.
-- (−) Wortformen („Bremse“/„Bremsen“) und Hörfehler der Spracherkennung („Zahnrimen“) werden nicht ausgeglichen. Beides wäre möglich (Wortstamm-Regeln, Ähnlichkeitssuche), erhöht aber das Risiko falscher Treffer; eine falsche Antwort wiegt bei Preisen und Ölmengen schwerer als „weiß ich nicht“.
+- (−) Hörfehler der Spracherkennung („Zahnrimen“) fielen zunächst durch. Seit US-42 zwei Gegenmittel: Die Spracherkennung bekommt Fachbegriffe vorgegeben (`asr.keywords`), und die Suche lässt bei Wörtern ab 7 Buchstaben mit gleichem Anfangsbuchstaben genau einen abweichenden Buchstaben zu, gewichtet wie ein Synonym (50 %). Kürzere Wörter bleiben ausgenommen, weil dort Verwechslungen („Reifen“/„Reifer“) zu leicht falsche Preise liefern. Wortformen („Bremse“/„Bremsen“) deckt der Teilwort-Treffer (70 %) ab; ein Hörfehler mit zwei falschen Buchstaben („Ölwexel“) bleibt unerkannt.
 
 ---
 
@@ -392,6 +393,31 @@ Einträge je Abruf. Sie zeigt bewusst keine Zählungen, Ranglisten oder Diagramm
 - (−) Der Verlauf speichert Namen als Text, keine Benutzer-ID: Nach einer Umbenennung stehen ältere Einträge
   unter dem alten Namen.
 - (−) Gespräche haben keinen eigenen Verlauf; ihr Status folgt den Anfragen (ADR-17).
+
+## ADR-19 – Bot markiert dringende Anrufe, abgesichert durch feste Wortmuster
+
+**Kontext:** Markierungen (US-37) setzten bisher nur Mitarbeitende. Ein Anruf „Auto springt nicht an“
+landete deshalb ohne Kennzeichen zwischen Routineanfragen und fiel erst beim Durchlesen auf (US-43).
+
+**Entscheidung:** Die Werkzeuge `create_appointment_request`, `create_callback_request` und
+`save_conversation_summary` haben ein optionales Feld `urgency` mit genau zwei Werten: `dringend` und
+`unfall_versicherung`. Unabhängig davon prüft `services/urgency.py` die Texte des Vorgangs auf feste
+Wortmuster. Gesetzt wird, was eine der beiden Quellen meldet; Unfall/Versicherung geht vor. Der Bot
+markiert die neue Anfrage und das Gespräch, eine Markierung von Mitarbeitenden am Gespräch bleibt. Der
+Verlauf vermerkt „Markierung gesetzt“ mit „KI-Assistent“.
+
+**Alternativen:**
+- Nur die KI entscheiden lassen: hängt davon ab, dass das Modell das Feld ausfüllt; nicht testbar.
+- Nur Wortmuster: übersieht Umschreibungen („der Motor macht gar nichts mehr“), die die KI erkennt.
+- Alle vier Markierungen für den Bot: „Wartet auf Teile“ und „Rückfrage beim Kunden“ kann er am Telefon
+  nicht wissen.
+
+**Konsequenzen:**
+- (+) Dringende Fälle erscheinen sofort in der Seitenleiste; die Wortmuster sind mit Unit-Tests abgesichert,
+  auch gegen ähnlich aussehende Wörter („unfallfrei“, „Verbrauch“, „Zeitspanne“).
+- (−) Eine falsche Markierung ist möglich; Mitarbeitende entfernen sie mit einem Klick, der Verlauf zeigt,
+  dass sie vom Bot kam.
+- (−) Neue Werkzeugfelder und Prompt müssen mit `sync_prompt.py` zu ElevenLabs übertragen werden.
 
 ## Literatur
 

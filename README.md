@@ -13,7 +13,7 @@ alles im Dashboard. Kundinnen und Kunden sehen den Status ihres Termins auf eine
 | Backend (REST-API) | https://ki-rufbot-backend.vercel.app (Health-Check: `/api/health`) |
 | Datenbank | Neon PostgreSQL (Frankfurt) |
 
-Zugangsdaten für das Dashboard gibt das Team auf Anfrage heraus; sie stehen nicht im Repository.
+Zugangsdaten für das Dashboard (je ein Konto mit der Rolle Admin und Mitarbeiter) schickt das Team dem Prüfer direkt; sie stehen nicht im Repository.
 
 ---
 

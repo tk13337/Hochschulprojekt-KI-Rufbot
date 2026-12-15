@@ -131,11 +131,11 @@ bei dem sie gefunden wurden.
 # Zusammenfassende Bewertung
 
 Die automatisierten Tests decken alle drei Ebenen ab:
-- 110 Unit-Tests im Backend und 30 im Frontend
-- 193 Komponententests (141 im Backend, 52 im Frontend)
+- 135 Unit-Tests im Backend und 30 im Frontend
+- 196 Komponententests (144 im Backend, 52 im Frontend)
 - 48 Akzeptanztests (31 Gesprächsszenarien, 1 Antwortzeitmessung und 16 Browser-Abläufe)
 
-Alle 381 Tests bestehen, im Backend sind 95 % der Anweisungen abgedeckt. Die Tests laufen bei jeder
+Alle 409 Tests bestehen, im Backend sind 95 % der Anweisungen abgedeckt. Die Tests laufen bei jeder
 Änderung automatisch in GitHub Actions. Sie sind wiederholbar, weil sie mit frischer Testdatenbank,
 festen Testdaten und ohne echte externe Dienste laufen.
 
@@ -148,8 +148,9 @@ Das Fehlerprotokoll zeigt, dass die Ebenen einander ergänzen:
 Alle 24 Fehler sind behoben und durch Regressionstests abgesichert.
 
 Mit realen Personen wurde die Online-Version in offenen Tests und Gesprächen geprüft: von
-Kommilitoninnen und Kommilitonen, weiteren Personen und Mitarbeitenden aus der Praxis. Die
-Rückmeldungen waren positiv und stehen im Feedback-Protokoll (FB-04 bis FB-06).
+Kommilitoninnen und Kommilitonen, weiteren Personen und Mitarbeitenden aus der Praxis, zuletzt von
+den 20 Mitarbeitenden einer Fachabteilung (ERP-Koordination). Die Rückmeldungen waren positiv und
+stehen im Feedback-Protokoll (FB-04 bis FB-08).
 
 Als nächste Schritte bleiben:
 - der Nachtest einzelner Korrekturen mit echten Sprachgesprächen (MT-VOICE-02/03)

@@ -30,14 +30,14 @@
 
 | Ebene | Was wird geprüft | Werkzeug | Ort | Anzahl |
 |---|---|---|---|---|
-| **Unit** (Backend) | Einzelne Regeln ohne Server: Statusautomat, Kalender-Überschneidung, Telefonnummern, Wissenssuche, Routineleistungen, Konfiguration | pytest | `backend/tests/unit/` | 110 |
+| **Unit** (Backend) | Einzelne Regeln ohne Server: Statusautomat, Kalender-Überschneidung, Telefonnummern, Wissenssuche, Routineleistungen, Konfiguration | pytest | `backend/tests/unit/` | 135 |
 | **Unit** (Frontend) | Hilfsfunktionen: API-Fehlermeldungen, Formatierung, Status-Labels, Leistungskatalog, Sprach-Fehlertexte | Vitest | `frontend/tests/unit/` | 30 |
-| **Komponente** (Backend) | REST-API mit echter (Test-)Datenbank: Endpunkte, Rechte, Validierung, Datenbankzustand | pytest + FastAPI TestClient + SQLite im Speicher | `backend/tests/component/` | 141 |
+| **Komponente** (Backend) | REST-API mit echter (Test-)Datenbank: Endpunkte, Rechte, Validierung, Datenbankzustand | pytest + FastAPI TestClient + SQLite im Speicher | `backend/tests/component/` | 144 |
 | **Komponente** (Frontend) | React-Komponenten im simulierten Browser: Dialoge, Statusseite, Sprachwidget, Webseite, Dunkelmodus, Kundenübersicht, KI-Qualität, Markierungen | Vitest + Testing Library + jsdom | `frontend/tests/component/` | 52 |
 | **Akzeptanz** (Gesprächsszenarien) | Komplette Gesprächsabläufe mit den Bot-Tools, wie sie die Sprach-KI aufruft | pytest | `backend/tests/acceptance/` | 32 |
 | **End-to-End / Akzeptanz** (Browser) | Ganze Abläufe aus Nutzersicht im echten Browser: Webseite, Dashboard, Statusseite | Playwright + Microsoft Edge | `frontend/e2e/` | 16 |
 | **Manuell** | Echte Sprachgespräche, echter E-Mail-Versand | Protokoll | `MANUAL_TEST_LOG.md` | 5 |
-| | | | **Automatisiert gesamt** | **381** |
+| | | | **Automatisiert gesamt** | **409** |
 
 Parametrisierte Tests (z. B. alle 30 Kombinationen des Statusautomaten in UT-APPT-02) zählen pytest einzeln.
 
@@ -214,6 +214,7 @@ Der Code jedes Tests steht in der genannten Datei; die ID steht im Testnamen ode
 | CT-VOICE-06 | Gesprächsende mit Verlauf | Verlauf nur gespeichert, wenn in den Einstellungen erlaubt |
 | CT-TOOL-01..07 | Tool-Aufrufe ohne Gesprächs-Token, unbekanntes Tool, Öffnungszeiten, fremde Anfrage | 401; 404/422; Ablehnung außerhalb der Öffnungszeiten; fremde Anfragen nicht änderbar; jede Tool-Beschreibung vollständig (DEF-008) |
 | CT-TOOL-08 | Bot speichert E-Mail | Vorgangsnummer zurück; ungültige Mail → Rückfrage |
+| CT-TOOL-URG-01..03 | Bot nimmt Rückruf „springt nicht an“ auf; Termin mit `urgency`; Gespräch mit Mitarbeiter-Markierung | Rückruf und Gespräch „Dringend“, Verlauf „KI-Assistent“; Termin „Unfall/Versicherung“, normaler Termin ohne; Mitarbeiter-Markierung bleibt (US-43) |
 
 **Statistik, Export, Datenschutz, Suche, Verlauf** (`test_analytics.py`, `test_export.py`, `test_retention.py`, `test_search.py`, `test_activity.py`)
 
@@ -264,6 +265,11 @@ Der Code jedes Tests steht in der genannten Datei; die ID steht im Testnamen ode
 | UT-KB-26 | Fragen mit Synonym, das im Eintrag fehlt: „Bremsklötze vorne“, „Ölservice“, „KVA“, „Leihauto“, „Akku“ | Preis Bremsenservice, Preis Ölwechsel, Kostenvoranschlag, Ersatzwagen, Batterie-Check (US-40) |
 | UT-KB-27 | Neuer Eintrag nur mit „Hauptuntersuchung“; Fragen „TÜV am Samstag“ und „Macht ihr auch TÜV?“ | Neuer Eintrag gefunden und vorn; bei „TÜV“ allein bleibt „Hauptuntersuchung (HU/TÜV)“ vorn |
 | UT-KB-28 | Synonymliste selbst | Jedes Wort normalisiert, ein Wort, in genau einer Gruppe |
+| UT-KB-29 | Hörfehler: „Inspecktion“, „Ersatzwagn“, „Zahnrimen“ | Preis Inspektion, Ersatzwagen, Zahnriemen-Eintrag vorn (US-42) |
+| UT-KB-30 | Ähnlichkeitsregel selbst | Ein Buchstabe ersetzt/fehlend/zu viel zählt; zwei Unterschiede, kurze Wörter, anderer Anfangsbuchstabe nicht |
+| UT-KB-31 | „Inspektion“ und „Inspecktion“ | Gleicher Eintrag vorn, Hörfehler mit geringerer Punktzahl |
+| UT-URG-01..03 | Schilderungen wie „springt nicht an“, „Auffahrunfall“, „rote Warnleuchte“; „unfallfrei“, „Verbrauch“, „Zeitspanne“; Angabe der KI | Dringend bzw. Unfall/Versicherung (Unfall geht vor); keine Markierung bei Alltagsanliegen; Angabe der KI zählt, „wartet_auf_teile“ wird ignoriert (US-43) |
+| UT-AGENT-01/02 | Werkzeug-Dateien und Agent-Konfiguration für ElevenLabs | Entsprechen `TOOL_DEFINITIONS`; `urgency` nur mit zwei Werten; Fachbegriffe ohne Doppelte in `asr.keywords` |
 | UT-KB-01..20 | Umlaute, Füllwörter, Detail- und Preisfragen, inaktive Einträge | Bester Eintrag vorn; unbekanntes Thema ohne Treffer; inaktive ignoriert |
 | UT-DEPLOY-01..07 | Datenbank-URL, SQLite auf Vercel, Pool, IP hinter Proxy | psycopg-Treiber; SQLite verweigert; kein eigener Pool; erste IP aus `X-Forwarded-For` |
 | UT-ISO-01 | Lokale `.env` mit echten Schlüsseln | Tests sehen keine Schlüssel (DEF-015) |
@@ -312,7 +318,7 @@ Letzter CI-Lauf auf GitHub Actions: Nr. 48610733218 (Commit `1680576`, nach dem 
 
 | Ebene | Bestanden | Fehlgeschlagen | Wo ausgeführt |
 |---|---|---|---|
-| Backend: Unit + Komponente + Akzeptanz | 283 | 0 | lokal 13.12.2026 (Windows 11, Python 3.15), nach „Erledigt nur durch Admin“ und Aktivitäten (ACT-06..08); davor 280 nach Synonymen und Wissenslücken, 272 nach den eigenen Leistungen für die Direktbuchung (AT-29, CT-SET-07, UT-RTN-05/06); davor 264 nach dem automatischen Gesprächsstatus (AT-27, AT-28, CT-CSYNC-01..04); davor 258 nach den Markierungen (CT-MARK-01..04); davor 254 nach Zahnriemen und Motorabfrage (AT-24..26); davor 251 nach den Ratgeberfragen (AT-18..23, UT-KB-25); davor 244 nach den Ölmengen (AT-17, UT-KB-22..24); davor 239 lokal 10.12.2026 nach Antwortzeittest und Überarbeitung der Code-Standards; GitHub Actions 10.12.2026, Lauf 48610733218 mit damals 238 Tests (Ubuntu, Python 3.13) |
+| Backend: Unit + Komponente + Akzeptanz | 311 | 0 | lokal 13.12.2026 (Windows 11, Python 3.15), nach Hörfehlern und Bot-Markierungen (UT-KB-29..31, UT-URG, UT-AGENT, CT-TOOL-URG); davor 283 nach Aktivitäten, 280 nach Synonymen und Wissenslücken, 272 nach den eigenen Leistungen für die Direktbuchung (AT-29, CT-SET-07, UT-RTN-05/06); davor 264 nach dem automatischen Gesprächsstatus (AT-27, AT-28, CT-CSYNC-01..04); davor 258 nach den Markierungen (CT-MARK-01..04); davor 254 nach Zahnriemen und Motorabfrage (AT-24..26); davor 251 nach den Ratgeberfragen (AT-18..23, UT-KB-25); davor 244 nach den Ölmengen (AT-17, UT-KB-22..24); davor 239 lokal 10.12.2026 nach Antwortzeittest und Überarbeitung der Code-Standards; GitHub Actions 10.12.2026, Lauf 48610733218 mit damals 238 Tests (Ubuntu, Python 3.13) |
 | Frontend: Unit + Komponente | 82 | 0 | lokal 13.12.2026, nach Aktivitäten (FE-CT-ACT-01..04); davor 78 nach den Wissenslücken, 75 nach den eigenen Leistungen für die Direktbuchung (FE-CT-DB-01..03); davor 72 nach dem Bereich „Abgeschlossen“ der Markierungen (FE-CT-MARK-04, -05); davor 70 nach den Markierungen (FE-CT-MARK-01..03, FE-UT-LBL-04); davor 66 nach Behebung von DEF-024; davor 62 in GitHub Actions 10.12.2026, Lauf 48610733218 (Node 22) |
 | End-to-End (Browser) | 16 | 0 | lokal 12.12.2026 (Edge), nach neuem Design und Auswahl per Haken (E2E-16); davor 15 in GitHub Actions 10.12.2026, Lauf 48610733218 (Edge) |
 | Lint/Format/Typen | ruff, ESLint, Prettier, TypeScript ohne Befund | – | lokal und GitHub Actions 10.12.2026 |
@@ -344,6 +350,7 @@ Einspielen der Testdaten), `app/database/session.py` (81 %, Pfade nur für den O
 | 13.12.2026 (Eigene Leistungen Direktbuchung, US-39) | 272 | 75 | 16 | lokale Läufe oben |
 | 13.12.2026 (Wissenslücken und Synonyme, US-40) | 280 | 78 | 16 | lokale Läufe oben |
 | 13.12.2026 (Erledigt nur durch Admin, Aktivitäten, US-41) | 283 | 82 | 16 | lokale Läufe oben |
+| 13.12.2026 (Hörfehler, Fachbegriffe, Bot markiert, US-42/43) | 311 | 82 | 16 | lokale Läufe oben |
 
 ### Gefundene Fehler
 
@@ -364,4 +371,4 @@ _(Zuordnung nach dem Feld „Gefunden durch“ im Fehlerprotokoll.)_
 | ID | Inhalt | Status |
 |---|---|---|
 | MT-VOICE-02 / -03 | Echtes Sprachgespräch nach den Korrekturen DEF-010..012 | **Offen** – braucht Mikrofon und ElevenLabs-Guthaben (Team) |
-| Nutzertests | End-User-Tests mit realen Personen (PR-29) | Offene Tests mit Kommilitonen und weiteren Personen durchgeführt (FB-05, FB-06); strukturierte Runde nach [USER_TESTS.md](USER_TESTS.md) als nächster Schritt |
+| Nutzertests | End-User-Tests mit realen Personen (PR-29) | Offene Tests mit Kommilitonen, weiteren Personen und einer Fachabteilung mit 20 Mitarbeitenden durchgeführt (FB-05..07); strukturierte Runde nach [USER_TESTS.md](USER_TESTS.md) als nächster Schritt |

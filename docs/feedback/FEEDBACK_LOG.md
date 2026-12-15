@@ -12,7 +12,7 @@
 | ID | Wer | Rolle / Bezug | Kontaktart |
 |---|---|---|---|
 | FG-01 | Projektteam (Tom, Mohammad, Akram) | Nutzer der Online-Version in den Rollen Anrufer und Mitarbeiter | Test im Browser, Rückmeldung im Team |
-| FG-02 | Mitarbeitende aus dem beruflichen Umfeld eines Teammitglieds (Werkstudententätigkeit) | Personen aus der Praxis, die Kundenanfragen und Telefonate aus dem Arbeitsalltag kennen | Interviews mit Vorstellung der Idee und des Prototyps |
+| FG-02 | Abteilung ERP-Koordination in dem Unternehmen, in dem ein Teammitglied als Werkstudent arbeitet (20 Mitarbeitende, darunter die Teamleitung) | Personen aus der Praxis, die Kundenanfragen und Telefonate aus dem Arbeitsalltag kennen | Interviews mit Vorstellung der Idee und des Prototyps; später Link zur Online-Version an alle 20 Mitarbeitenden zum selbstständigen Testen |
 | FG-03 | Kommilitoninnen und Kommilitonen | Testpersonen in der Rolle von Anrufenden und Mitarbeitenden | Vorführung der Online-Version mit anschließendem Gespräch |
 | FG-04 | Weitere Personen aus dem Umfeld des Teams | Testpersonen ohne Vorwissen zum Projekt | Selbstständiger Test der Online-Version |
 
@@ -30,6 +30,8 @@ Rückmeldungen sind hier sinngemäß zusammengefasst.
 | FB-04 | Projektzeitraum | FG-02 | Interviews | Die Idee wurde durchweg positiv bewertet. Verpasste und störende Anrufe im Arbeitsalltag sind ein bekanntes Problem; ein Assistent, der Standardfragen abnimmt und Anliegen sauber aufnimmt, wäre eine Entlastung. | Bestätigt Problem und Nutzen (H-1, H-2); bestärkt den Fokus auf strukturierte Übergabe ins Dashboard | H-1, H-2; US-08, US-12, US-13 |
 | FB-05 | Projektzeitraum | FG-03 | Vorführung und Gespräch | Gesprächsablauf und Dashboard kamen gut an; die KI wurde akzeptiert, weil sie sich als KI zu erkennen gibt und klar sagt, dass die Werkstatt den Termin bestätigt. | Bestätigt Transparenz und „Anfrage statt Buchung“ als richtige Entscheidungen | H-3; NFR-01, ADR-06 |
 | FB-06 | Projektzeitraum | FG-04 | Test der Online-Version | Die Online-Version ließ sich ohne Erklärung bedienen; die Rückmeldungen waren positiv. | Bestätigt die Bedienbarkeit (NFR-06) | NFR-06; US-25 |
+| FB-07 | 08.12.2026 | FG-02 | Test der Online-Version: Link an alle 20 Mitarbeitenden der Abteilung, Webseite und Sprach-KI selbst ausprobiert | Weitgehend nur positive Rückmeldungen; auch die Teamleitung war weitgehend überzeugt. | Bestätigt Nutzen und Bedienbarkeit außerhalb des Teams (H-1, NFR-06); keine Änderung nötig | H-1; NFR-06 |
+| FB-08 | nach dem 08.12.2026 | FG-02 (Teamleitung) | Gespräch nach dem Test | Frage, ob man einen Text-Agenten (Chat) für ein FAQ der Firma bauen oder den Rufbot für andere Fachbereiche umbauen könne. | Übertragbarkeit als Ausblick aufgenommen, im Projekt nicht umgesetzt (außerhalb des Umfangs). Der Kfz-Bezug steckt vor allem in Systemprompt, Inhalten der Wissensbasis, Leistungskatalog, Dringlichkeitsmustern und Fachbegriffen; Wissenssuche, Werkzeuge und Dashboard sind branchenneutral aufgebaut. Ein Text-Chat bräuchte eine eigene Oberfläche als weiteren Kanal. | Ausblick (Feedback-Dokumentation) |
 
 ## Bereits dokumentierte Rückmeldungen aus dem Repository
 
