@@ -52,6 +52,7 @@ Herkunft „Idee“/„Team“ = Produktidee des Teams; `DEF-…` = aus einem ge
 | US-41 Erledigt nur durch Admin zurücknehmbar, Seite „Aktivitäten“ | Team 13.12. | Rückrufwünsche, Aktivitäten (Admin) | `callback_service.update_callback(may_reopen)`, `GET /api/activity` (`AdminUser`), `activity_service.overview` | `fe/app/dashboard/rueckrufe/page.tsx`, `fe/app/dashboard/aktivitaeten/page.tsx` | ACT-06..08, CT-CSYNC-01, FE-CT-ACT-01..04 |
 | US-42 Hörfehler und Fachbegriffe | Team 13.12. | Tool `search_knowledge`, Spracherkennung | `knowledge_service` (Ähnlichkeitsregel), `voice-agent/build_agent_config.py` (`ASR_KEYWORDS`), `sync_prompt.py` | – | UT-KB-29..31, UT-AGENT-02 |
 | US-43 Bot markiert dringende Anrufe | Team 13.12. | Tools `create_appointment_request`, `create_callback_request`, `save_conversation_summary` (`urgency`) | `services/urgency.py`, `voice/tools.py` (`_apply_marker`) | Markierungen, Aktivitäten (unverändert) | UT-URG-01..03, CT-TOOL-URG-01..03, UT-AGENT-01 |
+| US-44 Termindauer je Leistung | Team 15.12. | Tools `check_availability` (`service_type`), `create_appointment_request`, `reschedule_appointment_request` | `services/service_durations.py`, `calendar_service.free_slots`, `appointment_service._reserve_slot`, `GET /api/calendar/availability` | Terminanfragen: Zeitfenster vorschlagen | UT-DUR-01..03, CT-TOOL-DUR-01/02 |
 | NFR-01 Transparenz | SH-4 | Webseite, Prompt | Systemprompt „Transparenz“ | `components/site/CallWidget.tsx` | E2E-01, FE-CT-WEB-* |
 | NFR-02 Verlässlichkeit | Team | Tools, Zustandsautomat, Routineregeln | `be/voice/tools.py`, `appointment_service.py`, `routine_services.py` | – | AT-03, AT-06, AT-12, AT-13, UT-RTN-03/04, CT-APPT-02 |
 | NFR-03 Datenschutz | SH-4 | Löschfrist, Statusseite | `be/services/retention_service.py`, `be/api/routes/public.py` | `fe/lib/privacy.ts` | RET-01..03, CT-STATUS-01, CT-VOICE-06, EXP-03 |
@@ -62,14 +63,14 @@ Herkunft „Idee“/„Team“ = Produktidee des Teams; `DEF-…` = aus einem ge
 | NFR-08 Wartbarkeit | SH-5/6 | – | ruff-Konfiguration `backend/pyproject.toml` | ESLint, Prettier | CI-Workflow |
 | NFR-09 Austauschbarkeit | SH-6 | Provider | `get_voice_provider`, `get_email_provider` | – | CT-VOICE-01, CT-NOTIF-07 |
 
-**Abdeckung:** Alle 43 User Stories und alle 10 NFR sind durch mindestens einen automatisierten Test
+**Abdeckung:** Alle 44 User Stories und alle 10 NFR sind durch mindestens einen automatisierten Test
 abgesichert. NFR-10 (Antwortzeit) misst PERF-01.
 
 ## 2. Vorgaben des Professors → Nachweis
 
 | PR | Kurz | Nachweis im Repository | Stand |
 |---|---|---|---|
-| PR-01..04 | Anforderungen, Detail, Rationale, mehrere Formen | [PRODUCT_REQUIREMENTS.md](PRODUCT_REQUIREMENTS.md): 43 User Stories, 10 NFR, Use-Case-Diagramm, Use-Case-Beschreibungen, Gesprächsszenarien, Zustandsdiagramm | erfüllt |
+| PR-01..04 | Anforderungen, Detail, Rationale, mehrere Formen | [PRODUCT_REQUIREMENTS.md](PRODUCT_REQUIREMENTS.md): 44 User Stories, 10 NFR, Use-Case-Diagramm, Use-Case-Beschreibungen, Gesprächsszenarien, Zustandsdiagramm | erfüllt |
 | PR-05 | Kundenfeedback | `docs/feedback/FEEDBACK_LOG.md` (Vorlage) | **Team** |
 | PR-06, PR-11 | Traceability | dieses Dokument | erfüllt (Herkunft je Anforderung angegeben) |
 | PR-07..10 | Architektur, Entwurf, Begründung, Prinzipien | [ARCHITECTURE.md](../architecture/ARCHITECTURE.md), [DECISIONS.md](../architecture/DECISIONS.md) | erfüllt |

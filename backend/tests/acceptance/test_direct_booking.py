@@ -41,7 +41,7 @@ def test_at12_other_services_stay_requests(client, voice_session, staff_headers)
     """AT-12: Inspektion (nicht freigegeben) und Reifenwechsel mit Problem -> weiterhin nur Anfrage."""
     _, h = voice_session
     insp = _book(client, h, "Inspektion", future_slot(9, 30))
-    tyre = _book(client, h, "Reifenwechsel", future_slot(11, 30), notes="Reifen verliert Luft")
+    tyre = _book(client, h, "Reifenwechsel", future_slot(13, 30), notes="Reifen verliert Luft")  # Inspektion: 3 h
     for res in (insp, tyre):
         assert res["confirmed"] is False and res["status"] == "vorgeschlagen"
         assert "NICHT verbindlich" in res["message"]

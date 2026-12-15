@@ -130,3 +130,36 @@ def test_ct_tool_urg_03_staff_marker_is_kept(client, voice_session, staff_header
     client.patch(f"/api/conversations/{conv_id}", json={"marker": "rueckfrage_kunde"}, headers=staff_headers)
     call(client, h, "save_conversation_summary", category="sonstiges", concern="Unfallschaden", summary="Auffahrunfall")
     assert client.get(f"/api/conversations/{conv_id}", headers=staff_headers).json()["marker"] == "rueckfrage_kunde"
+
+
+def test_ct_tool_dur_01_slots_as_long_as_the_service(client, voice_session, staff_headers) -> None:
+    """CT-TOOL-DUR-01: Freie Zeitfenster und reservierter Termin sind so lang wie die Leistung (US-44)."""
+    from datetime import datetime
+
+    _, h = voice_session
+    day = future_slot().date().isoformat()
+    res = call(client, h, "check_availability", date_from=day, days=1, max_results=3, service_type="Inspektion")
+    assert res["duration_minutes"] == 180
+    assert [slot["label"][-15:] for slot in res["slots"]] == ["07:30–10:30 Uhr", "08:30–11:30 Uhr", "09:30–12:30 Uhr"]
+
+    body = {"customer_name": "Olga Öl", "customer_phone": "0461 556677", "service_type": "Ölwechsel"}
+    res = call(client, h, "create_appointment_request", **body, requested_start=future_slot(8, 0).isoformat())
+    appt = client.get(f"/api/appointments/{res['appointment_id']}", headers=staff_headers).json()
+    span = datetime.fromisoformat(appt["requested_end"]) - datetime.fromisoformat(appt["requested_start"])
+    assert span.total_seconds() == 30 * 60
+
+
+def test_ct_tool_dur_02_dashboard_availability_by_service(client, staff_headers) -> None:
+    """CT-TOOL-DUR-02: Kalender-API liefert mit service_type passende Fenster, ohne bleibt es bei der Standarddauer."""
+    from datetime import datetime
+
+    day = future_slot().date().isoformat()
+
+    def first_span(**params) -> float:
+        slots = client.get(
+            "/api/calendar/availability", params={"date_from": day, "days": 1, **params}, headers=staff_headers
+        ).json()
+        return (datetime.fromisoformat(slots[0]["end"]) - datetime.fromisoformat(slots[0]["start"])).total_seconds()
+
+    assert first_span() == 60 * 60
+    assert first_span(service_type="Reifenwechsel") == 45 * 60

@@ -236,7 +236,10 @@ function CompanyForm({
               );
             })}
             <div className="grid gap-3 pt-3 sm:grid-cols-2">
-              <Field label="Termindauer (Minuten)" hint="Länge eines buchbaren Zeitfensters">
+              <Field
+                label="Standard-Termindauer (Minuten)"
+                hint="Für Leistungen ohne feste Dauer. Feste Dauer z. B. Ölwechsel 30, Reifenwechsel 45, Inspektion 180 Minuten"
+              >
                 <input
                   type="number"
                   min={15}

@@ -437,6 +437,7 @@ function AppointmentDetail({ id, onClose, onChanged }: { id: number; onClose: ()
               <SlotPicker
                 key={a.requested_start ?? "ohne-zeitfenster"}
                 current={a.requested_start}
+                serviceType={a.service_type}
                 canNotify={Boolean(a.customer_email)}
                 onPick={(start, notify) =>
                   run(
@@ -464,17 +465,22 @@ function AppointmentDetail({ id, onClose, onChanged }: { id: number; onClose: ()
 /** Freie Zeitfenster aus dem Kalender anzeigen und eines auswählen. */
 function SlotPicker({
   current,
+  serviceType,
   canNotify,
   onPick,
 }: {
   current: string | null;
+  /** Leistung der Anfrage: Die freien Zeitfenster sind so lang, wie sie dauert (US-44). */
+  serviceType: string;
   canNotify: boolean;
   onPick: (start: string, notify: boolean) => void;
 }) {
   const [from, setFrom] = useState(isoDate(new Date()));
   // Bei einer Änderung eines bestehenden Vorschlags standardmäßig informieren
   const [notify, setNotify] = useState(canNotify && current !== null);
-  const slots = useApi<TimeSlot[]>(`/api/calendar/availability${query({ date_from: from, days: 7, limit: 30 })}`);
+  const slots = useApi<TimeSlot[]>(
+    `/api/calendar/availability${query({ date_from: from, days: 7, limit: 30, service_type: serviceType })}`,
+  );
   const [manual, setManual] = useState(toLocalInput(current));
 
   return (
@@ -500,7 +506,7 @@ function SlotPicker({
         </div>
       )}
       <div className="mt-4 flex flex-wrap items-end gap-3 border-t border-ink-100 pt-3">
-        <Field label="Oder Zeitpunkt manuell (Dauer laut Einstellungen)">
+        <Field label="Oder Zeitpunkt manuell (Dauer laut Leistung)">
           <input
             type="datetime-local"
             className={inputClass}

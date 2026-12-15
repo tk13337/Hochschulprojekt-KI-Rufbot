@@ -94,10 +94,13 @@ def free_slots(
 
     Ein Fenster ist frei, wenn es (1) vollständig in den Öffnungszeiten liegt,
     (2) in der Zukunft beginnt und (3) sich mit keinem Kalendereintrag überschneidet.
+    Mögliche Anfangszeiten liegen im Stundenraster, bei Dauern wie 30 oder 45 Minuten im
+    Halbstundenraster (US-44).
     """
     if days < 1:
         return []
     duration = timedelta(minutes=duration_minutes or company.appointment_slot_minutes)
+    step = timedelta(minutes=60 if duration % timedelta(hours=1) == timedelta(0) else 30)
     now = now or now_local()
     provider = provider or LocalCalendarProvider()
 
@@ -116,7 +119,7 @@ def free_slots(
                     result.append((slot_start, slot_end))
                     if limit is not None and len(result) >= limit:
                         return result
-                slot_start = slot_end
+                slot_start += step
     return result
 
 

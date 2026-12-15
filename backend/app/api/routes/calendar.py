@@ -7,7 +7,7 @@ from fastapi import APIRouter, Query, status
 from app.api.deps import CurrentUser, DbSession
 from app.core.time import now_local
 from app.schemas.calendar import BlockerCreate, CalendarEventRead, TimeSlot
-from app.services import calendar_service
+from app.services import calendar_service, service_durations
 from app.services.company_service import get_company
 
 router = APIRouter(prefix="/calendar", tags=["Kalender"])
@@ -28,10 +28,17 @@ def availability(
     date_from: date | None = None,
     days: int = Query(7, ge=1, le=31),
     limit: int = Query(50, ge=1, le=500),
+    service_type: str | None = Query(None, max_length=200),
 ):
-    """Freie Zeitfenster innerhalb der Öffnungszeiten, ohne Überschneidung mit bestehenden Einträgen."""
+    """Freie Zeitfenster innerhalb der Öffnungszeiten, ohne Überschneidung mit bestehenden Einträgen.
+
+    Mit ``service_type`` sind die Fenster so lang, wie die Leistung dauert (US-44).
+    """
     company = get_company(db)
-    slots = calendar_service.free_slots(db, company, date_from or now_local().date(), days=days, limit=limit)
+    minutes = service_durations.minutes_for(service_type, company.appointment_slot_minutes)
+    slots = calendar_service.free_slots(
+        db, company, date_from or now_local().date(), days=days, duration_minutes=minutes, limit=limit
+    )
     return [TimeSlot(start=s, end=e, label=calendar_service.format_slot(s, e)) for s, e in slots]
 
 

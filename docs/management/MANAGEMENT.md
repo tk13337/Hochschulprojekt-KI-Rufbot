@@ -62,7 +62,7 @@ Auswertung (E3). Als Backlog diente die User-Story-Tabelle der Anforderungsspezi
 |---|---|---|
 | Versionsverwaltung mit Git/GitHub | Nachvollziehbarkeit „wer, wann, was“ (PR-20) | Historie, [PROJECT_STATISTICS.md](PROJECT_STATISTICS.md) |
 | Continuous Integration | Fehler früh finden; „es läuft bei mir“ vermeiden (Fowler 2006) | `.github/workflows/ci.yml`; DEF-023 durch CI gefunden |
-| Automatisierte Tests auf mehreren Ebenen | Regressionen verhindern (Testpyramide, Cohn 2009) | [TESTING.md](../testing/TESTING.md): 409 automatisierte Tests |
+| Automatisierte Tests auf mehreren Ebenen | Regressionen verhindern (Testpyramide, Cohn 2009) | [TESTING.md](../testing/TESTING.md): 426 automatisierte Tests |
 | Regressionstest je Fehler | Fehler kommen nicht wieder | DEFECT_LOG: Spalte „Nachtest“ |
 | Fehlerprotokoll | Fehler mit Ursache und Lösung dokumentieren (PR-18/19) | [DEFECT_LOG.md](../testing/DEFECT_LOG.md), 24 Einträge |
 | Coding-Standards, automatisch geprüft | Einheitlicher, lesbarer Code (PR-14) | [CODING_GUIDELINES.md](../CODING_GUIDELINES.md), ruff/ESLint/Prettier in CI |
@@ -169,8 +169,8 @@ Mitglied committet mit dem eigenen Konto (siehe Reflexion).
 |---|---|
 | Commits | 35 |
 | Zeilen Code und Doku (ohne generierte Dateien) | ca. 31 000 hinzugefügt |
-| Automatisierte Tests | 409 (311 Backend, 82 Frontend, 16 Browser) |
-| Testabdeckung Backend | 95 % |
+| Automatisierte Tests | 426 (328 Backend, 82 Frontend, 16 Browser) |
+| Testabdeckung Backend | 96 % |
 | Dokumentierte Fehler | 23, alle behoben |
 | Architekturentscheidungen | 16 ADR |
 | User Stories / NFR | 33 / 10 |

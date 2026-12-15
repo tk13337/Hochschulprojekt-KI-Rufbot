@@ -25,7 +25,7 @@ from app.core.time import day_bounds, now_local
 from app.models import AppointmentRequest, CalendarEvent
 from app.models.enums import AppointmentStatus, CalendarEventStatus, CalendarEventType, Marker
 from app.schemas.appointment import AppointmentCreate, AppointmentUpdate
-from app.services import calendar_service, routine_services
+from app.services import calendar_service, routine_services, service_durations
 from app.services.company_service import get_company
 
 S = AppointmentStatus
@@ -279,7 +279,9 @@ def _event_title(appt: AppointmentRequest) -> str:
 
 def _reserve_slot(db: Session, appt: AppointmentRequest, start: datetime, end: datetime | None) -> None:
     company = get_company(db)
-    end = end or start + timedelta(minutes=company.appointment_slot_minutes)
+    end = end or start + timedelta(
+        minutes=service_durations.minutes_for(appt.service_type, company.appointment_slot_minutes)
+    )
     if start <= now_local():
         raise DomainError("Das Zeitfenster liegt in der Vergangenheit.")
 

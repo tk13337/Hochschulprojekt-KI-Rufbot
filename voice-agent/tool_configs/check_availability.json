@@ -1,11 +1,15 @@
 {
   "type": "client",
   "name": "check_availability",
-  "description": "Liefert freie Werkstatt-Termine. Aufrufen, bevor dem Anrufer konkrete Zeiten genannt werden.",
+  "description": "Liefert freie Werkstatt-Termine. Aufrufen, bevor dem Anrufer konkrete Zeiten genannt werden. Die Länge der Zeitfenster richtet sich nach der Leistung (duration_minutes im Ergebnis).",
   "expects_response": true,
   "parameters": {
     "type": "object",
     "properties": {
+      "service_type": {
+        "type": "string",
+        "description": "Gewünschte Leistung(en) wie bei create_appointment_request, z. B. 'Inspektion' oder 'Ölwechsel und Reifenwechsel'. Immer angeben, sobald bekannt."
+      },
       "date_from": {
         "type": "string",
         "description": "Erster Tag im Format YYYY-MM-DD. Leer = heute."

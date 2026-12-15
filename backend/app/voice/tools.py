@@ -33,6 +33,7 @@ from app.services import (
     conversation_service,
     knowledge_service,
     notification_service,
+    service_durations,
 )
 from app.services import urgency as urgency_rules
 from app.services.company_service import get_company
@@ -66,10 +67,20 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
     },
     {
         "name": "check_availability",
-        "description": "Liefert freie Werkstatt-Termine. Aufrufen, bevor dem Anrufer konkrete Zeiten genannt werden.",
+        "description": (
+            "Liefert freie Werkstatt-Termine. Aufrufen, bevor dem Anrufer konkrete Zeiten genannt werden. "
+            "Die Länge der Zeitfenster richtet sich nach der Leistung (duration_minutes im Ergebnis)."
+        ),
         "parameters": {
             "type": "object",
             "properties": {
+                "service_type": {
+                    "type": "string",
+                    "description": (
+                        "Gewünschte Leistung(en) wie bei create_appointment_request, z. B. 'Inspektion' oder "
+                        "'Ölwechsel und Reifenwechsel'. Immer angeben, sobald bekannt."
+                    ),
+                },
                 "date_from": {"type": "string", "description": "Erster Tag im Format YYYY-MM-DD. Leer = heute."},
                 # Wertebereiche stehen in der Beschreibung und werden im Backend erzwungen
                 # (ElevenLabs übernimmt "minimum"/"maximum" nicht).
@@ -241,19 +252,31 @@ def search_knowledge(db: Session, conversation_id: int, query: str) -> ToolResul
 
 
 def check_availability(
-    db: Session, conversation_id: int, date_from: str | None = None, days: int = 7, max_results: int = 5
+    db: Session,
+    conversation_id: int,
+    date_from: str | None = None,
+    days: int = 7,
+    max_results: int = 5,
+    service_type: str | None = None,
 ) -> ToolResult:
-    """Tool: nennt freie Zeitfenster ab einem Datum."""
+    """Tool: nennt freie Zeitfenster ab einem Datum, so lang wie die genannte Leistung dauert (US-44)."""
     try:
         start_day = date.fromisoformat(date_from) if date_from else now_local().date()
     except ValueError:
         return _fail("invalid_date", "Das Datum konnte nicht gelesen werden. Bitte im Format JJJJ-MM-TT.")
     days = max(1, min(int(days or 7), MAX_AVAILABILITY_DAYS))
     max_results = max(1, min(int(max_results or 5), 10))
-    slots = calendar_service.free_slots(db, get_company(db), start_day, days=days, limit=max_results)
+    company = get_company(db)
+    minutes = service_durations.minutes_for(service_type, company.appointment_slot_minutes)
+    slots = calendar_service.free_slots(db, company, start_day, days=days, duration_minutes=minutes, limit=max_results)
     if not slots:
-        return {"success": True, "slots": [], "message": "Im gewählten Zeitraum ist kein Termin frei."}
-    return {"success": True, "slots": _slot_dicts(slots)}
+        return {
+            "success": True,
+            "slots": [],
+            "duration_minutes": minutes,
+            "message": "Im gewählten Zeitraum ist kein Termin frei.",
+        }
+    return {"success": True, "slots": _slot_dicts(slots), "duration_minutes": minutes}
 
 
 def create_appointment_request(
@@ -295,7 +318,7 @@ def create_appointment_request(
         except ValueError:
             return _fail("invalid_date", "Der Terminbeginn konnte nicht gelesen werden.")
         company = get_company(db)
-        end = start + timedelta(minutes=company.appointment_slot_minutes)
+        end = start + timedelta(minutes=service_durations.minutes_for(service_type, company.appointment_slot_minutes))
         if not calendar_service.is_within_opening_hours(company, start, end):
             return _fail("outside_opening_hours", "Dieser Zeitpunkt liegt außerhalb der Öffnungszeiten.")
 
@@ -315,7 +338,7 @@ def create_appointment_request(
         _apply_marker(db, conversation_id, "appointment", appt, urgency_rules.decide(urgency, [service_type, notes]))
     except DomainError as exc:
         db.rollback()
-        alternatives = _alternatives_near(db, start)
+        alternatives = _alternatives_near(db, start, service_type)
         return _fail("slot_unavailable", exc.message, alternatives=alternatives)
 
     confirmed = appointment_service.auto_confirm_routine(db, appt)
@@ -385,7 +408,7 @@ def reschedule_appointment_request(
     except ValueError:
         return _fail("invalid_date", "Der neue Terminbeginn konnte nicht gelesen werden.")
     company = get_company(db)
-    end = start + timedelta(minutes=company.appointment_slot_minutes)
+    end = start + timedelta(minutes=service_durations.minutes_for(appt.service_type, company.appointment_slot_minutes))
     if not calendar_service.is_within_opening_hours(company, start, end):
         return _fail("outside_opening_hours", "Dieser Zeitpunkt liegt außerhalb der Öffnungszeiten.")
     was_booked = appt.status == AppointmentStatus.BESTAETIGT
@@ -396,7 +419,7 @@ def reschedule_appointment_request(
             appt = appointment_service.propose_slot(db, appt.id, start, end)
     except DomainError as exc:
         db.rollback()
-        return _fail("slot_unavailable", exc.message, alternatives=_alternatives_near(db, start))
+        return _fail("slot_unavailable", exc.message, alternatives=_alternatives_near(db, start, appt.service_type))
     slot = calendar_service.format_slot(appt.requested_start, appt.requested_end)
     confirmed = appt.status == AppointmentStatus.BESTAETIGT
     if was_booked:
@@ -529,9 +552,11 @@ def _mark_category(db: Session, conversation_id: int, category: ConversationCate
     db.commit()
 
 
-def _alternatives_near(db: Session, around: datetime | None) -> list[dict[str, str]]:
+def _alternatives_near(db: Session, around: datetime | None, service_type: str | None) -> list[dict[str, str]]:
     start_day = around.date() if around else now_local().date()
-    slots = calendar_service.free_slots(db, get_company(db), start_day, days=7, limit=3)
+    company = get_company(db)
+    minutes = service_durations.minutes_for(service_type, company.appointment_slot_minutes)
+    slots = calendar_service.free_slots(db, company, start_day, days=7, duration_minutes=minutes, limit=3)
     return _slot_dicts(slots)
 
 

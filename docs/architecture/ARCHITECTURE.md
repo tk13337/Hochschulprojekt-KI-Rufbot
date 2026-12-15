@@ -141,6 +141,7 @@ Externe Dienste sind nur über Adapter mit Schnittstelle (`Protocol`) erreichbar
 | `calendar_service` | Freie Zeitfenster aus Öffnungszeiten, Terminen und Sperrzeiten, Konfliktprüfung | `free_slots`, `ensure_slot_free` |
 | `knowledge_service` | Suche für den Bot (Normalisierung, Gewichtung von Titel und Schlüsselwörtern; von Modell- und Marken-Einträgen wie „Ölmenge …“ oder „Zahnriemen …“ nur der beste, bei Gleichstand keiner; Synonyme aus `knowledge_synonyms` und Hörfehler mit einem abweichenden Buchstaben zählen halb, US-40/42) | `search` |
 | `urgency` | Erkennt dringende Anrufe aus Angabe der KI und festen Wortmustern; der Bot markiert damit Anfrage und Gespräch (US-43, ADR-19) | `detect`, `decide` |
+| `service_durations` | Dauer eines Termins je Leistung (feste Werte passend zur Wissensbasis, mehrere Leistungen addiert, sonst Standarddauer; US-44) | `minutes_for` |
 | `voice/tools.py` | 6 Tools für den Agenten: Definition (JSON-Schema) und Ausführung, Prüfung, dass sie zum Gespräch gehören | `execute_tool(db, conversation_id, name, args)` |
 | `notification_service` | Mailtext erzeugen, über Provider senden, jeden Versuch protokollieren | `notify(...)`, `send_reminders(...)` |
 | `retention_service` | Löschfrist (90 Tage) für abgeschlossene Vorgänge | `purge_expired` |
