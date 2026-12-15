@@ -97,3 +97,36 @@ def test_reschedule_only_within_own_conversation(client, db) -> None:
         new_start=future_slot(14, 30).isoformat(),
     )
     assert res["error"] == "not_found"
+
+
+def test_ct_tool_urg_01_bot_marks_urgent_callback_and_conversation(client, voice_session, staff_headers) -> None:
+    """CT-TOOL-URG-01: „springt nicht an“ ohne KI-Angabe -> Rückruf und Gespräch „Dringend“, Verlauf „KI-Assistent“."""
+    conv_id, h = voice_session
+    res = call(
+        client, h, "create_callback_request", name="Paul Panne", phone="0461 123456", reason="Auto springt nicht an"
+    )
+    cb = client.get(f"/api/callbacks/{res['callback_id']}", headers=staff_headers).json()
+    assert cb["marker"] == "dringend"
+    assert client.get(f"/api/conversations/{conv_id}", headers=staff_headers).json()["marker"] == "dringend"
+    log = client.get(f"/api/activity/callback/{cb['id']}", headers=staff_headers).json()
+    assert ("Markierung gesetzt: Dringend", "KI-Assistent") in [(e["message"], e["actor"]) for e in log]
+
+
+def test_ct_tool_urg_02_ai_statement_and_ordinary_requests(client, voice_session, staff_headers) -> None:
+    """CT-TOOL-URG-02: Angabe der KI markiert die Terminanfrage; ein normaler Termin bleibt ohne Markierung."""
+    _, h = voice_session
+    body = {"customer_name": "Uwe Unfall", "customer_phone": "0461 223344", "service_type": "Karosserie"}
+    res = call(client, h, "create_appointment_request", **body, urgency="unfall_versicherung")
+    assert client.get(f"/api/appointments/{res['appointment_id']}", headers=staff_headers).json()["marker"] == (
+        "unfall_versicherung"
+    )
+    res = call(client, h, "create_appointment_request", **{**body, "service_type": "Inspektion"})
+    assert client.get(f"/api/appointments/{res['appointment_id']}", headers=staff_headers).json()["marker"] is None
+
+
+def test_ct_tool_urg_03_staff_marker_is_kept(client, voice_session, staff_headers) -> None:
+    """CT-TOOL-URG-03: Eine Markierung, die ein Mitarbeiter am Gespräch gesetzt hat, überschreibt der Bot nicht."""
+    conv_id, h = voice_session
+    client.patch(f"/api/conversations/{conv_id}", json={"marker": "rueckfrage_kunde"}, headers=staff_headers)
+    call(client, h, "save_conversation_summary", category="sonstiges", concern="Unfallschaden", summary="Auffahrunfall")
+    assert client.get(f"/api/conversations/{conv_id}", headers=staff_headers).json()["marker"] == "rueckfrage_kunde"

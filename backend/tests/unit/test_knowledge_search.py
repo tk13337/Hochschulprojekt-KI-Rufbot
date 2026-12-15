@@ -173,3 +173,36 @@ def test_synonym_groups_are_normalized_and_disjoint() -> None:
     words = [w for group in SYNONYM_GROUPS for w in group]
     assert len(words) == len(set(words))
     assert all(tokenize(w) == [w] for w in words)
+
+
+@pytest.mark.parametrize(
+    ("question", "expected_title"),
+    [
+        ("Was kostet eine Inspecktion?", "Preis Inspektion"),  # ein Buchstabe zu viel
+        ("Habt ihr einen Ersatzwagn?", "Ersatzwagen"),  # ein Buchstabe fehlt
+        ("Wann muss der Zahnrimen gewechselt werden?", "Steuerkette oder Zahnriemen: Was ist der Unterschied?"),
+    ],
+)
+def test_misheard_word_still_finds_entry(db, question: str, expected_title: str) -> None:
+    """UT-KB-29: Hörfehler der Spracherkennung (ein Buchstabe Unterschied) finden den richtigen Eintrag (US-42)."""
+    assert search(db, question)[0][0].title == expected_title
+
+
+def test_one_edit_apart_rule() -> None:
+    """UT-KB-30: Genau ein Buchstabe ersetzt, fehlend oder zu viel; zwei Unterschiede oder gleich zählen nicht."""
+    from app.services.knowledge_service import _similar, one_edit_apart
+
+    assert one_edit_apart("zahnrimen", "zahnriemen") and one_edit_apart("zahnriemen", "zahnrimen")
+    assert one_edit_apart("inspektion", "inspection")
+    assert not one_edit_apart("oelwexel", "oelwechsel")  # zwei Unterschiede
+    assert not one_edit_apart("bremse", "bremse")
+    assert not _similar("reifen", "reifer")  # kurze Wörter: zu viele Verwechslungen
+    assert not _similar("zahnriemen", "bahnriemen")  # anderer Anfangsbuchstabe
+
+
+def test_misheard_word_counts_less_than_exact_word(db) -> None:
+    """UT-KB-31: Ein Hörfehler zählt weniger als das richtige Wort, die Reihenfolge exakter Treffer bleibt."""
+    exact = search(db, "Was kostet eine Inspektion?")
+    misheard = search(db, "Was kostet eine Inspecktion?")
+    assert exact[0][0].title == misheard[0][0].title == "Preis Inspektion"
+    assert misheard[0][1] < exact[0][1]

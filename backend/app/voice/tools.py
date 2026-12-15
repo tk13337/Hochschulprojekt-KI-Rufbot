@@ -21,8 +21,8 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import DomainError
 from app.core.time import now_local
-from app.models import AppointmentRequest, ConversationToolCall
-from app.models.enums import AppointmentStatus, ConversationCategory, ConversationStatus, NotificationEvent
+from app.models import AppointmentRequest, CallbackRequest, ConversationToolCall
+from app.models.enums import AppointmentStatus, ConversationCategory, ConversationStatus, Marker, NotificationEvent
 from app.schemas.appointment import AppointmentCreate
 from app.schemas.callback import CallbackCreate
 from app.services import (
@@ -34,6 +34,7 @@ from app.services import (
     knowledge_service,
     notification_service,
 )
+from app.services import urgency as urgency_rules
 from app.services.company_service import get_company
 from app.services.phone import InvalidPhoneNumberError, normalize_phone
 
@@ -116,6 +117,14 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
                     "type": "string",
                     "description": "Weitere Angaben, z. B. Fahrzeugmodell, Reifengröße oder ein geschildertes Problem.",
                 },
+                "urgency": {
+                    "type": "string",
+                    "enum": ["dringend", "unfall_versicherung"],
+                    "description": (
+                        "Nur angeben, wenn es eilt: 'unfall_versicherung' bei Unfall oder Versicherungsschaden, "
+                        "'dringend' bei Panne, Auto springt nicht an, Bremsen oder rote Warnleuchte."
+                    ),
+                },
             },
             "required": ["customer_name", "customer_phone", "service_type"],
         },
@@ -148,6 +157,14 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
                 "phone": {"type": "string", "description": "Telefonnummer mit Vorwahl."},
                 "reason": {"type": "string", "description": "Worum geht es?"},
                 "preferred_time": {"type": "string", "description": "Wann der Rückruf passt, falls genannt."},
+                "urgency": {
+                    "type": "string",
+                    "enum": ["dringend", "unfall_versicherung"],
+                    "description": (
+                        "Nur angeben, wenn es eilt: 'unfall_versicherung' bei Unfall oder Versicherungsschaden, "
+                        "'dringend' bei Panne, Auto springt nicht an, Bremsen oder rote Warnleuchte."
+                    ),
+                },
             },
             "required": ["name", "phone", "reason"],
         },
@@ -171,6 +188,14 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
                 "resolved": {
                     "type": "boolean",
                     "description": "true, wenn das Anliegen vollständig erledigt ist (z. B. Frage beantwortet).",
+                },
+                "urgency": {
+                    "type": "string",
+                    "enum": ["dringend", "unfall_versicherung"],
+                    "description": (
+                        "Nur angeben, wenn es eilt: 'unfall_versicherung' bei Unfall oder Versicherungsschaden, "
+                        "'dringend' bei Panne, Auto springt nicht an, Bremsen oder rote Warnleuchte."
+                    ),
                 },
             },
             "required": ["category", "concern", "summary"],
@@ -241,6 +266,7 @@ def create_appointment_request(
     requested_start: str | None = None,
     notes: str | None = None,
     customer_email: str | None = None,
+    urgency: str | None = None,
 ) -> ToolResult:
     """Tool: nimmt eine Terminanfrage auf und reserviert das Zeitfenster; bei Belegung Alternativen."""
     try:
@@ -286,6 +312,7 @@ def create_appointment_request(
     try:
         appt = appointment_service.create_appointment(db, data)
         activity_service.log(db, "appointment", appt.id, "Terminanfrage im Gespräch aufgenommen", activity_service.BOT)
+        _apply_marker(db, conversation_id, "appointment", appt, urgency_rules.decide(urgency, [service_type, notes]))
     except DomainError as exc:
         db.rollback()
         alternatives = _alternatives_near(db, start)
@@ -390,7 +417,13 @@ def reschedule_appointment_request(
 
 
 def create_callback_request(
-    db: Session, conversation_id: int, name: str, phone: str, reason: str, preferred_time: str | None = None
+    db: Session,
+    conversation_id: int,
+    name: str,
+    phone: str,
+    reason: str,
+    preferred_time: str | None = None,
+    urgency: str | None = None,
 ) -> ToolResult:
     """Tool: nimmt einen Rückrufwunsch auf (Name, Telefonnummer und Grund sind Pflicht)."""
     try:
@@ -409,6 +442,7 @@ def create_callback_request(
         ),
     )
     activity_service.log(db, "callback", cb.id, "Rückrufwunsch im Gespräch aufgenommen", activity_service.BOT)
+    _apply_marker(db, conversation_id, "callback", cb, urgency_rules.decide(urgency, [reason]))
     _mark_category(db, conversation_id, ConversationCategory.RUECKRUFWUNSCH, name, normalized)
     return {"success": True, "callback_id": cb.id, "message": "Der Rückrufwunsch ist gespeichert."}
 
@@ -423,6 +457,7 @@ def save_conversation_summary(
     caller_name: str | None = None,
     caller_phone: str | None = None,
     resolved: bool = False,
+    urgency: str | None = None,
 ) -> ToolResult:
     """Tool: speichert Zusammenfassung, Kategorie und nächste Schritte am Ende des Gesprächs."""
     conv = conversation_service.get_conversation(db, conversation_id)
@@ -438,6 +473,9 @@ def save_conversation_summary(
     if caller_phone:
         with suppress(InvalidPhoneNumberError):  # unvollständige Nummer wird nicht übernommen
             conv.caller_phone = normalize_phone(caller_phone)
+    marker = urgency_rules.decide(urgency, [concern, summary])
+    if marker is not None and conv.marker is None:  # eine Markierung von Mitarbeitenden bleibt
+        conv.marker = marker
     # Fachregel: Solange aus dem Gespräch Terminanfragen oder Rückrufwünsche entstanden sind, muss ein
     # Mitarbeiter tätig werden -> "erledigt" darf der Bot dann nicht setzen (siehe DEF-011). Direkt
     # verbindlich gebuchte Routinetermine brauchen keinen Mitarbeiter mehr.
@@ -462,6 +500,24 @@ def _send_confirmation(db: Session, appt: AppointmentRequest) -> None:
             f"Bestätigung per E-Mail an {mail.recipient} ({mail.status})",
             activity_service.BOT,
         )
+
+
+def _apply_marker(
+    db: Session,
+    conversation_id: int,
+    kind: activity_service.EntityType,
+    request: AppointmentRequest | CallbackRequest,
+    marker: Marker | None,
+) -> None:
+    """Markiert eine neu angelegte Anfrage und ihr Gespräch (US-43); vorhandene Markierungen bleiben."""
+    if marker is None:
+        return
+    request.marker = marker
+    conv = conversation_service.get_conversation(db, conversation_id)
+    if conv.marker is None:
+        conv.marker = marker
+    db.commit()
+    activity_service.log(db, kind, request.id, activity_service.marker_message(marker), activity_service.BOT)
 
 
 def _mark_category(db: Session, conversation_id: int, category: ConversationCategory, name: str, phone: str) -> None:

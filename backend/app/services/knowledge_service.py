@@ -12,6 +12,9 @@ Teilwort-Treffer (z. B. "reifen" in "reifenwechsel") zählen zu 70 %.
 Synonyme aus ``knowledge_synonyms`` („TÜV“ = „Hauptuntersuchung“) zählen zu 50 %, also weniger als ein
 Teilwort-Treffer: Sie helfen, wenn ein Eintrag das genannte Wort gar nicht enthält, verschieben aber nicht
 die Reihenfolge zwischen Einträgen, die es enthalten. Je Suchwort und Feld zählt nur der beste Treffer.
+Hörfehler der Spracherkennung („Zahnrimen“, „Kuplung“) fängt eine Ähnlichkeitsregel ab (US-42): Wörter ab
+7 Buchstaben, die mit demselben Buchstaben beginnen und sich um genau einen Buchstaben unterscheiden
+(einer fehlt, einer zu viel oder einer anders), zählen wie ein Synonym zu 50 %.
 Modell- und markenbezogene Einträge („Ölmenge …“, „Reifengrößen …“, „Wartungsintervall …“, „Zahnriemen …“) gibt es
 viele. Von ihnen kommt nur der beste in das Ergebnis, damit bei „3er BMW Ölwechsel“ weder der 1er noch
 die Reifengrößen des 3er den Preis des Ölwechsels verdrängen. Teilen sich mehrere Einträge einer Gruppe den
@@ -53,6 +56,8 @@ TITLE_WEIGHT, KEYWORD_WEIGHT, CONTENT_WEIGHT = 3.0, 2.0, 1.0
 PARTIAL_FACTOR = 0.7
 SYNONYM_FACTOR = 0.5
 MIN_PARTIAL_LEN = 4
+FUZZY_FACTOR = 0.5
+MIN_FUZZY_LEN = 7
 MODEL_GROUPS = ("Ölmenge ", "Reifengrößen ", "Wartungsintervall ", "Zahnriemen ")
 
 
@@ -71,14 +76,41 @@ def tokenize(text: str) -> list[str]:
     return [t for t in re.findall(r"[a-z0-9]+", text) if len(t) > 1 and t not in STOPWORDS]
 
 
+def one_edit_apart(a: str, b: str) -> bool:
+    """True, wenn sich ``a`` und ``b`` um genau einen Buchstaben unterscheiden (ersetzt, fehlt oder zu viel)."""
+    if a == b or abs(len(a) - len(b)) > 1:
+        return False
+    if len(a) > len(b):
+        a, b = b, a
+    i = 0
+    while i < len(a) and a[i] == b[i]:
+        i += 1
+    if len(a) == len(b):
+        return a[i + 1 :] == b[i + 1 :]  # ein Buchstabe ersetzt
+    return a[i:] == b[i + 1 :]  # in b ein Buchstabe mehr
+
+
+def _similar(query_token: str, tok: str) -> bool:
+    """Hörfehler-Regel: lange Wörter, gleicher Anfangsbuchstabe, genau ein Buchstabe Unterschied."""
+    return (
+        len(query_token) >= MIN_FUZZY_LEN
+        and len(tok) >= MIN_FUZZY_LEN
+        and query_token[0] == tok[0]
+        and one_edit_apart(query_token, tok)
+    )
+
+
 def _match_strength(query_token: str, field_tokens: set[str]) -> float:
     if query_token in field_tokens:
         return 1.0
+    best = 0.0
     if len(query_token) >= MIN_PARTIAL_LEN:
         for tok in field_tokens:
             if len(tok) >= MIN_PARTIAL_LEN and (query_token in tok or tok in query_token):
                 return PARTIAL_FACTOR
-    return 0.0
+            if best < FUZZY_FACTOR and _similar(query_token, tok):
+                best = FUZZY_FACTOR
+    return best
 
 
 def score_entry(query_tokens: list[str], entry: KnowledgeBaseEntry) -> float:

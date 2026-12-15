@@ -1,4 +1,4 @@
-"""Überträgt Systemprompt, System-Tool `end_call` und die Client-Tools aus dem Repo nach ElevenLabs.
+"""Überträgt Systemprompt, System-Tool `end_call`, Client-Tools und ASR-Fachbegriffe aus dem Repo nach ElevenLabs.
 
 Liest ELEVENLABS_API_KEY und ELEVENLABS_AGENT_ID aus der .env (über die Backend-Konfiguration).
 Die Tool-IDs stehen in voice-agent/agents.json; LLM und übrige Einstellungen bleiben unverändert.
@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 sys.path.insert(0, str(ROOT / "voice-agent"))
 
-from build_agent_config import END_CALL_TOOL  # noqa: E402
+from build_agent_config import ASR_KEYWORDS, END_CALL_TOOL  # noqa: E402
 
 from app.core.config import get_settings  # noqa: E402
 
@@ -56,6 +56,12 @@ def _tool_differences(client: httpx.Client) -> list[tuple[str, str, dict]]:
     return outdated
 
 
+def _asr_keywords(client: httpx.Client, url: str) -> list[str]:
+    """Bei ElevenLabs hinterlegte Fachbegriffe der Spracherkennung (US-42)."""
+    asr = client.get(url).raise_for_status().json()["conversation_config"].get("asr") or {}
+    return list(asr.get("keywords") or [])
+
+
 def _differences(prompt_cfg: dict, local_prompt: str) -> list[str]:
     diffs = []
     if prompt_cfg.get("prompt") != local_prompt:
@@ -67,6 +73,7 @@ def _differences(prompt_cfg: dict, local_prompt: str) -> list[str]:
 
 
 def main() -> int:
+    """Vergleicht den Agenten bei ElevenLabs mit dem Repo und überträgt Abweichungen (``--check``: nur prüfen)."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="nur prüfen, nichts ändern")
     args = parser.parse_args()
@@ -83,7 +90,10 @@ def main() -> int:
         prompt_cfg = client.get(url).raise_for_status().json()["conversation_config"]["agent"]["prompt"]
         diffs = _differences(prompt_cfg, local_prompt)
         outdated_tools = _tool_differences(client)
+        asr_outdated = _asr_keywords(client, url) != ASR_KEYWORDS
         all_diffs = diffs + [f"Tool {name}" for name, _, _ in outdated_tools]
+        if asr_outdated:
+            all_diffs.append("ASR-Schlüsselwörter")
         if not all_diffs:
             print("Agent ist aktuell (Systemprompt, end_call und Tools).")
             return 0
@@ -94,6 +104,12 @@ def main() -> int:
         for name, tool_id, local in outdated_tools:
             client.patch(f"{TOOLS_API}/{tool_id}", json={"tool_config": local}).raise_for_status()
             print(f"Tool {name} aktualisiert.")
+        if asr_outdated:
+            client.patch(url, json={"conversation_config": {"asr": {"keywords": ASR_KEYWORDS}}}).raise_for_status()
+            ok = _asr_keywords(client, url) == ASR_KEYWORDS
+            print(f"ASR-Schlüsselwörter übertragen: {'OK' if ok else 'FEHLER'} ({len(ASR_KEYWORDS)} Begriffe)")
+            if not ok:
+                return 1
         if not diffs:
             remaining_tools = _tool_differences(client)
             print("OK" if not remaining_tools else f"FEHLER bei: {[n for n, _, _ in remaining_tools]}")

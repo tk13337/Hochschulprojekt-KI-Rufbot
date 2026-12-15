@@ -57,7 +57,52 @@ END_CALL_TOOL = {
 }
 
 
+# Fachbegriffe, die die Spracherkennung bevorzugt erkennen soll (US-42, ``conversation_config.asr.keywords``,
+# https://elevenlabs.io/docs/api-reference/agents/create). Gegen Hörfehler wie „Zahnrimen“; die Wissenssuche
+# fängt verbleibende Fehler zusätzlich ab (knowledge_service, Ähnlichkeitsregel).
+ASR_KEYWORDS = [
+    "NordWerk",
+    "Flensburg",
+    "Inspektion",
+    "Hauptuntersuchung",
+    "Abgasuntersuchung",
+    "TÜV",
+    "Ölwechsel",
+    "Motoröl",
+    "Zahnriemen",
+    "Steuerkette",
+    "Wartungsintervall",
+    "Bremsbeläge",
+    "Bremsscheiben",
+    "Kupplung",
+    "Stoßdämpfer",
+    "Achsvermessung",
+    "Reifenwechsel",
+    "Reifeneinlagerung",
+    "Winterreifen",
+    "Sommerreifen",
+    "Ganzjahresreifen",
+    "Klimaservice",
+    "Batterie",
+    "Lichtmaschine",
+    "Anlasser",
+    "Auspuff",
+    "Windschutzscheibe",
+    "Steinschlag",
+    "Kühlmittel",
+    "Warnleuchte",
+    "Motorkontrollleuchte",
+    "Ersatzwagen",
+    "Kostenvoranschlag",
+    "Hol- und Bringservice",
+    "Vorgangsnummer",
+    "Unfallschaden",
+    "Gutachter",
+]
+
+
 def build_agent_config(prompt: str) -> dict:
+    """Agent-Konfiguration für ElevenLabs (Sprache, Prompt, Werkzeuge, Gesprächsdauer, ASR-Fachbegriffe)."""
     return {
         "name": AGENT_NAME,
         "conversation_config": {
@@ -73,12 +118,14 @@ def build_agent_config(prompt: str) -> dict:
                 },
             },
             "conversation": {"max_duration_seconds": 600},
+            "asr": {"keywords": ASR_KEYWORDS},
         },
         "tags": ["hochschulprojekt", "nordwerk-demo"],
     }
 
 
 def main() -> None:
+    """Schreibt tool_configs/*.json und agent_configs/<agent>.json aus Prompt und TOOL_DEFINITIONS."""
     prompt = (VOICE_DIR / "prompts" / "rufbot_system_prompt.md").read_text(encoding="utf-8")
 
     tool_dir = VOICE_DIR / "tool_configs"

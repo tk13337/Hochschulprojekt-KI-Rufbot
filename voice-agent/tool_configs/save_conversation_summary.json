@@ -39,6 +39,14 @@
       "resolved": {
         "type": "boolean",
         "description": "true, wenn das Anliegen vollständig erledigt ist (z. B. Frage beantwortet)."
+      },
+      "urgency": {
+        "type": "string",
+        "enum": [
+          "dringend",
+          "unfall_versicherung"
+        ],
+        "description": "Nur angeben, wenn es eilt: 'unfall_versicherung' bei Unfall oder Versicherungsschaden, 'dringend' bei Panne, Auto springt nicht an, Bremsen oder rote Warnleuchte."
       }
     },
     "required": [

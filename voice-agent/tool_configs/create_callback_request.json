@@ -21,6 +21,14 @@
       "preferred_time": {
         "type": "string",
         "description": "Wann der Rückruf passt, falls genannt."
+      },
+      "urgency": {
+        "type": "string",
+        "enum": [
+          "dringend",
+          "unfall_versicherung"
+        ],
+        "description": "Nur angeben, wenn es eilt: 'unfall_versicherung' bei Unfall oder Versicherungsschaden, 'dringend' bei Panne, Auto springt nicht an, Bremsen oder rote Warnleuchte."
       }
     },
     "required": [
