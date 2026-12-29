@@ -135,7 +135,7 @@ function DailyPlan() {
             type="date"
             value={day}
             onChange={(e) => e.target.value && setDay(e.target.value)}
-            className="rounded-xl border border-ink-100 bg-white px-3 py-2 text-sm"
+            className="rounded-sm border border-ink-100 bg-white px-3 py-2 text-sm"
           />
         </label>
       </div>
@@ -144,7 +144,7 @@ function DailyPlan() {
       {loading && !error && <Loading text="Tagesplan wird geladen …" />}
 
       {!loading && (
-        <article className="rounded-lg border border-ink-100 bg-white p-6 shadow-sm sm:p-8 print:rounded-none print:border-0 print:p-0 print:shadow-none">
+        <article className="rounded-sm border border-ink-100 bg-white p-6 shadow-sm sm:p-8 print:rounded-none print:border-0 print:p-0 print:shadow-none">
           <header className="flex flex-wrap items-end justify-between gap-4 border-b-2 border-ink-900 pb-4">
             <div>
               <p className="text-xs font-semibold uppercase tracking-widest text-rust-700">Werkstattplan</p>

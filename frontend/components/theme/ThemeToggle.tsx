@@ -16,7 +16,7 @@ export function ThemeToggle({ className = "text-ink-800 hover:bg-ink-50" }: { cl
       aria-label="Dunkler Modus"
       aria-pressed={dark}
       title={dark ? "Hellen Modus einschalten" : "Dunklen Modus einschalten"}
-      className={`rounded-xl p-2.5 ${className}`}
+      className={`rounded-full p-2.5 ${className}`}
     >
       {dark ? <IconSun className="h-5 w-5" /> : <IconMoon className="h-5 w-5" />}
     </button>

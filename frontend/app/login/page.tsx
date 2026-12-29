@@ -4,6 +4,7 @@
  * Anmeldung für Mitarbeitende; leitet nach Erfolg ins Dashboard weiter.
  */
 
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
@@ -41,9 +42,16 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center bg-ink-900 px-4 font-ui">
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-ink-900 px-4 font-ui">
+      {/* Werkstatt bei Nacht, stark abgedunkelt (KI-generiertes Foto, public/scenes) */}
+      <div aria-hidden="true" className="absolute inset-0">
+        <Image src="/scenes/login.webp" alt="" fill priority sizes="100vw" className="ken-burns object-cover" />
+        <div className="photo-tone" />
+        <div className="absolute inset-0 bg-ink-950/40" />
+      </div>
       <ThemeToggle className="absolute right-4 top-4 text-ink-100 hover:bg-white/10" />
-      <div className="app-theme w-full max-w-sm rounded-lg border border-transparent border-t-4 border-t-rust-700 bg-white p-8 shadow-xl dark:border-ink-100">
+      <div className="app-theme relative w-full max-w-sm rounded-sm border border-white/10 bg-white/80 p-8 backdrop-blur-2xl motion-safe:animate-rise">
+        <span aria-hidden="true" className="hazard-stripe absolute inset-x-8 top-0 h-0.5 rounded-full" />
         <Brand />
         <h1 className="mt-6 text-xl font-semibold text-ink-900">Mitarbeiter-Anmeldung</h1>
         <p className="mt-1 text-sm text-ink-700">Zugang zum Dashboard für Gespräche, Termine und Rückrufe.</p>

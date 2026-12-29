@@ -95,7 +95,7 @@ export function StatusCheck() {
     <section id="terminstatus" aria-label="Terminstatus prüfen" className="scroll-mt-24">
       <form
         onSubmit={submit}
-        className="grid gap-4 rounded-md border border-ink-100 bg-white p-6 shadow-sm sm:grid-cols-2"
+        className="grid gap-4 rounded-sm border border-ink-100 bg-white p-6 shadow-sm sm:grid-cols-2"
       >
         <Field label="Vorgangsnummer" htmlFor="status-ref">
           <input
@@ -120,7 +120,7 @@ export function StatusCheck() {
           />
         </Field>
         <div className="sm:col-span-2">
-          <Button type="submit" className="w-full" disabled={busy}>
+          <Button pill type="submit" className="w-full" disabled={busy}>
             {busy && !result ? "Wird geprüft …" : "Status prüfen"}
           </Button>
         </div>
@@ -129,7 +129,7 @@ export function StatusCheck() {
         {error && <Alert>{error}</Alert>}
         {notice && <Alert tone="success">{notice}</Alert>}
         {result && (
-          <div className="rounded-md border border-ink-100 bg-white p-6 shadow-sm">
+          <div className="rounded-sm border border-ink-100 bg-white p-6 shadow-sm">
             <div className="flex flex-wrap items-center gap-3">
               <span className="font-semibold text-ink-900">{result.reference_code}</span>
               <Badge tone={APPOINTMENT_STATUS[result.status].tone}>{APPOINTMENT_STATUS[result.status].label}</Badge>
@@ -147,17 +147,17 @@ export function StatusCheck() {
             )}
 
             {result.change_request && (
-              <p className="mt-3 rounded-lg bg-ink-50 p-3 text-sm text-ink-800">
+              <p className="mt-3 rounded-sm bg-ink-50 p-3 text-sm text-ink-800">
                 Ihr Änderungswunsch liegt uns vor: „{result.change_request}“. Wir schlagen Ihnen einen neuen Termin vor.
               </p>
             )}
 
             {result.can_change && action === null && (
               <div className="mt-5 flex flex-wrap gap-3 border-t border-ink-100 pt-4">
-                <Button variant="secondary" onClick={() => choose("change")}>
+                <Button pill variant="secondary" onClick={() => choose("change")}>
                   {result.change_request ? "Änderungswunsch anpassen" : "Anderen Termin wünschen"}
                 </Button>
-                <Button variant="danger" onClick={() => choose("cancel")}>
+                <Button pill variant="danger" onClick={() => choose("cancel")}>
                   Termin absagen
                 </Button>
               </div>
@@ -200,10 +200,10 @@ export function StatusCheck() {
                   </>
                 )}
                 <div className="flex flex-wrap gap-3">
-                  <Button type="submit" variant={action === "cancel" ? "accent" : "primary"} disabled={busy}>
+                  <Button pill type="submit" variant={action === "cancel" ? "accent" : "primary"} disabled={busy}>
                     {busy ? "Wird gesendet …" : action === "cancel" ? "Ja, Termin absagen" : "Wunsch senden"}
                   </Button>
-                  <Button variant="ghost" onClick={() => choose(null)} disabled={busy}>
+                  <Button pill variant="ghost" onClick={() => choose(null)} disabled={busy}>
                     Zurück
                   </Button>
                 </div>

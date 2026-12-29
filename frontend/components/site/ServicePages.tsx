@@ -4,7 +4,7 @@
 
 import Link from "next/link";
 
-import { IconCheck, IconClock, IconDoc, IconEuro, ServiceIllustration } from "@/components/site/illustrations";
+import { IconCheck, IconClock, IconDoc, IconEuro } from "@/components/site/illustrations";
 import {
   CallButton,
   Container,
@@ -15,21 +15,7 @@ import {
   ServiceCard,
 } from "@/components/site/SiteSections";
 import { OpeningHoursTable, useSite } from "@/components/site/SiteShell";
-import { findServiceDefinition, unassignedEntries } from "@/lib/services";
-
-function IllustrationPanel({
-  kind,
-  label,
-}: {
-  kind: Parameters<typeof ServiceIllustration>[0]["kind"];
-  label: string;
-}) {
-  return (
-    <div className="mx-auto max-w-sm rounded-md bg-white p-6 shadow-2xl shadow-black/20">
-      <ServiceIllustration kind={kind} label={label} className="h-auto w-full" />
-    </div>
-  );
-}
+import { findServiceDefinition, servicePhoto, unassignedEntries } from "@/lib/services";
 
 /** Übersicht aller Leistungen aus Katalog und Wissensbasis. */
 export function ServicesOverview() {
@@ -40,7 +26,6 @@ export function ServicesOverview() {
         eyebrow="Leistungen"
         title="Was wir für Ihr Fahrzeug tun"
         intro="Freie Meisterwerkstatt für alle Marken. Wählen Sie eine Leistung für Ablauf, Dauer und Preise."
-        aside={<IllustrationPanel kind="allgemein" label="Illustration Werkzeug" />}
       />
       {!site ? (
         <PageLoading />
@@ -61,7 +46,7 @@ export function ServicesOverview() {
                     <h2 className="font-display text-2xl font-bold text-ink-900">Weitere Leistungen</h2>
                     <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                       {others.map((e) => (
-                        <article key={e.id} className="rounded-md border border-ink-100 p-6">
+                        <article key={e.id} className="rounded-sm border border-ink-100 p-6">
                           <h3 className="font-display text-lg font-bold text-ink-900">{e.title}</h3>
                           <p className="mt-2 text-sm leading-relaxed text-ink-700">{e.content}</p>
                         </article>
@@ -111,7 +96,7 @@ function PriceOverview() {
           title="Transparente Preise"
           intro="Der genaue Preis hängt von Ihrem Fahrzeug ab. Einen Kostenvoranschlag erstellen wir kostenlos."
         />
-        <ul className="divide-y divide-ink-100 overflow-hidden rounded-md border border-ink-100 bg-white">
+        <ul className="divide-y divide-ink-100 overflow-hidden rounded-sm border border-ink-100 bg-white">
           {rows.map((r) => (
             <li key={r.key} className="grid gap-1 px-6 py-5 sm:grid-cols-3 sm:gap-6">
               {r.href ? (
@@ -157,7 +142,7 @@ export function ServiceDetail({ slug }: { slug: string }) {
         eyebrow="Leistung"
         title={def.name}
         intro={service?.teaser}
-        aside={<IllustrationPanel kind={def.kind} label={`Illustration ${def.name}`} />}
+        image={servicePhoto(def.slug)}
       />
       {!site ? (
         <PageLoading />
@@ -182,8 +167,8 @@ export function ServiceDetail({ slug }: { slug: string }) {
                 {service.sections.map((sec) => {
                   const Icon = sectionIcon(sec.heading);
                   return (
-                    <article key={sec.id} className="flex gap-5 rounded-md border border-ink-100 p-6">
-                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded bg-ink-50 text-ink-900">
+                    <article key={sec.id} className="flex gap-5 rounded-sm border border-ink-100 p-6">
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ink-50 text-ink-900">
                         <Icon className="h-6 w-6" />
                       </span>
                       <div>
@@ -195,7 +180,7 @@ export function ServiceDetail({ slug }: { slug: string }) {
                 })}
               </div>
               <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start">
-                <div className="brand-surface brand-deep rounded-md bg-ink-900 p-7 text-white shadow-xl">
+                <div className="brand-surface brand-deep rounded-sm bg-ink-900 p-7 text-white shadow-xl">
                   <p className="flex items-center gap-2 font-display text-lg font-bold">
                     <IconEuro className="h-5 w-5 text-rust-100" /> Preise
                   </p>
@@ -215,7 +200,7 @@ export function ServiceDetail({ slug }: { slug: string }) {
                     Unser KI-Assistent nimmt Ihren Terminwunsch rund um die Uhr auf.
                   </p>
                 </div>
-                <div className="rounded-md border border-ink-100 p-7">
+                <div className="rounded-sm border border-ink-100 p-7">
                   <p className="font-display font-bold text-ink-900">Öffnungszeiten</p>
                   <div className="mt-3">
                     <OpeningHoursTable hours={site.company.opening_hours} />

@@ -3,25 +3,25 @@
  */
 
 import type { Metadata } from "next";
-import { Barlow, Barlow_Condensed, Inter } from "next/font/google";
+import { Antonio, Inter, Manrope } from "next/font/google";
 
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 
 import "./globals.css";
 
 // Schriften werden beim Build eingebunden und selbst ausgeliefert – keine Anfrage an Google im Browser.
-// Überschriften: schmale, kräftige Schrift wie auf Werkstatt-Schildern
-const display = Barlow_Condensed({
+// Überschriften: dünne, schmale Schrift, gesperrt gesetzt – ruhig und hochwertig
+const display = Antonio({
   subsets: ["latin"],
-  weight: ["600", "700", "800"],
-  variable: "--font-barlow-condensed",
+  weight: ["200", "300", "400"],
+  variable: "--font-display-face",
   display: "swap",
 });
-// Fließtext der Webseite: aus derselben Familie, gut lesbar
-const text = Barlow({
+// Fließtext der Webseite: klare, moderne Grotesk
+const text = Manrope({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
-  variable: "--font-barlow",
+  variable: "--font-text-face",
   display: "swap",
 });
 // Arbeitsschrift des Mitarbeiterbereichs: gut lesbar in kleinen Größen, Ziffern gleich breit (Tabellen, Zahlen)

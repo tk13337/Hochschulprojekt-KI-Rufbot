@@ -245,7 +245,7 @@ function VoiceDemoInner({ compact = false, onActiveChange }: VoiceDemoProps) {
   }, [callActive]);
 
   return (
-    <div className={compact ? "" : "rounded-lg border border-ink-100 bg-white p-6 shadow-lg sm:p-8"}>
+    <div className={compact ? "" : "rounded-sm border border-ink-100 bg-white p-6 shadow-lg sm:p-8"}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         {!compact && <h2 className="text-lg font-semibold text-ink-900">Sprachgespräch</h2>}
         <div className="flex flex-wrap gap-2" aria-live="polite">
@@ -318,7 +318,7 @@ function VoiceDemoInner({ compact = false, onActiveChange }: VoiceDemoProps) {
       </div>
 
       <div
-        className={`${compact ? "mt-4 h-56" : "mt-6 h-72"} overflow-y-auto rounded-xl bg-ink-50 p-4 text-sm`}
+        className={`${compact ? "mt-4 h-56" : "mt-6 h-72"} overflow-y-auto rounded-sm bg-ink-50 p-4 text-sm`}
         aria-live="polite"
         aria-label="Gesprächsverlauf"
       >
@@ -342,7 +342,7 @@ function VoiceDemoInner({ compact = false, onActiveChange }: VoiceDemoProps) {
               ) : (
                 <li key={l.id} className={l.role === "agent" ? "pr-10" : "pl-10 text-right"}>
                   <span
-                    className={`inline-block rounded-lg px-3 py-2 ${
+                    className={`inline-block rounded-sm px-3 py-2 ${
                       l.role === "agent" ? "bg-white text-ink-950 shadow-sm" : "bg-ink-900 text-white"
                     }`}
                   >

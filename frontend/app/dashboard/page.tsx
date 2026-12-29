@@ -6,9 +6,12 @@
  * Daten: `GET /api/dashboard/stats`, `GET /api/settings/integrations`, `GET /api/auth/me`.
  */
 
+import Image from "next/image";
 import Link from "next/link";
-import type { ComponentType, SVGProps } from "react";
+import type { CSSProperties, ComponentType, SVGProps } from "react";
 
+import { CountUp, SplitWords } from "@/components/site/motion";
+import { pillGlass, pillPrimary } from "@/components/site/SiteSections";
 import { Alert, Badge, Card, EmptyState, Loading } from "@/components/ui";
 import {
   IconArrowRight,
@@ -61,26 +64,32 @@ function StatCard({
 }) {
   const content = (
     <div
-      className={`group h-full rounded-lg border p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${
-        highlight && value > 0 ? "border-rust-100 bg-white ring-1 ring-rust-100" : "border-ink-100 bg-white"
+      className={`group relative h-full overflow-hidden rounded-sm border p-6 shadow-sm hover:-translate-y-1.5 hover:shadow-xl motion-reduce:hover:translate-y-0 ${
+        highlight && value > 0
+          ? "border-rust-700/30 bg-white ring-1 ring-rust-100 hover:border-rust-700/50"
+          : "border-ink-100 bg-white hover:border-ink-700/20"
       }`}
     >
-      <div className="flex items-start justify-between gap-3">
-        <p className="text-sm font-medium text-ink-700">{label}</p>
-        <span
-          className={`flex h-10 w-10 items-center justify-center rounded-xl ${
-            highlight && value > 0 ? "bg-rust-50 text-rust-700" : "bg-ink-50 text-ink-800"
-          }`}
-        >
-          <Icon className="h-5 w-5" />
-        </span>
-      </div>
-      <p
-        className={`mt-3 font-display text-4xl font-extrabold tracking-tight ${highlight && value > 0 ? "text-rust-700" : "text-ink-900"}`}
+      {/* Symbol über der Beschriftung: lange Wörter wie „Terminanfragen“ verdrängen es so nicht aus der Karte */}
+      <span
+        className={`flex h-10 w-10 items-center justify-center rounded-full transition duration-500 ${
+          highlight && value > 0 ? "accent-fill" : "hover-accent-fill bg-ink-50 text-ink-800"
+        }`}
       >
-        {value}
+        <Icon className="h-5 w-5" />
+      </span>
+      <p className="mt-4 text-sm font-medium text-ink-700">{label}</p>
+      <p
+        className={`mt-4 font-display text-5xl font-extrabold leading-none tracking-tight ${highlight && value > 0 ? "text-rust-700" : "text-ink-900"}`}
+      >
+        <CountUp value={value} />
       </p>
-      <p className="mt-1 text-xs text-ink-700">{hint}</p>
+      <p className="mt-2 text-xs text-ink-700">{hint}</p>
+      {/* Linie wächst beim Darüberfahren */}
+      <span
+        aria-hidden="true"
+        className="absolute bottom-0 left-0 h-1 w-0 bg-linear-to-r from-[#c8b79e] to-[#c8b79e] transition-[width] duration-500 group-hover:w-full"
+      />
     </div>
   );
   return href ? (
@@ -103,15 +112,30 @@ export default function DashboardHome() {
 
   return (
     <>
-      <div className="brand-surface brand-deep mb-8 overflow-hidden rounded-lg bg-ink-900 text-white">
-        <div className="relative px-6 pb-10 pt-8 sm:px-10">
-          <div aria-hidden="true" className="tread-plate absolute inset-0" />
-          <div aria-hidden="true" className="hazard-stripe absolute inset-x-0 bottom-0 h-2" />
+      <div className="brand-surface brand-deep relative mb-8 overflow-hidden rounded-sm bg-ink-950 text-white shadow-xl shadow-black/20">
+        <Image
+          src="/scenes/nacht.webp"
+          alt=""
+          fill
+          priority
+          sizes="(min-width: 1280px) 1150px, 100vw"
+          className="ken-burns object-cover opacity-70"
+        />
+        <div aria-hidden="true" className="photo-tone" />
+        <div aria-hidden="true" className="absolute inset-0 bg-linear-to-r from-ink-950 via-ink-950/75 to-ink-950/10" />
+        <div className="relative px-6 pb-10 pt-10 sm:px-10 sm:pb-12 sm:pt-14">
           <div className="relative flex flex-wrap items-end justify-between gap-6">
             <div>
-              <p className="text-sm text-ink-100">Willkommen zurück{firstName ? `, ${firstName}` : ""}</p>
-              <h1 className="mt-1 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">Übersicht</h1>
-              <p className="mt-2 max-w-xl text-ink-100">
+              <p className="flex items-center gap-3 font-display text-xs font-bold uppercase tracking-[0.24em] text-[#d4c4ab]">
+                <span aria-hidden="true" className="h-px w-8 bg-linear-to-r from-[#c8b79e] to-[#c8b79e]" />
+                Willkommen zurück{firstName ? `, ${firstName}` : ""}
+              </p>
+              <h1 className="mt-3 font-display text-5xl font-extrabold uppercase leading-[0.9] tracking-tight sm:text-7xl">
+                <SplitWords>
+                  <span className="accent-text">Übersicht</span>
+                </SplitWords>
+              </h1>
+              <p className="mt-4 max-w-xl text-lg text-white/80">
                 {stats.data
                   ? openWork > 0
                     ? `${openWork} ${openWork === 1 ? "Anliegen wartet" : "Anliegen warten"} auf Bearbeitung durch das Team.`
@@ -120,16 +144,10 @@ export default function DashboardHome() {
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
-              <Link
-                href="/dashboard/termine"
-                className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-ink-900 shadow-sm hover:bg-ink-50"
-              >
+              <Link href="/dashboard/termine" className={`${pillPrimary} px-5 py-3 text-sm tracking-[0.08em]`}>
                 <IconInbox className="h-4 w-4" /> Terminanfragen
               </Link>
-              <Link
-                href="/"
-                className="inline-flex items-center gap-2 rounded-xl border border-white/20 px-4 py-2.5 text-sm font-semibold text-white hover:bg-white/10"
-              >
+              <Link href="/" className={`${pillGlass} px-5 py-3 text-sm tracking-[0.08em]`}>
                 <IconExternal className="h-4 w-4" /> Zur Webseite
               </Link>
             </div>
@@ -187,18 +205,18 @@ export default function DashboardHome() {
                   Noch keine Aktivitäten. Starten Sie ein Gespräch über den Hörer-Button auf der Webseite.
                 </EmptyState>
               ) : (
-                <ul className="-my-2 divide-y divide-ink-100">
-                  {stats.data.recent_activity.map((item) => {
+                <ul className="dash-stagger -my-2 divide-y divide-ink-100">
+                  {stats.data.recent_activity.map((item, i) => {
                     const kind = KIND[item.kind];
                     const status = activityStatus(item);
                     const Icon = kind.icon;
                     return (
-                      <li key={`${item.kind}-${item.id}`}>
+                      <li key={`${item.kind}-${item.id}`} style={{ "--i": i } as CSSProperties}>
                         <Link
                           href={kind.href}
-                          className="-mx-3 flex items-center gap-4 rounded-xl px-3 py-3 transition-colors hover:bg-ink-50"
+                          className="group -mx-3 flex items-center gap-4 rounded-sm px-3 py-3 transition duration-300 hover:bg-ink-50 motion-safe:hover:translate-x-1"
                         >
-                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-ink-50 text-ink-800">
+                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full hover-accent-fill bg-ink-50 text-ink-800 transition duration-300">
                             <Icon className="h-5 w-5" />
                           </span>
                           <span className="min-w-0 flex-1">
@@ -267,7 +285,7 @@ export default function DashboardHome() {
                     <li key={href}>
                       <Link
                         href={href}
-                        className="-mx-2 flex items-center gap-3 rounded-lg px-2 py-2 font-medium text-ink-900 hover:bg-ink-50"
+                        className="-mx-2 flex items-center gap-3 rounded-sm px-2 py-2 font-medium text-ink-900 hover:bg-ink-50"
                       >
                         <Icon className="h-5 w-5 text-ink-700" />
                         <span className="flex-1">{label}</span>
@@ -300,15 +318,18 @@ function StatusRow({
 }) {
   const dot = ok ? "bg-emerald-500" : neutral ? "bg-slate-300" : "bg-amber-500";
   return (
-    <li className="flex items-center justify-between gap-3">
-      <span className="flex items-center gap-2.5 text-ink-900">
+    // darf umbrechen: bei schmaler Karte rutscht das Etikett in die nächste Zeile statt über den Rand
+    <li className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+      <span className="flex min-w-0 items-center gap-2.5 text-ink-900">
         <span
           aria-hidden="true"
-          className={`h-2.5 w-2.5 rounded-full ${dot} ${ok ? "shadow-[0_0_0_3px_rgb(16_185_129/0.15)]" : ""}`}
+          className={`h-2.5 w-2.5 shrink-0 rounded-full ${dot} ${ok ? "shadow-[0_0_0_3px_rgb(16_185_129/0.15)]" : ""}`}
         />
         {label}
       </span>
-      <Badge tone={ok ? "success" : neutral ? "neutral" : "warning"}>{ok ? okText : badText}</Badge>
+      <span className="ml-auto">
+        <Badge tone={ok ? "success" : neutral ? "neutral" : "warning"}>{ok ? okText : badText}</Badge>
+      </span>
     </li>
   );
 }

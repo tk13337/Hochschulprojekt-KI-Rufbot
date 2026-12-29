@@ -2,7 +2,7 @@
 export function Brand({ light = false }: { light?: boolean }) {
   return (
     <span className="flex items-center gap-2.5">
-      <span className="brand-surface flex h-9 w-9 items-center justify-center rounded-sm bg-rust-700 font-display text-sm font-extrabold text-white shadow-md shadow-rust-900/30">
+      <span className="brand-surface flex h-9 w-9 items-center justify-center accent-fill rounded-none font-display text-sm">
         KI
       </span>
       <span className={light ? "text-white" : "text-ink-900"}>

@@ -24,7 +24,7 @@ const EVENTS: Record<NotificationEvent, string> = {
 /** Liste der an den Kunden verschickten Benachrichtigungen mit Ergebnis. */
 export function NotificationLog({ items }: { items: AppointmentNotification[] }) {
   return (
-    <div className="rounded-lg border border-ink-100 p-4">
+    <div className="rounded-sm border border-ink-100 p-4">
       <h3 className="mb-2 text-sm font-semibold text-ink-900">Kundenbenachrichtigungen</h3>
       {items.length === 0 ? (
         <p className="text-xs text-ink-700">Noch keine Benachrichtigung verschickt.</p>

@@ -433,7 +433,7 @@ function AppointmentDetail({ id, onClose, onChanged }: { id: number; onClose: ()
             </p>
           </div>
           {canChangeSlot ? (
-            <div ref={slotPickerRef} tabIndex={-1} className="scroll-mt-4 rounded-lg">
+            <div ref={slotPickerRef} tabIndex={-1} className="scroll-mt-4 rounded-sm">
               <SlotPicker
                 key={a.requested_start ?? "ohne-zeitfenster"}
                 current={a.requested_start}
@@ -450,7 +450,7 @@ function AppointmentDetail({ id, onClose, onChanged }: { id: number; onClose: ()
               />
             </div>
           ) : (
-            <p className="rounded-lg bg-ink-50 p-3 text-xs text-ink-700">
+            <p className="rounded-sm bg-ink-50 p-3 text-xs text-ink-700">
               Das Zeitfenster kann im Status „{APPOINTMENT_STATUS[a.status].label}“ nicht mehr geändert werden.
             </p>
           )}
@@ -484,7 +484,7 @@ function SlotPicker({
   const [manual, setManual] = useState(toLocalInput(current));
 
   return (
-    <div className="rounded-lg border border-ink-100 p-4">
+    <div className="rounded-sm border border-ink-100 p-4">
       <h3 className="mb-3 text-sm font-semibold text-ink-900">
         {current ? "Zeitfenster ändern" : "Zeitfenster vorschlagen"}
       </h3>

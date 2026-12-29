@@ -44,7 +44,7 @@ export function ActivityTimeline({
   }, [refreshKey, reload]);
 
   return (
-    <div className="rounded-lg border border-ink-100 p-4">
+    <div className="rounded-sm border border-ink-100 p-4">
       <h3 className="mb-3 text-sm font-semibold text-ink-900">Verlauf</h3>
       {error && <p className="text-xs text-red-700">{error}</p>}
       {data && data.length === 0 && (

@@ -10,10 +10,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { type ReactNode, createContext, useContext, useMemo, useState } from "react";
+import { type ReactNode, createContext, useContext, useEffect, useMemo, useState } from "react";
 
 import { CallWidget, PhoneIcon, openCallWidget } from "@/components/site/CallWidget";
 import { IconClose, IconMenu, IconUser } from "@/components/site/illustrations";
+import { pillPrimary } from "@/components/site/SiteSections";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { Alert } from "@/components/ui";
 import { useApi } from "@/hooks/useApi";
@@ -71,7 +72,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
     <SiteContext.Provider value={site}>
       <div className="app-theme flex min-h-screen flex-col bg-white">
         <SiteHeader name={name} />
-        <main className="flex-1">
+        <main className="flex-1 overflow-x-clip">
           {error ? (
             <div className="mx-auto max-w-lg p-10">
               <Alert title="Die Webseite konnte nicht geladen werden">{error}</Alert>
@@ -92,9 +93,7 @@ export function Logo({ name, light = false }: { name: string; light?: boolean })
   return (
     <span className="flex items-center gap-2.5">
       <span
-        className={`flex h-10 w-10 items-center justify-center rounded-sm border-b-4 border-rust-700 font-display text-lg font-extrabold tracking-tight ${
-          light ? "bg-white text-ink-900" : "brand-surface bg-ink-900 text-white"
-        }`}
+        className={`flex h-10 w-10 items-center justify-center border font-display text-lg ${light ? "border-white/60 text-white" : "border-ink-900 text-ink-900"}`}
       >
         NW
       </span>
@@ -118,16 +117,35 @@ function isActive(pathname: string | null, href: string): boolean {
   return pathname === href || Boolean(pathname?.startsWith(`${href}/`));
 }
 
+/** `true`, sobald die Seite weiter als `px` Pixel nach unten gescrollt ist. */
+function useScrolledPast(px: number): boolean {
+  const [past, setPast] = useState(false);
+  useEffect(() => {
+    const update = () => setPast(window.scrollY > px);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, [px]);
+  return past;
+}
+
 /** Kopfzeile der Webseite mit Navigation, Menü fürs Handy und Login. */
 export function SiteHeader({ name }: { name: string }) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
+  const scrolled = useScrolledPast(80);
+  // Auf der Startseite liegt die Kopfzeile durchsichtig über dem Foto, bis man scrollt
+  const overlay = pathname === "/" && !scrolled && !menuOpen;
 
   return (
-    <header className="sticky top-0 z-40 border-b-2 border-ink-900 bg-white">
+    <header
+      className={`top-0 z-40 border-b-2 transition-[background-color,border-color,backdrop-filter] duration-500 ${
+        pathname === "/" ? "fixed inset-x-0" : "sticky"
+      } ${overlay ? "brand-surface brand-deep border-transparent bg-linear-to-b from-black/55 to-transparent" : "border-ink-900 bg-white"}`}
+    >
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-8">
         <Link href="/" aria-label={`${name} – Startseite`} onClick={() => setMenuOpen(false)}>
-          <Logo name={name} />
+          <Logo name={name} light={overlay} />
         </Link>
         <nav aria-label="Hauptnavigation" className="hidden items-center gap-1 text-sm lg:flex">
           {NAV.map((n) => (
@@ -135,10 +153,12 @@ export function SiteHeader({ name }: { name: string }) {
               key={n.href}
               href={n.href}
               aria-current={isActive(pathname, n.href) ? "page" : undefined}
-              className={`whitespace-nowrap rounded-lg px-3 py-2 font-medium transition-colors ${
+              className={`whitespace-nowrap rounded-[2px] px-2 py-2 text-[13px] font-medium xl:px-3 xl:text-sm transition-colors ${
                 isActive(pathname, n.href)
                   ? "bg-ink-50 text-rust-700"
-                  : "text-ink-800 hover:bg-ink-50 hover:text-ink-900"
+                  : overlay
+                    ? "text-white/90 hover:bg-white/10 hover:text-white"
+                    : "text-ink-800 hover:bg-ink-50 hover:text-ink-900"
               }`}
             >
               {n.label}
@@ -146,12 +166,16 @@ export function SiteHeader({ name }: { name: string }) {
           ))}
         </nav>
         <div className="flex items-center gap-2">
-          <ThemeToggle className="rounded-md text-ink-800 hover:bg-ink-50" />
+          <ThemeToggle
+            className={`rounded-full ${overlay ? "text-white hover:bg-white/10" : "text-ink-800 hover:bg-ink-50"}`}
+          />
           <Link
             href="/login"
             aria-label="Mitarbeiter-Login"
             title="Mitarbeiter-Login"
-            className="hidden items-center gap-2 whitespace-nowrap rounded-md border border-ink-100 px-3 py-2.5 text-sm font-semibold text-ink-900 transition-colors hover:bg-ink-50 sm:flex xl:px-4"
+            className={`hidden items-center gap-2 whitespace-nowrap rounded-[2px] border px-3 py-2.5 text-sm font-semibold transition-colors sm:flex xl:px-4 ${
+              overlay ? "border-white/40 text-white hover:bg-white/10" : "border-ink-100 text-ink-900 hover:bg-ink-50"
+            }`}
           >
             <IconUser className="h-4 w-4" />
             <span className="sm:inline lg:hidden xl:inline">Mitarbeiter-Login</span>
@@ -159,7 +183,7 @@ export function SiteHeader({ name }: { name: string }) {
           <button
             type="button"
             onClick={openCallWidget}
-            className="brand-surface hidden items-center gap-2 whitespace-nowrap rounded-md bg-rust-700 px-5 py-2 font-display text-base font-bold uppercase tracking-wide text-white transition-colors hover:bg-rust-600 sm:flex"
+            className={`${pillPrimary} whitespace-nowrap px-4 py-2.5 text-[11px] tracking-[0.1em] hover:tracking-[0.1em] max-sm:hidden xl:px-5 xl:text-xs xl:tracking-[0.18em] xl:hover:tracking-[0.18em]`}
           >
             <PhoneIcon className="h-4 w-4" /> Termin anfragen
           </button>
@@ -169,7 +193,7 @@ export function SiteHeader({ name }: { name: string }) {
             aria-expanded={menuOpen}
             aria-controls="mobile-nav"
             aria-label={menuOpen ? "Menü schließen" : "Menü öffnen"}
-            className="rounded-lg p-2 text-ink-900 hover:bg-ink-50 lg:hidden"
+            className={`rounded-full p-2 lg:hidden ${overlay ? "text-white hover:bg-white/10" : "text-ink-900 hover:bg-ink-50"}`}
           >
             {menuOpen ? <IconClose /> : <IconMenu />}
           </button>
@@ -186,7 +210,7 @@ export function SiteHeader({ name }: { name: string }) {
               key={n.href}
               href={n.href}
               onClick={() => setMenuOpen(false)}
-              className={`block rounded-lg px-3 py-3 font-medium ${
+              className={`block rounded-[2px] px-4 py-3 font-medium ${
                 isActive(pathname, n.href) ? "bg-ink-50 text-rust-700" : "text-ink-900"
               }`}
             >
@@ -199,14 +223,14 @@ export function SiteHeader({ name }: { name: string }) {
               setMenuOpen(false);
               openCallWidget();
             }}
-            className="brand-surface mt-2 flex w-full items-center justify-center gap-2 rounded-md bg-rust-700 px-5 py-3 font-semibold text-white"
+            className={`${pillPrimary} mt-2 flex w-full px-5 py-3.5 text-base tracking-wide`}
           >
             <PhoneIcon className="h-4 w-4" /> Jetzt anrufen
           </button>
           <Link
             href="/login"
             onClick={() => setMenuOpen(false)}
-            className="mt-2 block rounded-md border border-ink-100 px-5 py-3 text-center font-semibold text-ink-900"
+            className="mt-2 block rounded-[2px] border border-ink-100 px-5 py-3.5 text-center font-semibold text-ink-900"
           >
             Mitarbeiter-Login
           </Link>
@@ -285,7 +309,7 @@ function SiteFooter({ site }: { site: SiteData }) {
             <Link href="/datenschutz" className="hover:text-white">
               Datenschutz
             </Link>
-            <Link href="/login" className="rounded-md border border-ink-700 px-3 py-1.5 hover:bg-ink-800">
+            <Link href="/login" className="rounded-[2px] border border-ink-700 px-4 py-1.5 hover:bg-ink-800">
               Mitarbeiter-Login
             </Link>
           </div>

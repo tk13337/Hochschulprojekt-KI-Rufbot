@@ -45,7 +45,7 @@ Die Software ist dauerhaft online erreichbar. Es muss nichts installiert werden:
 
 | Teil | Adresse | Hinweis |
 |---|---|---|
-| Webseite mit Sprach-KI | https://ki-rufbot.vercel.app | Knopf „Jetzt mit unserem Rufbot sprechen“; braucht Mikrofonfreigabe im Browser |
+| Webseite mit Sprach-KI | https://ki-rufbot.vercel.app | Knopf „Jetzt anrufen“, dann „Jetzt mit unserem Rufbot sprechen“; braucht Mikrofonfreigabe im Browser |
 | Termin-Statusseite | https://ki-rufbot.vercel.app/termin | Vorgangsnummer und Telefonnummer einer Terminanfrage |
 | Dashboard | https://ki-rufbot.vercel.app/login | Zugangsdaten für beide Rollen (Admin und Mitarbeiter) schickt das Team dem Prüfer direkt (nicht im Repository, aus Sicherheitsgründen) |
 
@@ -66,19 +66,19 @@ Termine und Rückrufe funktionieren unabhängig davon.
 
 <!-- include: ../../README.md | from: Aufbau | level: 2 -->
 
-## Umfang (Stand 10.12.2026)
+## Umfang (Stand 29.12.2026)
 
 | Bereich | Dateien | Zeilen |
 |---|---|---|
-| Backend-Anwendung (`backend/app`, Python) | 87 | 6 684 |
-| Backend-Tests (`backend/tests`) | 32 | 2 991 |
-| Datenbank-Migrationen (`backend/migrations/versions`) | 8 | – |
-| Frontend-Anwendung (`frontend/app`, `components`, `lib`, TypeScript) | 70 | 9 839 |
-| Frontend-Tests (`frontend/tests`, `frontend/e2e`) | 15 | 1 792 |
+| Backend-Anwendung (`backend/app`, Python) | 94 | 8 148 |
+| Backend-Tests (`backend/tests`) | 42 | 3 812 |
+| Datenbank-Migrationen (`backend/migrations/versions`) | 10 | – |
+| Frontend-Anwendung (`frontend/app`, `components`, `lib`, TypeScript) | 76 | 11 581 |
+| Frontend-Tests (`frontend/tests`, `frontend/e2e`) | 20 | 2 275 |
 
 Der Code ist auf viele kleine Dateien mit je einer Aufgabe verteilt. Die größten Dateien sind die
-Tool-Definitionen der Sprach-KI (525 Zeilen) und die Seite der Terminanfragen im Dashboard
-(520 Zeilen). Keine Datei enthält mehr als einen Fachbereich.
+Seite der Terminanfragen im Dashboard (633 Zeilen) und die Tool-Definitionen der Sprach-KI
+(605 Zeilen). Keine Datei enthält mehr als einen Fachbereich.
 
 # Konsistenz mit der Architektur
 

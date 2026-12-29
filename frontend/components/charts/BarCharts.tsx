@@ -4,7 +4,7 @@
  * Diagramme für die Statistik-Seite, ohne Fremdbibliothek.
  *
  * Gestaltungsregeln (siehe Farb-Tokens `chart-*` / `status-*` in globals.css):
- * - Mengen im Signalorange der Seite (`chart-500`), Hervorhebung in der dunkleren Stufe (`chart-700`).
+ * - Mengen im Cyan der Seite (`chart-500`), Hervorhebung in der dunkleren Stufe (`chart-700`).
  * - Statusfarben (grün/gelb/rot/grau) nur für Zustände und immer mit Beschriftung.
  * - Säulen mit 4 px abgerundeten Enden und 2 px Abstand, dezente Gitterlinien,
  *   Tooltip beim Überfahren, wenige direkte Beschriftungen (Spitzenwert, Durchschnitt).

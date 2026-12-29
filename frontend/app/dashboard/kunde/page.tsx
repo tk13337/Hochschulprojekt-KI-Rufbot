@@ -26,7 +26,7 @@ const KIND_STYLE: Record<SearchHitKind, { icon: typeof IconChat; ring: string }>
 
 function Count({ label, value }: { label: string; value: number }) {
   return (
-    <div className="rounded-lg border border-ink-100 bg-white px-5 py-4 shadow-sm">
+    <div className="rounded-sm border border-ink-100 bg-white px-5 py-4 shadow-sm">
       <p className="text-sm text-ink-700">{label}</p>
       <p className="mt-1 font-display text-3xl font-extrabold text-ink-900">{value}</p>
     </div>
@@ -104,7 +104,7 @@ function History() {
                 <li key={`${h.kind}-${h.id}`}>
                   <Link
                     href={hitHref(h.kind, h.id)}
-                    className="relative flex items-start gap-4 rounded-xl px-2 py-3 transition-colors hover:bg-ink-50"
+                    className="relative flex items-start gap-4 rounded-sm px-2 py-3 transition-colors hover:bg-ink-50"
                   >
                     <span
                       className={`relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full ring-4 ring-white ${style.ring}`}

@@ -62,14 +62,14 @@ function FilterTile({
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`group h-full rounded-lg border p-5 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${
+      className={`group h-full rounded-sm border p-5 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${
         active ? "border-rust-600 bg-white ring-2 ring-rust-600/30" : "border-ink-100 bg-white"
       }`}
     >
       <span className="flex items-start justify-between gap-3">
         <span className="text-sm font-medium text-ink-700">{label}</span>
         <span
-          className={`flex h-10 w-10 items-center justify-center rounded-xl ${
+          className={`flex h-10 w-10 items-center justify-center rounded-sm ${
             active ? "bg-rust-50 text-rust-700" : "bg-ink-50 text-ink-800"
           }`}
         >

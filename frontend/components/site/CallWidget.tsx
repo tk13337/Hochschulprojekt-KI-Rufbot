@@ -70,7 +70,7 @@ export function CallWidget({ companyName }: { companyName: string }) {
           aria-modal="false"
           aria-label={`Anruf beim KI-Assistenten von ${companyName}`}
           hidden={!open}
-          className={`flex fixed bottom-24 right-4 z-50 w-[min(24rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-md bg-white shadow-2xl ring-1 ring-ink-100 sm:right-6`}
+          className={`flex fixed bottom-24 right-4 z-50 w-[min(24rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-sm bg-white shadow-2xl ring-1 ring-ink-100 sm:right-6`}
         >
           <header className="brand-surface brand-deep flex items-start justify-between gap-3 bg-ink-900 px-5 py-4 text-white">
             <div>
@@ -80,7 +80,7 @@ export function CallWidget({ companyName }: { companyName: string }) {
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="rounded p-1 text-ink-100 hover:bg-ink-800"
+              className="rounded-full p-1.5 text-ink-100 hover:bg-ink-800"
               aria-label={callActive ? "Fenster minimieren (Gespräch läuft weiter)" : "Fenster schließen"}
             >
               ✕
@@ -119,7 +119,7 @@ export function CallWidget({ companyName }: { companyName: string }) {
                 <button
                   type="button"
                   onClick={() => setConsent(true)}
-                  className="brand-surface mt-4 w-full rounded bg-rust-700 px-4 py-3 text-sm font-semibold text-white hover:bg-rust-600"
+                  className="btn-solid mt-4 w-full rounded-full px-4 py-3 font-display text-sm font-bold uppercase tracking-[0.08em]"
                 >
                   Verstanden – Gespräch vorbereiten
                 </button>
@@ -135,8 +135,10 @@ export function CallWidget({ companyName }: { companyName: string }) {
         aria-expanded={open}
         aria-controls={mounted ? panelId : undefined}
         aria-label={open ? "Anruffenster schließen" : "Mit unserem KI-Telefonassistenten sprechen"}
-        className={`brand-surface fixed bottom-5 right-4 z-50 flex items-center gap-2 rounded-md px-4 py-4 text-white shadow-xl transition-colors sm:right-6 ${
-          callActive ? "animate-pulse bg-emerald-600 hover:bg-emerald-700" : "bg-rust-700 hover:bg-rust-600"
+        className={`fixed bottom-5 right-4 z-50 flex items-center gap-2 rounded-full px-4 py-4 font-display font-bold uppercase tracking-[0.06em] hover:-translate-y-0.5 sm:right-6 sm:px-5 ${
+          callActive
+            ? "animate-pulse bg-emerald-600 text-white shadow-xl shadow-black/30 hover:bg-emerald-700"
+            : "btn-solid"
         }`}
       >
         <PhoneIcon />

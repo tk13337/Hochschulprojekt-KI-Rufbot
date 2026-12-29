@@ -130,6 +130,11 @@ export function buildServices(entries: PublicKnowledgeEntry[]): ServiceView[] {
   return SERVICE_CATALOG.map((def) => buildService(def, entries)).filter((s): s is ServiceView => s !== null);
 }
 
+/** Foto einer Leistung (KI-generiert, public/services/<slug>.webp – siehe README dort). */
+export function servicePhoto(slug: string): string {
+  return `/services/${slug}.webp`;
+}
+
 /** Leistung aus dem Katalog zu einer Adresse (`slug`), sonst undefined. */
 export function findServiceDefinition(slug: string): ServiceDefinition | undefined {
   return SERVICE_CATALOG.find((s) => s.slug === slug);

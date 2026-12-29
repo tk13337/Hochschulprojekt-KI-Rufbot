@@ -50,7 +50,7 @@ function ActivityList() {
         title="Aktivitäten"
         description="Wer hat wann eine Terminanfrage bestätigt, einen Rückruf erledigt oder einen Vorgang markiert? Neueste zuerst; Einträge werden nach der Löschfrist entfernt."
         actions={
-          <div role="group" aria-label="Zeitraum" className="flex gap-1 rounded-xl border border-ink-100 bg-white p-1">
+          <div role="group" aria-label="Zeitraum" className="flex gap-1 rounded-sm border border-ink-100 bg-white p-1">
             {RANGES.map((r) => (
               <Button
                 key={r}

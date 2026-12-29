@@ -36,7 +36,7 @@ function DayFilterInner({ value, onChange, label }: Props) {
           type="date"
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className="rounded-xl border border-ink-100 bg-white px-3 py-1.5 text-sm"
+          className="rounded-sm border border-ink-100 bg-white px-3 py-1.5 text-sm"
         />
       </label>
       <Button size="sm" variant={value === today ? "primary" : "secondary"} onClick={() => onChange(today)}>

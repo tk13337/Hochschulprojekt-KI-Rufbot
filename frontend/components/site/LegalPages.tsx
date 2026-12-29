@@ -53,7 +53,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 function ProjectNotice() {
   return (
-    <div className="mb-10 rounded-md border border-rust-100 bg-rust-50 px-6 py-4 text-sm text-rust-800">
+    <div className="mb-10 rounded-sm border border-rust-100 bg-rust-50 px-6 py-4 text-sm text-rust-800">
       <strong>Hinweis:</strong> „NordWerk Kfz-Service“ ist ein fiktives Unternehmen. Diese Webseite demonstriert einen
       KI-Telefonassistenten im Rahmen eines Hochschulprojekts. Bitte geben Sie im Gespräch keine echten sensiblen Daten
       an.
@@ -154,7 +154,7 @@ export function PrivacyPage() {
             <p>Folgende Dienstleister verarbeiten Daten in unserem Auftrag:</p>
             <ul className="space-y-3">
               {PROCESSORS.map((p) => (
-                <li key={p.name} className="rounded border border-ink-100 p-4">
+                <li key={p.name} className="rounded-sm border border-ink-100 p-4">
                   <p className="font-semibold text-ink-900">{p.name}</p>
                   <p className="text-sm">
                     <span className="text-ink-700">Zweck:</span> {p.purpose}

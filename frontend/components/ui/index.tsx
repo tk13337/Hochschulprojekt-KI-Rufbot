@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Wiederverwendbare UI-Bausteine im einheitlichen Werkstatt-Design (Anthrazit / Papierweiß / Signalorange).
+ * Wiederverwendbare UI-Bausteine im einheitlichen Werkstatt-Design (Nachtblau / kühles Weiß / Neon-Cyan).
  */
 
 import { type ButtonHTMLAttributes, type ReactNode, useEffect, useId } from "react";
@@ -17,11 +17,14 @@ function cx(...classes: (string | false | null | undefined)[]): string {
 type ButtonVariant = "primary" | "secondary" | "accent" | "danger" | "ghost";
 
 const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
-  primary: "brand-surface bg-ink-900 text-white shadow-sm shadow-ink-900/20 hover:bg-ink-800 disabled:bg-ink-700/50",
+  // Haupt- und Akzentknopf gefüllt in Sand/Bronze (globals.css: .btn-solid)
+  primary: "btn-solid",
   secondary:
-    "bg-white text-ink-900 border border-ink-100 shadow-sm hover:border-ink-700/30 hover:bg-ink-50 disabled:text-ink-700/40",
-  accent: "brand-surface bg-rust-700 text-white shadow-sm shadow-rust-700/30 hover:bg-rust-600 disabled:bg-rust-700/50",
-  danger: "bg-white text-rust-700 border border-rust-100 hover:bg-rust-50 disabled:opacity-50",
+    "bg-white text-ink-900 border border-ink-100 shadow-sm hover:border-ink-900 hover:bg-ink-900 hover:text-ink-50 disabled:text-ink-700/40",
+  accent: "btn-solid",
+  // Warnfarbe Rot (Sand ist die Markenfarbe und bedeutet keine Gefahr)
+  danger:
+    "bg-white text-red-600 border border-red-200 hover:bg-red-50 disabled:opacity-50 dark:text-red-400 dark:border-red-900 dark:hover:bg-red-950/40",
   ghost: "text-ink-800 hover:bg-ink-100 disabled:opacity-50",
 };
 
@@ -31,14 +34,26 @@ export function Button({
   size = "md",
   className,
   type = "button",
+  pill = false,
   ...props
-}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant; size?: "sm" | "md" | "lg" }) {
-  const sizes = { sm: "px-3 py-1.5 text-xs", md: "px-4 py-2.5 text-sm", lg: "px-6 py-3 text-base" };
+}: ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: ButtonVariant;
+  size?: "sm" | "md" | "lg";
+  /** veraltet: alle Knöpfe haben jetzt dieselbe Form wie auf der Firmen-Webseite */
+  pill?: boolean;
+}) {
+  void pill;
+  const sizes = {
+    sm: "px-3.5 py-1.5 text-[11px]",
+    md: "px-5 py-2.5 text-xs",
+    lg: "px-7 py-3.5 text-sm",
+  };
   return (
     <button
       type={type}
       className={cx(
-        "inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition disabled:cursor-not-allowed",
+        // schmale, eckige Knöpfe in gesperrten Großbuchstaben wie auf der Webseite
+        "inline-flex items-center justify-center gap-2 rounded-[2px] font-semibold uppercase tracking-[0.16em] transition duration-300 disabled:cursor-not-allowed",
         BUTTON_VARIANTS[variant],
         sizes[size],
         className,
@@ -63,19 +78,25 @@ export function Card({
   actions?: ReactNode;
 }) {
   return (
-    <section className={cx("rounded-lg border border-ink-100 bg-white shadow-sm shadow-ink-900/[0.03]", className)}>
+    <section
+      className={cx(
+        // spot: leuchtender Rand folgt dem Zeiger (components/site/fx.tsx)
+        "rounded-sm border border-ink-100 bg-white shadow-sm shadow-ink-900/[0.03] transition-shadow duration-500 hover:shadow-xl hover:shadow-ink-900/[0.07]",
+        className,
+      )}
+    >
       {(title || actions) && (
-        <header className="flex items-center justify-between gap-3 border-b border-ink-100 px-6 py-5">
+        <header className="flex items-center justify-between gap-3 border-b border-ink-100 px-6 py-5 sm:px-7">
           {title && (
-            <h2 className="flex items-center gap-2.5 font-display text-xl font-bold tracking-tight text-ink-900">
-              <span aria-hidden="true" className="h-5 w-1 rounded-full bg-rust-600/80" />
+            <h2 className="flex items-center gap-3 font-display text-xl font-bold uppercase tracking-tight text-ink-900">
+              <span aria-hidden="true" className="h-0.5 w-6 rounded-full bg-rust-600" />
               {title}
             </h2>
           )}
           {actions}
         </header>
       )}
-      <div className="p-6">{children}</div>
+      <div className="p-6 sm:px-7">{children}</div>
     </section>
   );
 }
@@ -93,10 +114,13 @@ export function PageHeader({
   return (
     <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
       <div className="max-w-3xl motion-safe:animate-rise">
-        <h1 className="pb-1 font-display text-4xl font-extrabold tracking-tight text-ink-950 sm:text-[2.75rem] sm:leading-tight">
+        <p className="flex items-center gap-3 font-display text-xs font-bold uppercase tracking-[0.24em] text-rust-700">
+          <span aria-hidden="true" className="h-px w-8 bg-rust-700" />
+          Mitarbeiterbereich
+        </p>
+        <h1 className="mt-3 pb-1 font-display text-4xl font-extrabold uppercase leading-[0.95] tracking-tight text-ink-950 sm:text-5xl">
           {title}
         </h1>
-        <span aria-hidden="true" className="mt-3 block h-1 w-14 bg-rust-700" />
         {description && <p className="mt-4 text-lg leading-relaxed text-ink-700">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
@@ -111,7 +135,7 @@ const BADGE_TONES: Record<Tone, string> = {
   info: "bg-ink-100 text-ink-800 ring-ink-700/20",
   warning: "bg-amber-50 text-amber-800 ring-amber-600/20",
   success: "bg-emerald-50 text-emerald-800 ring-emerald-600/20",
-  danger: "bg-rust-50 text-rust-700 ring-rust-600/20",
+  danger: "bg-red-50 text-red-700 ring-red-600/20 dark:bg-red-950/50 dark:text-red-300 dark:ring-red-400/30",
   accent: "brand-surface bg-rust-700 text-white ring-rust-800",
 };
 
@@ -142,7 +166,7 @@ export function Alert({
   children: ReactNode;
 }) {
   const styles = {
-    danger: "border-rust-100 bg-rust-50 text-rust-800",
+    danger: "border-red-200 bg-red-50 text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300",
     info: "border-ink-100 bg-ink-50 text-ink-800",
     success: "border-emerald-200 bg-emerald-50 text-emerald-800",
     warning: "border-amber-200 bg-amber-50 text-amber-900",
@@ -150,7 +174,7 @@ export function Alert({
   return (
     <div
       role={tone === "danger" ? "alert" : "status"}
-      className={cx("rounded-xl border px-4 py-3 text-sm", styles[tone])}
+      className={cx("rounded-sm border px-5 py-3.5 text-sm motion-safe:animate-rise", styles[tone])}
     >
       {title && <p className="font-semibold">{title}</p>}
       <div>{children}</div>
@@ -177,7 +201,7 @@ export function EmptyState({ children }: { children: ReactNode }) {
     <div className="flex flex-col items-center gap-3 py-10 text-center text-sm text-ink-700">
       <span
         aria-hidden="true"
-        className="flex h-12 w-12 items-center justify-center rounded-lg bg-ink-50 text-ink-700/60"
+        className="flex h-14 w-14 items-center justify-center rounded-full bg-ink-50 text-ink-700/60"
       >
         <svg
           viewBox="0 0 24 24"
@@ -200,7 +224,7 @@ export function EmptyState({ children }: { children: ReactNode }) {
 // --- Formular-Bausteine -------------------------------------------------------
 
 export const inputClass =
-  "w-full rounded-xl border border-ink-100 bg-white px-3.5 py-2.5 text-sm text-ink-950 shadow-sm shadow-ink-900/[0.02] placeholder:text-slate-400 transition focus:border-ink-700 focus:outline-none focus:ring-4 focus:ring-ink-700/10 disabled:bg-ink-50";
+  "w-full rounded-sm border border-ink-100 bg-white px-4 py-2.5 text-sm text-ink-950 shadow-sm shadow-ink-900/[0.02] placeholder:text-slate-400 transition focus:border-ink-700 focus:outline-none focus:ring-4 focus:ring-ink-700/10 disabled:bg-ink-50";
 
 /** Formularfeld mit Beschriftung und optionalem Hinweistext. */
 export function Field({
@@ -249,32 +273,32 @@ export function Modal({
   }, [onClose]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[#17191a]/60 p-4 backdrop-blur-sm sm:p-8">
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[#121212]/60 p-4 backdrop-blur-sm motion-safe:animate-[fade-in_0.25s_ease-out] sm:p-8">
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         className={cx(
-          "w-full animate-rise rounded-lg bg-white shadow-2xl shadow-ink-950/30",
+          "w-full overflow-hidden rounded-sm bg-white shadow-2xl shadow-ink-950/30 motion-safe:animate-[pop-in_0.35s_cubic-bezier(0.2,0.9,0.3,1.2)]",
           wide ? "max-w-3xl" : "max-w-lg",
         )}
       >
-        <header className="flex items-center justify-between border-b border-ink-100 px-6 py-4">
-          <h2 id={titleId} className="font-display text-lg font-bold text-ink-900">
+        <header className="flex items-center justify-between border-b border-ink-100 px-7 py-5">
+          <h2 id={titleId} className="font-display text-xl font-bold uppercase tracking-tight text-ink-900">
             {title}
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-ink-700 hover:bg-ink-50"
+            className="flex h-9 w-9 items-center justify-center rounded-full text-ink-700 transition duration-300 hover:rotate-90 hover:bg-ink-50"
             aria-label="Schließen"
           >
             ✕
           </button>
         </header>
-        <div className="max-h-[70vh] overflow-y-auto px-6 py-5">{children}</div>
+        <div className="max-h-[70vh] overflow-y-auto px-7 py-6">{children}</div>
         {footer && (
-          <footer className="flex flex-wrap justify-end gap-2 rounded-b-2xl border-t border-ink-100 bg-ink-50/60 px-6 py-4">
+          <footer className="flex flex-wrap justify-end gap-2 border-t border-ink-100 bg-ink-50/60 px-7 py-4">
             {footer}
           </footer>
         )}

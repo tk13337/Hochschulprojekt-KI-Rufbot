@@ -6,6 +6,7 @@
  * wird auf die Login-Seite umgeleitet.
  */
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
@@ -13,7 +14,9 @@ import {
   type ReactNode,
   type SVGProps,
   Suspense,
+  type CSSProperties,
   useEffect,
+  useRef,
   useState,
   useSyncExternalStore,
 } from "react";
@@ -86,7 +89,7 @@ const ALL_ITEMS = NAV_GROUPS.flatMap((g) => g.items);
 const MARKER_PAGE = "/dashboard/markierungen";
 // Farbe des Fähnchens je Markierung (passend zu den Etiketten in den Listen)
 const MARKER_COLORS: Record<Marker, string> = {
-  dringend: "text-rust-500",
+  dringend: "text-red-400",
   unfall_versicherung: "text-sky-300",
   wartet_auf_teile: "text-amber-300",
   rueckfrage_kunde: "text-ink-100/70",
@@ -94,7 +97,7 @@ const MARKER_COLORS: Record<Marker, string> = {
 const MARKERS = Object.keys(MARKER_LABELS) as Marker[];
 
 // Seitenleiste in festem Anthrazit (unabhängig vom Hell-/Dunkelmodus), ohne Verlauf
-const SIDEBAR_BG = "bg-[#17191a]";
+const SIDEBAR_BG = "bg-[#121212]";
 
 // Heutiges Datum erst im Browser (beim Vorrendern gibt es keine „aktuelle“ Zeit – vgl. DEF-007)
 const noSubscribe = () => () => {};
@@ -188,21 +191,31 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
     (pathname === MARKER_PAGE ? { label: "Markierungen" } : undefined);
 
   const sidebar = (
-    <div className="flex h-full flex-col">
+    <div className="relative isolate flex h-full flex-col overflow-hidden">
+      {/* Hintergrund: Werkstattfoto unten, warm schwarz-weiß – nur Dekoration */}
+      <div aria-hidden="true" className="absolute inset-x-0 bottom-0 -z-10 h-[45%]">
+        <Image src="/scenes/handwerk.webp" alt="" fill sizes="320px" className="object-cover opacity-[0.18]" />
+        <div className="photo-tone" />
+        <div className="absolute inset-0 bg-linear-to-b from-[#121212] via-[#121212]/70 to-[#121212]/40" />
+      </div>
       <div className="flex items-center justify-between border-b border-white/10 px-6 py-5">
         <Link href="/dashboard" onClick={() => setMenuOpen(false)}>
           <Brand light />
         </Link>
         <button
           type="button"
-          className="rounded-lg p-2 text-ink-100 hover:bg-white/10 lg:hidden"
+          className="rounded-full p-2 text-ink-100 hover:bg-white/10 lg:hidden"
           onClick={() => setMenuOpen(false)}
           aria-label="Menü schließen"
         >
           <IconClose className="h-5 w-5" />
         </button>
       </div>
-      <nav aria-label="Dashboard-Navigation" className="flex flex-1 flex-col gap-8 overflow-y-auto px-4 py-6">
+      <nav
+        aria-label="Dashboard-Navigation"
+        className="relative flex flex-1 flex-col gap-8 overflow-y-auto px-4 py-6 [scrollbar-color:rgb(255_255_255/0.15)_transparent] [scrollbar-width:thin]"
+      >
+        <ActiveGlider />
         {NAV_GROUPS.map((group, gi) => (
           // letzte Gruppe („Verwaltung“) rückt nach unten, wenn Platz ist
           <div key={group.title} className={gi === NAV_GROUPS.length - 1 ? "mt-auto" : ""}>
@@ -210,9 +223,10 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
             <ul className="space-y-1.5">
               {group.items
                 .filter((item) => !item.adminOnly || user?.role === "admin")
-                .map((item) => (
+                .map((item, i) => (
                   <NavLink
                     key={item.href}
+                    index={i + gi * 13}
                     href={item.href}
                     label={item.label}
                     icon={<item.icon className="h-5 w-5" />}
@@ -237,12 +251,12 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
       <div className="space-y-2 border-t border-white/10 px-4 py-4">
         <Link
           href="/"
-          className="flex items-center gap-3.5 rounded-xl px-3.5 py-2 text-[13px] text-ink-100/70 hover:bg-white/[0.07] hover:text-white"
+          className="flex items-center gap-3.5 rounded-full px-3.5 py-2 text-[13px] text-ink-100/70 hover:bg-white/[0.07] hover:text-white"
         >
           <IconExternal className="h-4 w-4" /> Zur Webseite
         </Link>
-        <div className="flex items-center gap-3 rounded-xl bg-white/[0.06] px-3 py-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ink-700 text-sm font-semibold text-white">
+        <div className="flex items-center gap-3 rounded-full bg-white/[0.06] py-2 pl-2 pr-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full accent-fill font-display text-base font-bold">
             {user ? initials(user.full_name) : "…"}
           </span>
           <div className="min-w-0 flex-1 leading-tight" title={user?.email}>
@@ -260,7 +274,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
           <button
             type="button"
             onClick={logout}
-            className="rounded-lg p-2 text-ink-100/70 hover:bg-white/10 hover:text-white"
+            className="rounded-full p-2 text-ink-100/70 hover:bg-white/10 hover:text-white"
             aria-label="Abmelden"
             title="Abmelden"
           >
@@ -283,11 +297,13 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         <div className="fixed inset-0 z-50 lg:hidden">
           <button
             type="button"
-            className="absolute inset-0 bg-[#17191a]/60 backdrop-blur-sm"
+            className="absolute inset-0 bg-[#121212]/60 backdrop-blur-sm motion-safe:animate-[fade-in_0.25s_ease-out]"
             aria-label="Menü schließen"
             onClick={() => setMenuOpen(false)}
           />
-          <aside className={`absolute inset-y-0 left-0 w-80 max-w-[85vw] shadow-2xl brand-surface ${SIDEBAR_BG}`}>
+          <aside
+            className={`absolute inset-y-0 left-0 w-80 max-w-[85vw] shadow-2xl brand-surface motion-safe:animate-[slide-in_0.3s_cubic-bezier(0.2,0.8,0.2,1)] ${SIDEBAR_BG}`}
+          >
             {sidebar}
           </aside>
         </div>
@@ -297,7 +313,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         <header className="sticky top-0 z-30 flex print:hidden items-center gap-3 border-b border-ink-100 bg-white/85 px-4 py-3 backdrop-blur-md sm:px-8">
           <button
             type="button"
-            className="rounded-lg p-2 text-ink-900 hover:bg-ink-50 lg:hidden"
+            className="rounded-full p-2 text-ink-900 hover:bg-ink-50 lg:hidden"
             onClick={() => setMenuOpen(true)}
             aria-expanded={menuOpen}
             aria-label="Menü öffnen"
@@ -317,8 +333,11 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
           <AlertBell />
           <p className="hidden shrink-0 text-sm text-ink-700 2xl:block">{today}</p>
         </header>
-        <main className="dash-type flex-1 px-4 py-6 sm:px-8 lg:py-10 print:p-0">
-          <div className="mx-auto max-w-6xl">{children}</div>
+        <main className="dash-type relative isolate flex-1 px-4 py-6 sm:px-8 lg:py-10 print:p-0">
+          {/* Beim Seitenwechsel blenden die Bausteine der Seite kurz nacheinander ein (globals.css: .dash-page) */}
+          <div key={pathname} className="dash-page mx-auto max-w-6xl">
+            {children}
+          </div>
         </main>
       </div>
       <LiveToasts toasts={live.toasts} onDismiss={live.dismiss} />
@@ -328,14 +347,72 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
 
 function GroupTitle({ children }: { children: ReactNode }) {
   return (
-    <h2 className="mb-4 flex items-center gap-3 px-3 font-display text-2xl font-extrabold tracking-tight text-white">
-      <span aria-hidden="true" className="h-6 w-1 bg-rust-700" />
+    <h2 className="mb-3 flex items-center gap-3 px-3 font-display text-xs font-bold uppercase tracking-[0.24em] text-[#d4c4ab]">
+      <span aria-hidden="true" className="h-px w-6 bg-rust-600" />
       {children}
     </h2>
   );
 }
 
 /** Ein Eintrag der Seitenleiste; `quiet` zeigt den Zähler zurückhaltend (Markierungen statt „offen“). */
+/**
+ * Dezente Fläche mit feiner Sandlinie, die beim Seitenwechsel zum aktiven Eintrag der Seitenleiste gleitet.
+ * Misst die Lage über offsetTop/offsetLeft, damit die Einblend-Animation der Einträge nicht stört.
+ */
+function ActiveGlider() {
+  const ref = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const glider = ref.current;
+    const nav = glider?.parentElement;
+    if (!glider || !nav) return;
+    let first = true;
+    const place = () => {
+      const active = nav.querySelector<HTMLElement>('a[aria-current="page"]');
+      // noch nicht gelayoutet (z. B. ausgeblendete Seitenleiste): später erneut messen
+      if (!active || active.offsetHeight === 0) {
+        glider.style.opacity = "0";
+        return;
+      }
+      // Lage bis zur Leiste aufsummieren: während der Einblend-Animation ist der gleitende Eintrag
+      // selbst Bezugselement für offsetTop (Transformation), daher die Kette bis zur Leiste ablaufen
+      let left = 0;
+      let top = 0;
+      for (let el: HTMLElement | null = active; el && el !== nav; el = el.offsetParent as HTMLElement | null) {
+        left += el.offsetLeft;
+        top += el.offsetTop;
+      }
+      glider.style.transitionDuration = first ? "0s" : "";
+      glider.style.transform = `translate(${left}px, ${top}px)`;
+      glider.style.width = `${active.offsetWidth}px`;
+      glider.style.height = `${active.offsetHeight}px`;
+      glider.style.opacity = "1";
+      first = false;
+    };
+    place();
+    const mutations = new MutationObserver(place);
+    mutations.observe(nav, { subtree: true, childList: true, attributes: true, attributeFilter: ["aria-current"] });
+    // Größenänderungen der Gruppen (Schriften geladen, Zähler erscheinen) verschieben die Einträge
+    const resize = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(place);
+    resize?.observe(nav);
+    for (const child of Array.from(nav.children)) resize?.observe(child);
+    document.fonts?.ready.then(place);
+    return () => {
+      mutations.disconnect();
+      resize?.disconnect();
+    };
+  }, []);
+  return (
+    <span
+      ref={ref}
+      aria-hidden="true"
+      className="pointer-events-none absolute left-0 top-0 rounded-[2px] bg-white/[0.07] opacity-0 transition-[transform,width,height,opacity] duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none"
+    >
+      {/* Leuchtmarke am linken Rand */}
+      <span className="absolute -left-4 top-1/2 h-full w-px -translate-y-1/2 bg-[#c8b79e]" />
+    </span>
+  );
+}
+
 function NavLink({
   href,
   label,
@@ -344,7 +421,9 @@ function NavLink({
   count,
   onNavigate,
   quiet = false,
+  index = 0,
 }: {
+  index?: number;
   href: string;
   label: string;
   icon: ReactNode;
@@ -354,29 +433,22 @@ function NavLink({
   quiet?: boolean;
 }) {
   return (
-    <li>
+    <li className="side-item" style={{ "--i": index } as CSSProperties}>
       <Link
         href={href}
         onClick={onNavigate}
         aria-current={active ? "page" : undefined}
-        className={`group relative flex items-center gap-4 rounded-lg px-3 py-2.5 text-base transition-all duration-200 ${
+        className={`group relative flex items-center gap-4 rounded-[2px] py-2 pl-2 pr-4 text-[15px] transition-all duration-300 ${
           active
-            ? "bg-white text-ink-900 shadow-lg shadow-black/30"
-            : "text-ink-100/85 hover:bg-white/[0.08] hover:text-white motion-safe:hover:translate-x-1"
+            ? "text-white"
+            : "text-ink-100/85 hover:bg-white/[0.07] hover:text-white motion-safe:hover:translate-x-1"
         }`}
       >
-        {/* Leuchtmarke links am aktiven Punkt */}
-        {active && (
-          <span
-            aria-hidden="true"
-            className="absolute -left-4 top-1/2 h-8 w-1.5 -translate-y-1/2 rounded-r-full bg-rust-600 shadow-[0_0_12px_2px] shadow-rust-600/70"
-          />
-        )}
         <span
-          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-all duration-200 ${
+          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[2px] transition-all duration-300 ${
             active
-              ? "bg-rust-50 text-rust-700"
-              : "bg-white/[0.06] text-ink-100/70 group-hover:bg-white/[0.12] group-hover:text-white motion-safe:group-hover:scale-110"
+              ? "accent-fill"
+              : "hover-accent-fill bg-white/[0.06] text-ink-100/70 motion-safe:group-hover:scale-110"
           }`}
         >
           {icon}
@@ -387,10 +459,17 @@ function NavLink({
             className={
               quiet
                 ? `min-w-6 rounded-full px-2 py-0.5 text-center text-xs font-semibold ${active ? "bg-ink-100 text-ink-900" : "bg-white/15 text-white"}`
-                : "min-w-6 rounded-full bg-rust-600 px-2 py-0.5 text-center text-xs font-semibold text-white shadow-[0_0_10px] shadow-rust-600/60"
+                : "accent-fill relative isolate min-w-6 rounded-full px-2 py-0.5 text-center text-xs font-bold"
             }
             aria-label={`${count} offen`}
           >
+            {/* offene Vorgänge pulsieren sanft */}
+            {!quiet && (
+              <span
+                aria-hidden="true"
+                className="absolute inset-0 -z-10 rounded-full bg-[#c8b79e]/60 motion-safe:animate-[badge-ping_3s_ease-out_infinite]"
+              />
+            )}
             {count}
           </span>
         )}
@@ -418,9 +497,10 @@ function MarkerLinks({
 }) {
   return (
     <ul className="space-y-1.5">
-      {MARKERS.map((m) => (
+      {MARKERS.map((m, i) => (
         <NavLink
           key={m}
+          index={i + 9}
           href={`${MARKER_PAGE}?m=${m}`}
           label={MARKER_LABELS[m].label}
           icon={<IconFlag className={`h-5 w-5 ${current === m ? "" : MARKER_COLORS[m]}`} />}

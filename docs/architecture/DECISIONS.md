@@ -1,6 +1,6 @@
 # Architekturentscheidungen (ADR)
 
-**Projekt:** KI-Rufbot · **Stand:** 10.12.2026
+**Projekt:** KI-Rufbot · **Stand:** 29.12.2026
 Format nach Nygard (2011): Kontext → Entscheidung → Alternativen → Konsequenzen. Neue Entscheidungen
 werden unten angehängt. Eine Entscheidung wird nicht gelöscht, sondern durch eine neue „ersetzt“.
 
@@ -25,6 +25,7 @@ werden unten angehängt. Eine Entscheidung wird nicht gelöscht, sondern durch e
 | ADR-17 | Gesprächsstatus folgt automatisch den daraus entstandenen Anfragen | angenommen |
 | ADR-18 | „Erledigt“ nur durch Admins zurücknehmbar; Aktivitäten-Übersicht ohne Kennzahlen je Person | angenommen |
 | ADR-19 | Bot markiert dringende Anrufe, abgesichert durch feste Wortmuster | angenommen |
+| ADR-20 | Neues Erscheinungsbild „Graphit & Sand“, dunkel als Standard | angenommen, ergänzt ADR-14 |
 
 ---
 
@@ -418,6 +419,41 @@ Verlauf vermerkt „Markierung gesetzt“ mit „KI-Assistent“.
 - (−) Eine falsche Markierung ist möglich; Mitarbeitende entfernen sie mit einem Klick, der Verlauf zeigt,
   dass sie vom Bot kam.
 - (−) Neue Werkzeugfelder und Prompt müssen mit `sync_prompt.py` zu ElevenLabs übertragen werden.
+
+## ADR-20 – Neues Erscheinungsbild „Graphit & Sand“, dunkel als Standard
+
+**Kontext:** Die Webseite war eine Werkstatt-Seite mit Anthrazit und Signalfarbe, fetter Schrift und
+Zeichnungen. Für die Abgabe sollte sie hochwertiger und ruhiger wirken, Webseite und Dashboard sollten
+gleich aussehen. Zwischenstände mit kräftigen Neonfarben und Effekten am Mauszeiger hat das Team verworfen,
+weil sie zu unruhig wirkten.
+
+**Entscheidung:** Ein einheitliches dunkles Erscheinungsbild für Webseite, Login und Dashboard:
+- Farben: Graphit (`#121212`) als Grund, warmes Sand (`#c8b79e`, `#d4c4ab`) als einzige Akzentfarbe.
+  Die Variablen behalten ihre Namen (`ink-*`, `rust-*`), nur ihre Werte sind neu (`frontend/app/globals.css`).
+  Fehler- und Löschzustände bleiben rot, damit sie sich vom Akzent unterscheiden.
+- Schrift: dünne, schmale Überschriften (Antonio), Fließtext in Manrope, beide über `next/font`
+  selbst ausgeliefert (keine Anfrage des Browsers an Google).
+- Knöpfe eckig mit feiner Linie und gesperrten Großbuchstaben (`btn-solid`, `btn-line`, `btn-line-light`).
+- Fotos statt Zeichnungen: KI-generierte Bilder (Runway), warm schwarz-weiß getönt (`photo-tone`);
+  Herkunft steht in `frontend/public/*/README.md`.
+- Bewegung nur beim Scrollen (Szenenwechsel, Wort-für-Wort-Einblendung, Zähler); keine Effekte am
+  Mauszeiger. Bei `prefers-reduced-motion` entfällt jede Bewegung.
+- Ohne gespeicherte Wahl startet die Oberfläche dunkel (`frontend/lib/theme.ts`); der helle Modus
+  bleibt über den Schalter erreichbar und wird gespeichert.
+
+**Alternativen:**
+- Altes Erscheinungsbild behalten: funktioniert, wirkte aber weniger hochwertig.
+- Neon-Farben mit Effekten am Mauszeiger (Zwischenstand): zu unruhig, auf Touch-Geräten wirkungslos.
+- Fremde Komponentenbibliothek: zusätzliche Abhängigkeit, der Umbau ging über die vorhandenen Variablen.
+
+**Konsequenzen:**
+- (+) Webseite und Dashboard sehen gleich aus; die Umstellung betraf nur Variablen und Klassen, keine Logik.
+  Alle Unit-, Komponenten- und E2E-Tests liefen danach unverändert durch.
+- (+) Kontrast weiter mindestens 4,5 : 1 (gemessen u. a. Fließtext hell 6,8 : 1, dunkel 6,9 : 1,
+  Akzent auf Weiß 6,0 : 1).
+- (−) Die Variablennamen `rust-*` passen nicht mehr zur Farbe; sie wurden bewusst nicht umbenannt,
+  um nicht Hunderte Klassen zu ändern.
+- (−) Die Fotos (rund 1 MB) machen die erste Ladezeit etwas länger; `next/image` liefert passende Größen.
 
 ## Literatur
 

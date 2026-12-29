@@ -100,7 +100,7 @@ export function GlobalSearch() {
   }
 
   const itemClass = (i: number) =>
-    `flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors ${
+    `flex w-full items-center gap-3 rounded-sm px-3 py-2.5 text-left transition-colors ${
       i === active ? "bg-ink-50" : "hover:bg-ink-50"
     }`;
 
@@ -119,7 +119,7 @@ export function GlobalSearch() {
         aria-expanded={showResults}
         aria-controls="global-search-results"
         placeholder="Kunde, Kundennr., Telefon, Vorgangsnr. …"
-        className="w-full rounded-xl border border-ink-100 bg-ink-50/60 py-2 pl-10 pr-14 text-sm text-ink-950 placeholder:text-ink-700/50 transition focus:border-ink-700 focus:bg-white focus:outline-none focus:ring-4 focus:ring-ink-700/10"
+        className="w-full rounded-sm border border-ink-100 bg-ink-50/60 py-2 pl-10 pr-14 text-sm text-ink-950 placeholder:text-ink-700/50 transition focus:border-ink-700 focus:bg-white focus:outline-none focus:ring-4 focus:ring-ink-700/10"
         value={q}
         onChange={(e) => {
           setQ(e.target.value);
@@ -130,7 +130,7 @@ export function GlobalSearch() {
         onKeyDown={onKeyDown}
       />
       <kbd
-        className={`pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 ${q ? "hidden" : "hidden md:block"} rounded-md border border-ink-100 bg-white px-1.5 py-0.5 text-[11px] font-medium text-ink-700`}
+        className={`pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 ${q ? "hidden" : "hidden md:block"} rounded-xl border border-ink-100 bg-white px-1.5 py-0.5 text-[11px] font-medium text-ink-700`}
       >
         Strg K
       </kbd>
@@ -140,7 +140,7 @@ export function GlobalSearch() {
           id="global-search-results"
           role="listbox"
           aria-label="Suchergebnisse"
-          className="absolute left-0 right-0 top-full z-40 mt-2 max-h-[70vh] overflow-y-auto rounded-lg border border-ink-100 bg-white p-2 shadow-2xl shadow-ink-900/15 sm:min-w-[28rem]"
+          className="absolute left-0 right-0 top-full z-40 mt-2 max-h-[70vh] overflow-y-auto rounded-sm border border-ink-100 bg-white p-2 shadow-2xl shadow-ink-900/15 sm:min-w-[28rem]"
         >
           {error && <p className="px-3 py-2 text-sm text-red-700">{error}</p>}
           {!showResults && !error && <p className="px-3 py-2 text-sm text-ink-700">Suche läuft …</p>}
@@ -195,7 +195,7 @@ export function GlobalSearch() {
                     onMouseEnter={() => setActive(i)}
                     onClick={() => go(hitHref(h.kind, h.id))}
                   >
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-ink-50 text-ink-800">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm bg-ink-50 text-ink-800">
                       <Icon className="h-4 w-4" />
                     </span>
                     <span className="min-w-0 flex-1">

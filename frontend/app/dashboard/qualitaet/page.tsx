@@ -51,10 +51,10 @@ function Tile({
   children?: ReactNode;
 }) {
   return (
-    <div className="rounded-lg border border-ink-100 bg-white p-5 shadow-sm">
+    <div className="rounded-sm border border-ink-100 bg-white p-5 shadow-sm">
       <div className="flex items-start justify-between gap-3">
         <p className="text-sm font-medium text-ink-700">{label}</p>
-        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-ink-50 text-chart-700">
+        <span className="flex h-9 w-9 items-center justify-center rounded-sm bg-ink-50 text-chart-700">
           <Icon className="h-5 w-5" />
         </span>
       </div>
@@ -116,7 +116,7 @@ export default function QualityPage() {
         title="KI-Qualität"
         description="Nach jedem KI-Gespräch prüft das System automatisch: Anliegen erkannt? Passende Antwort? Termin korrekt aufgenommen? Musste ein Mitarbeiter übernehmen? Reichte die Wissensbasis?"
         actions={
-          <div role="group" aria-label="Zeitraum" className="flex gap-1 rounded-xl border border-ink-100 bg-white p-1">
+          <div role="group" aria-label="Zeitraum" className="flex gap-1 rounded-sm border border-ink-100 bg-white p-1">
             {RANGES.map((r) => (
               <Button
                 key={r}

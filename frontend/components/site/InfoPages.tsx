@@ -15,11 +15,12 @@ export function ContactPage() {
   return (
     <>
       <PageHero
+        image="/scenes/abend.webp"
         eyebrow="Kontakt & Anfahrt"
         title="So erreichen Sie uns"
         intro="Persönlich während der Öffnungszeiten – über unseren KI-Assistenten rund um die Uhr."
         aside={
-          <div className="overflow-hidden rounded-md shadow-2xl shadow-black/20">
+          <div className="overflow-hidden rounded-sm shadow-2xl shadow-black/20">
             <MapIllustration className="h-auto w-full" />
           </div>
         }
@@ -29,7 +30,7 @@ export function ContactPage() {
       ) : (
         <section className="py-16">
           <Container className="grid gap-6 lg:grid-cols-3">
-            <div className="rounded-md border border-ink-100 p-7">
+            <div className="rounded-sm border border-ink-100 p-7">
               <p className="flex items-center gap-2 font-display text-lg font-bold text-ink-900">
                 <IconPin className="h-5 w-5 text-rust-700" /> Adresse
               </p>
@@ -43,7 +44,7 @@ export function ContactPage() {
                   </p>
                 ))}
             </div>
-            <div className="rounded-md border border-ink-100 p-7">
+            <div className="rounded-sm border border-ink-100 p-7">
               <p className="font-display text-lg font-bold text-ink-900">Telefon & E-Mail</p>
               <ul className="mt-4 space-y-3 text-ink-800">
                 <li className="flex gap-3">
@@ -58,7 +59,7 @@ export function ContactPage() {
                 <CallButton>Jetzt anrufen</CallButton>
               </div>
             </div>
-            <div className="brand-surface brand-deep rounded-md bg-ink-900 p-7 text-white">
+            <div className="brand-surface brand-deep rounded-sm bg-ink-900 p-7 text-white">
               <p className="font-display text-lg font-bold">Öffnungszeiten</p>
               <div className="mt-3">
                 <OpeningHoursTable hours={site.company.opening_hours} dark />
@@ -80,6 +81,7 @@ export function FaqPage() {
   return (
     <>
       <PageHero
+        image="/scenes/nacht.webp"
         eyebrow="Häufige Fragen"
         title="Gut zu wissen"
         intro="Antworten auf die häufigsten Fragen – dieselben Informationen nennt Ihnen auch unser KI-Assistent."
@@ -125,6 +127,7 @@ export function TerminPage() {
   return (
     <>
       <PageHero
+        image="/scenes/morgen.webp"
         eyebrow="Terminstatus"
         title="Wie steht es um meinen Termin?"
         intro="Mit Vorgangsnummer und Telefonnummer sehen Sie den Stand Ihrer Anfrage – und können den Termin absagen oder verschieben."
@@ -147,7 +150,7 @@ export function TerminPage() {
                 </li>
               ))}
             </ol>
-            <p className="mt-8 rounded-md bg-ink-50 p-5 text-sm text-ink-800">
+            <p className="mt-8 rounded-sm bg-ink-50 p-5 text-sm text-ink-800">
               Erst die Bestätigung durch einen Mitarbeiter macht den Termin verbindlich. Sie finden die Vorgangsnummer
               in unserer E-Mail oder erfahren sie im Gespräch mit dem KI-Assistenten.
             </p>

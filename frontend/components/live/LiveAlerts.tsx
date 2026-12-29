@@ -134,9 +134,9 @@ export function LiveToasts({ toasts, onDismiss }: { toasts: Toast[]; onDismiss: 
           <div
             key={key}
             role="status"
-            className="pointer-events-auto flex items-start gap-3 rounded-lg border border-ink-100 bg-white p-4 shadow-2xl shadow-ink-900/20 motion-safe:animate-rise"
+            className="pointer-events-auto flex items-start gap-3 rounded-sm border border-ink-100 bg-white p-4 shadow-2xl shadow-ink-900/20 motion-safe:animate-rise"
           >
-            <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${kind.tone}`}>
+            <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-sm ${kind.tone}`}>
               <Icon className="h-5 w-5" />
             </span>
             <div className="min-w-0 flex-1">
@@ -154,7 +154,7 @@ export function LiveToasts({ toasts, onDismiss }: { toasts: Toast[]; onDismiss: 
               type="button"
               onClick={() => onDismiss(key)}
               aria-label="Hinweis schließen"
-              className="rounded-lg p-1 text-ink-700 hover:bg-ink-50"
+              className="rounded-sm p-1 text-ink-700 hover:bg-ink-50"
             >
               <IconClose className="h-4 w-4" />
             </button>
@@ -202,13 +202,13 @@ export function AlertBell() {
         aria-expanded={open}
         aria-label="Hinweise bei neuen Anfragen einstellen"
         title="Hinweise bei neuen Anfragen"
-        className="relative rounded-xl p-2.5 text-ink-800 hover:bg-ink-50"
+        className="relative rounded-sm p-2.5 text-ink-800 hover:bg-ink-50"
       >
         <IconBell className="h-5 w-5" />
         {active && <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-rust-600 ring-2 ring-white" />}
       </button>
       {open && (
-        <div className="absolute right-0 top-full z-40 mt-2 w-80 rounded-lg border border-ink-100 bg-white p-4 shadow-2xl shadow-ink-900/15">
+        <div className="absolute right-0 top-full z-40 mt-2 w-80 rounded-sm border border-ink-100 bg-white p-4 shadow-2xl shadow-ink-900/15">
           <p className="text-sm font-semibold text-ink-950">Hinweise bei neuen Anfragen</p>
           <p className="mt-1 text-xs text-ink-700">
             Neue Gespräche, Terminanfragen und Rückrufwünsche erscheinen unten rechts. Zusätzlich möglich:

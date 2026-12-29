@@ -1,5 +1,5 @@
 /**
- * Eigene Illustrationen der Firmen-Webseite (SVG, Farbwelt Anthrazit/Signalorange).
+ * Eigene Illustrationen der Firmen-Webseite (SVG, Farbwelt Graphit/Sand).
  * Keine Fotos: Das Unternehmen ist fiktiv, Illustrationen täuschen keine echte Werkstatt vor
  * und haben keine Lizenzfragen. Vektorgrafiken sind auf jedem Bildschirm scharf.
  */
@@ -9,17 +9,17 @@ import type { ReactNode } from "react";
 import type { IllustrationKind } from "@/lib/services";
 
 const C = {
-  n9: "#23272a",
-  n7: "#3d4348",
-  n5: "#6b7278",
-  n3: "#a9a59d",
-  n2: "#d3cec5",
-  n1: "#e4e0d8",
-  n0: "#f5f2ec",
-  b7: "#b5440f",
-  b5: "#d0601f",
-  b3: "#eca172",
-  b1: "#f8dcc8",
+  n9: "#1c1c1b",
+  n7: "#2d2c2a",
+  n5: "#66615a",
+  n3: "#a39c91",
+  n2: "#d3ccc0",
+  n1: "#e4dfd6",
+  n0: "#f4f1ec",
+  b7: "#74603f",
+  b5: "#9c8562",
+  b3: "#d4c4ab",
+  b1: "#ebe2d4",
   w: "#ffffff",
 };
 
